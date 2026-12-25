@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brave The Weather</title>
+<meta name="claude:search" content="One page website for Brave The Weather, an iPhone and iPad app that plans workouts around the weather. Swipe through the Today, Forecast, Log and Streak screens while a running shoe moves along a teal weather timeline on deep blue. App landing page with an App Store download badge.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Plan your workouts for the elements. See the next good conditions for your workout, what to wear, and your progress. For iPhone and iPad.">
+<meta name="theme-color" content="#1B5C9E">
+<meta property="og:title" content="Brave The Weather">
+<meta property="og:description" content="Plan your workouts for the elements.">
+<meta property="og:image" content="https://bravetheweather.com/img/share.jpg">
+<link rel="icon" href="img/icon.png"><link rel="apple-touch-icon" href="img/icon.png">
+<style>
+:root{color-scheme:dark;--teal:#63D6C6;--ink:#fff;--soft:#D3E3F1;--deep:#0F3A6B;--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%}
+body{background:var(--deep);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,Inter,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+main{position:relative;height:100vh;height:100svh;overflow:hidden;display:grid;grid-template:"head head" auto "say say" auto "show show" minmax(0,1fr) "line line" auto/minmax(0,1fr) minmax(0,1fr);--hill:132px;--shoe:58px;padding-top:max(12px,env(safe-area-inset-top,0px));background:radial-gradient(90% 60% at 70% 30%,#3B86C9 0,#3B86C900 70%),linear-gradient(#1B5C9E,#0F3A6B)}
+a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+header{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(20px,var(--r)) 0 max(20px,var(--l))}
+.name{flex:none;display:flex;align-items:center;gap:11px;font-weight:700;font-size:17px;line-height:1.15}
+.name img{flex:none;width:46px;height:46px;border-radius:22.5%;display:block;box-shadow:0 0 0 1px #ffffff40}
+.get{flex:none;display:block;line-height:0}.get img{height:34px;width:auto;display:block}
+.soon{line-height:1.2;font-size:14px;font-weight:600;padding:10px 14px;border:1.5px solid #ffffff66;border-radius:99px}
+.say{grid-area:say;padding:14px max(20px,var(--r)) 0 max(20px,var(--l))}
+h1{font-size:clamp(26px,min(8vw,5svh),44px);line-height:1.06;letter-spacing:-.022em;font-weight:750;text-wrap:balance}
+.now{color:var(--soft);margin-top:6px;font-size:17px;min-height:1.45em}
+.more{display:none}
+</style>
+<header>
+  <div class="name"><img src="img/icon.png" alt="" width="46" height="46"><span>Brave<br>The Weather</span></div>
+  <a class="get" id="get" href="https://apps.apple.com/"><img src="img/app-store-badge.svg" alt="Download on the App Store" width="120" height="40"></a>
+</header>
+<div class="say">
+  <h1>Plan your workouts for the elements.</h1>
+  <p class="now" id="now" aria-live="polite">Get outside at the right time.</p>
+  <p class="more">See the next good conditions for your workout, what to wear, and how your month compares. For iPhone and iPad, with widgets for your Home Screen and Lock Screen.</p>
+</div>
+
+<style>
+.show{grid-area:show;position:relative;container-type:size;margin-top:12px;--over:26px}
+.reel{--w:min(calc((100cqh + var(--over))*.4603),64cqw);position:absolute;inset:0;bottom:calc(var(--over)*-1);display:flex;align-items:flex-start;gap:calc(var(--w)*.13);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:0 calc(50cqw - var(--w)/2);list-style:none;scrollbar-width:none}
+.reel::-webkit-scrollbar{display:none}
+.reel li{flex:0 0 var(--w);scroll-snap-align:center;scroll-snap-stop:always}
+.reel img{display:block;width:100%;height:auto;aspect-ratio:440/956;border-radius:calc(var(--w)*.135);border:calc(var(--w)*.022) solid #0A1626;background:#164A84;box-shadow:0 0 0 1px #ffffff2e;transform:scale(.86);transform-origin:50% 60%;opacity:.5;transition:transform .35s,opacity .35s}
+.reel .on img{transform:none;opacity:1}
+.step{display:none;position:absolute;top:44%;width:48px;height:48px;border-radius:50%;background:#ffffff24;place-items:center;z-index:2}
+.step:hover{background:#ffffff3d}.step[disabled]{opacity:.3;cursor:default}
+.step svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<section class="show" aria-label="Screens of the app">
+  <ul class="reel" id="reel" tabindex="0">
+    <li class="on"><img src="img/today.webp" width="720" height="1564" alt="Today: 61 degrees, and your next run window is today, 2 to 7 PM. T-shirt, shorts."></li>
+    <li><img src="img/forecast.webp" width="720" height="1564" alt="Forecast: the weather hour by hour, with the next run window marked on a timeline."></li>
+    <li><img src="img/log.webp" width="720" height="1564" alt="Log: 61 miles in December so far, 12 percent ahead of November."></li>
+    <li><img src="img/streak.webp" width="720" height="1564" alt="Streak: 9 weeks in a row meeting a step goal."></li>
+  </ul>
+  <button class="step" id="back" style="left:0" aria-label="Previous screen"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="step" id="next" style="right:0" aria-label="Next screen"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</section>
+
+<style>
+.line{grid-area:line;position:relative;z-index:3;display:flex;flex-direction:column;min-height:var(--hill);padding-top:var(--rise);--rise:30px}
+.line>svg{position:absolute;left:0;bottom:0;width:100%;height:calc(100% + 40px);overflow:visible;pointer-events:none}
+.shoe{position:absolute;left:0;top:0;width:var(--shoe);transform-origin:50% 100%;pointer-events:none;will-change:transform}
+nav{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}
+nav button{padding:9px 4px;min-height:44px;color:var(--soft);font-weight:600;font-size:16px;line-height:1.25}
+nav button[aria-current=true]{color:#fff}
+nav b{display:inline-block;font-weight:inherit;border-bottom:2.5px solid transparent;padding-bottom:2px}
+nav [aria-current=true] b{border-color:var(--teal)}
+nav small{display:none}
+footer{position:relative;margin-top:auto;padding:2px max(20px,var(--r)) max(8px,env(safe-area-inset-bottom,0px)) max(20px,var(--l));font-size:13px;color:var(--soft);text-align:center;line-height:1.35}
+footer a{white-space:nowrap;text-decoration:none;padding:7px 6px;display:inline-block}footer a:hover{text-decoration:underline}
+footer span{display:block;font-size:11px}
+
+/* Two columns: tablets on their side, computers, and phones on their side */
+@media (min-aspect-ratio:1/1){
+main{grid-template:"head show" auto "say show" minmax(auto,1fr) "get show" auto ". show" minmax(calc(var(--shoe)*.7),.8fr) "line line" auto/minmax(0,1.02fr) minmax(0,1fr);--hill:clamp(92px,23svh,214px);--shoe:clamp(48px,11svh,104px);padding-top:max(clamp(10px,3.4svh,40px),env(safe-area-inset-top,0px));padding-inline:max(0px,calc((100vw - 1360px)/2))}
+header{display:contents}
+.name{grid-area:head;padding-left:max(clamp(20px,5vw,72px),var(--l));font-size:clamp(16px,2.6svh,21px)}
+.name img{width:clamp(40px,8svh,64px);height:auto}
+.say{padding-left:max(clamp(20px,5vw,72px),var(--l));align-self:end;padding-top:clamp(8px,2svh,20px)}
+h1{font-size:clamp(25px,min(4.9vw,9.4svh),76px)}
+.now{display:none}.more{display:block;color:var(--soft);margin-top:clamp(6px,2svh,20px);font-size:clamp(15px,min(1.45vw,2.5svh),21px);max-width:33em}
+.get{grid-area:get;justify-self:start;margin-top:clamp(12px,3.4svh,34px);margin-left:max(clamp(20px,5vw,72px),var(--l));position:relative}
+.get img{height:40px}
+.show{margin:0 calc(-1*max(0px,(100vw - 1360px)/2)) 0 0;--over:clamp(14px,4svh,44px)}
+.reel{-webkit-mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+#back{left:12px!important}#next{right:20px!important}
+.line>svg{left:calc(50% - 50vw);width:100vw}
+.line{--rise:clamp(24px,6.2svh,60px)}
+}
+@media (min-aspect-ratio:1/1) and (min-width:760px) and (min-height:640px){
+nav small{display:block;font-weight:400;font-size:clamp(13px,1.15vw,16px);color:var(--soft);margin-top:3px}
+nav button{font-size:clamp(17px,1.5vw,21px)}
+}
+@media (min-aspect-ratio:1/1) and (max-height:480px){.more{display:none}footer span{display:none}footer{text-align:right}.line{--rise:20px}}
+/* Upright tablets */
+@media (max-aspect-ratio:1/1) and (min-width:600px){
+main{--hill:clamp(150px,17svh,230px);--shoe:92px;padding-top:max(28px,env(safe-area-inset-top,0px))}
+header,.say{padding-inline:max(5vw,var(--l))}
+.name{font-size:21px}.name img{width:64px;height:64px}.get img{height:40px}
+.say{padding-top:28px;text-align:center}h1{font-size:clamp(40px,6.4vw,64px)}.now{font-size:22px}
+.show{margin-top:24px;--over:36px}.line{--rise:46px}nav button{font-size:20px}
+}
+@media (hover:hover) and (pointer:fine){.step{display:grid}}
+@media (max-height:300px){body,main{overflow:auto}main{height:auto;min-height:300px}}
+</style>
+<div class="line" id="line">
+  <svg id="wave" aria-hidden="true">
+    <defs><linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F8492"/><stop offset="1" stop-color="#17476F"/></linearGradient>
+    <clipPath id="past"><rect id="gone" x="0" y="-200" height="900" width="0"/></clipPath><clipPath id="ahead"><rect id="left" x="0" y="-200" height="900" width="5000"/></clipPath></defs>
+    <path id="feel" fill="none" stroke="#9AD8FF" stroke-width="2" opacity=".7"/><path id="land" fill="url(#hill)"/>
+    <path id="dots" fill="none" stroke="#63D6C6" stroke-width="5" stroke-linecap="round" stroke-dasharray=".1 12" clip-path="url(#ahead)"/>
+    <path id="road" fill="none" stroke="#63D6C6" stroke-width="8" clip-path="url(#past)"/>
+  </svg>
+  <img class="shoe" id="shoe" src="img/shoe.svg" alt="">
+  <nav id="nav" aria-label="Screens">
+    <button aria-current="true"><b>Today</b><small>Get outside at the right time.</small></button>
+    <button><b>Forecast</b><small>See real-time weather conditions.</small></button>
+    <button><b>Log</b><small>Track your progress over time.</small></button>
+    <button><b>Streak</b><small>Set goals and compete every month.</small></button>
+  </nav>
+  <footer>
+    <a href="privacy.html" hidden>Privacy</a><a href="terms.html" hidden>Terms</a><a id="mail" href="#" hidden>Contact</a><a href="https://buymeacoffee.com/fromnineteen80">Buy me a coffee</a>
+    <span>Apple, the Apple logo, iPhone and iPad are trademarks of Apple Inc., registered in the U.S. and other countries.</span>
+  </footer>
+</div>
+</main>
+<script>
+// Fill in these two. Until the app has its App Store link, the page says "Coming soon" in place of the badge, as Apple asks.
+const APP_STORE_LINK = "";
+const CONTACT_EMAIL = "hello@bravetheweather.com";
+{
+const $ = id => document.getElementById(id), reel = $("reel"), items = [...reel.children], tabs = [...$("nav").children], line = $("line"), still = matchMedia("(prefers-reduced-motion:reduce)");
+let at = 0, turn = 0;
+if (APP_STORE_LINK) $("get").href = APP_STORE_LINK;
+else { const soon = document.createElement("span"); soon.className = "get soon"; soon.textContent = "Coming soon"; $("get").replaceWith(soon); }
+if (CONTACT_EMAIL) { $("mail").href = "mailto:" + CONTACT_EMAIL; $("mail").hidden = false; }
+
+// The timeline: the same rise and fall as a day in the app. The shoe stands where the screen in view is.
+const height = x => .5 - .26 * Math.sin((x - .2) * 6.283) - .07 * Math.sin(x * 12.6 + 1);
+let W = 0, top0 = 0, H = 0, shift = 0;
+const yAt = x => height(x) * top0;
+function draw() {
+  const box = $("wave").getBoundingClientRect(); W = box.width; H = box.height; shift = box.left - line.getBoundingClientRect().left;
+  const nav = $("nav").getBoundingClientRect().top - box.top; top0 = Math.max(36, nav * 1.12);
+  let d = "", f = ""; for (let i = 0; i <= 120; i++) { const x = i / 120, m = i ? "L" : "M"; d += m + (x * W).toFixed(1) + "," + yAt(x).toFixed(1); f += m + (x * W).toFixed(1) + "," + (yAt(x * .94 + .02) - 13 + 10 * Math.sin(x * 5)).toFixed(1); }
+  $("road").setAttribute("d", d); $("dots").setAttribute("d", d); $("feel").setAttribute("d", f); $("land").setAttribute("d", d + "V" + (H + 2) + "H0Z"); $("left").setAttribute("width", W);
+  move();
+}
+const middle = li => li.offsetLeft + li.offsetWidth / 2 - reel.clientWidth / 2;
+function move() {
+  turn = 0;
+  const step = middle(items[1]) - middle(items[0]) || 1, p = Math.max(0, Math.min(3, (reel.scrollLeft - middle(items[0])) / step)), inner = line.clientWidth, x = ((p + .5) / 4 * inner - shift) / W;
+  const slope = Math.atan2(yAt(x + .02) - yAt(x - .02), .04 * W) * 57.3, s = $("shoe").offsetWidth, h = $("shoe").offsetHeight, up = $("wave").getBoundingClientRect().top - line.getBoundingClientRect().top;
+  $("shoe").style.transform = `translate(${x * W + shift - s * .56}px,${yAt(x) + up - h - 2}px) rotate(${slope * .7}deg)`;
+  $("gone").setAttribute("width", x * W); $("left").setAttribute("x", x * W + 10);
+  const n = Math.round(p);
+  if (n !== at) { at = n; items.forEach((li, i) => li.classList.toggle("on", i === n)); tabs.forEach((b, i) => b.setAttribute("aria-current", i === n)); $("now").textContent = tabs[n].querySelector("small").textContent; }
+  $("back").disabled = n === 0; $("next").disabled = n === 3;
+}
+const go = n => reel.scrollTo({ left: middle(items[Math.max(0, Math.min(3, n))]), behavior: still.matches ? "auto" : "smooth" });
+reel.addEventListener("scroll", () => { turn = turn || requestAnimationFrame(move); }, { passive: true });
+tabs.forEach((b, i) => b.addEventListener("click", () => go(i)));
+$("back").addEventListener("click", () => go(at - 1)); $("next").addEventListener("click", () => go(at + 1));
+addEventListener("keydown", e => { const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (n) { e.preventDefault(); go(at + n); } });
+const watch = new ResizeObserver(() => { const n = at; reel.scrollLeft = middle(items[n]); draw(); }); watch.observe(document.querySelector("main"));
+$("shoe").addEventListener("load", move); draw();
+}
+</script>
+</body>
+</html>
