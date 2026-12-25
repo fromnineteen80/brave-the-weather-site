@@ -10,13 +10,21 @@
 <meta property="og:title" content="Brave The Weather">
 <meta property="og:description" content="Plan your workouts for the elements.">
 <meta property="og:image" content="https://bravetheweather.com/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Brave The Weather. Plan your workouts for the elements.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bravetheweather.com/">
+<meta property="og:site_name" content="Brave The Weather">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://bravetheweather.com/">
 <link rel="icon" href="img/icon.png"><link rel="apple-touch-icon" href="img/icon.png">
 <style>
 :root{color-scheme:dark;--teal:#63D6C6;--ink:#fff;--soft:#D3E3F1;--deep:#0F3A6B;--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0;margin:0}
 html,body{height:100%}
 body{background:var(--deep);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,Inter,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
-main{position:relative;height:100vh;height:100svh;overflow:hidden;display:grid;grid-template:"head head" auto "say say" auto "show show" minmax(0,1fr) "line line" auto/minmax(0,1fr) minmax(0,1fr);--hill:132px;--shoe:58px;padding-top:max(12px,env(safe-area-inset-top,0px));background:radial-gradient(90% 60% at 70% 30%,#3B86C9 0,#3B86C900 70%),linear-gradient(#1B5C9E,#0F3A6B)}
+main{position:relative;height:100vh;height:100svh;overflow:hidden;display:grid;grid-template:"head head" auto "say say" auto "show show" minmax(0,1fr) "line line" auto/minmax(0,1fr) minmax(0,1fr);--hill:122px;--shoe:58px;padding-top:max(12px,env(safe-area-inset-top,0px));background:radial-gradient(90% 60% at 70% 30%,#3B86C9 0,#3B86C900 70%),linear-gradient(#1B5C9E,#0F3A6B)}
 a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:10px}
@@ -81,7 +89,6 @@ nav [aria-current=true] b{border-color:var(--teal)}
 nav small{display:none}
 footer{position:relative;margin-top:auto;padding:2px max(20px,var(--r)) max(8px,env(safe-area-inset-bottom,0px)) max(20px,var(--l));font-size:13px;color:var(--soft);text-align:center;line-height:1.35}
 footer a{white-space:nowrap;text-decoration:none;padding:7px 6px;display:inline-block}footer a:hover{text-decoration:underline}
-footer span{display:block;font-size:11px}
 
 /* Two columns: tablets on their side, computers, and phones on their side */
 @media (min-aspect-ratio:1/1){
@@ -104,7 +111,7 @@ h1{font-size:clamp(25px,min(4.9vw,9.4svh),76px)}
 nav small{display:block;font-weight:400;font-size:clamp(13px,1.15vw,16px);color:var(--soft);margin-top:3px}
 nav button{font-size:clamp(17px,1.5vw,21px)}
 }
-@media (min-aspect-ratio:1/1) and (max-height:480px){.more{display:none}footer span{display:none}footer{text-align:right}.line{--rise:20px}}
+@media (min-aspect-ratio:1/1) and (max-height:480px){.more{display:none}footer{text-align:right}.line{--rise:20px}}
 /* Upright tablets */
 @media (max-aspect-ratio:1/1) and (min-width:600px){
 main{--hill:clamp(150px,17svh,230px);--shoe:92px;padding-top:max(28px,env(safe-area-inset-top,0px))}
@@ -133,7 +140,6 @@ header,.say{padding-inline:max(5vw,var(--l))}
   </nav>
   <footer>
     <a href="privacy.html" hidden>Privacy</a><a href="terms.html" hidden>Terms</a><a id="mail" href="#" hidden>Contact</a><a href="https://buymeacoffee.com/fromnineteen80">Buy me a coffee</a>
-    <span>Apple, the Apple logo, iPhone and iPad are trademarks of Apple Inc., registered in the U.S. and other countries.</span>
   </footer>
 </div>
 </main>
