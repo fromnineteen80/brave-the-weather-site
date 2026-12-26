@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Brave The Weather</title>
-<meta name="claude:search" content="One page website for Brave The Weather, an iPhone and iPad app that plans workouts around the weather. Swipe through the Today, Forecast, Log and Streak screens while a running shoe moves along a teal weather timeline on deep blue. App landing page with an App Store download badge.">
+<meta name="claude:search" content="One page website for Brave The Weather, an iPhone and iPad app that plans workouts around the weather. Swipe through the Today, Forecast, Wear, Log and Streak screens while a running shoe moves along a teal weather timeline on deep blue. App landing page with an App Store download badge.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Plan your workouts for the elements. Track real-time weather conditions to find your window to run, hike, walk or ruck. For iPhone and iPad.">
 <meta name="theme-color" content="#1B5C9E">
@@ -71,8 +71,9 @@ h1{font-size:clamp(26px,min(8vw,5svh),44px);line-height:1.06;letter-spacing:-.02
   <ul class="reel" id="reel" tabindex="0">
     <li class="on"><img src="img/today.webp" width="720" height="1564" alt="Today: 61 degrees, and your next run window is today, 2 to 7 PM. T-shirt, shorts."></li>
     <li><img src="img/forecast.webp" width="720" height="1564" alt="Forecast: the next six days, with the next run window marked on a timeline."></li>
-    <li><img src="img/log.webp" width="720" height="1564" alt="Log: 8,214 steps today, 1,164 above the December average, with miles, pace, heart rate, runs and sleep."></li>
-    <li><img src="img/streak.webp" width="720" height="1564" alt="Streak: 9 weeks in a row meeting a step goal."></li>
+    <li><img src="img/wear.webp" width="720" height="1564" alt="What To Wear: clothes from your closet for today's run, from a sports bra and T-shirt to shorts, socks and shoes."></li>
+    <li><img src="img/log.webp" width="720" height="1564" alt="Run Log: 8,214 steps today, 1,164 above the December average, with miles, pace, heart rate, runs and sleep."></li>
+    <li><img src="img/streak.webp" width="720" height="1564" alt="Streak: 9 weeks in a row meeting a step goal, with the last 12 weeks day by day and a line of 52 weeks."></li>
   </ul>
   <button class="step" id="back" style="left:0" aria-label="Previous screen"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button class="step" id="next" style="right:0" aria-label="Next screen"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -82,8 +83,8 @@ h1{font-size:clamp(26px,min(8vw,5svh),44px);line-height:1.06;letter-spacing:-.02
 .line{grid-area:line;position:relative;z-index:3;display:flex;flex-direction:column;min-height:var(--hill);padding-top:var(--rise);--rise:30px}
 .line>svg{position:absolute;left:0;bottom:0;width:100%;height:calc(100% + 40px);overflow:visible;pointer-events:none}
 .shoe{position:absolute;left:0;top:0;width:var(--shoe);transform-origin:50% 100%;pointer-events:none;will-change:transform}
-nav{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}
-nav button{padding:9px 4px;min-height:44px;color:var(--soft);font-weight:600;font-size:16px;line-height:1.25}
+nav{position:relative;display:grid;align-items:start;grid-template-columns:repeat(5,minmax(0,1fr));text-align:center}
+nav button{padding:9px 0;min-height:44px;color:var(--soft);font-weight:600;font-size:clamp(13px,4vw,16px);line-height:1.25}
 nav button[aria-current=true]{color:#fff}
 nav b{display:inline-block;font-weight:inherit;border-bottom:2.5px solid transparent;padding-bottom:2px}
 nav [aria-current=true] b{border-color:var(--teal)}
@@ -109,6 +110,7 @@ h1{font-size:clamp(25px,min(4.9vw,9.4svh),76px)}
 .line{--rise:clamp(24px,6.2svh,60px)}
 }
 @media (min-aspect-ratio:1/1) and (min-width:760px) and (min-height:640px){
+nav button{padding-inline:8px}
 nav small{display:block;font-weight:400;font-size:clamp(13px,1.15vw,16px);color:var(--soft);margin-top:3px}
 nav button{font-size:clamp(17px,1.5vw,21px)}
 }
@@ -136,6 +138,7 @@ header,.say{padding-inline:max(5vw,var(--l))}
   <nav id="nav" aria-label="Screens">
     <button aria-current="true"><b>Today</b><small>Get outside at the right time.</small></button>
     <button><b>Forecast</b><small>See real-time weather conditions.</small></button>
+    <button><b>Wear</b><small>Dress right for the conditions.</small></button>
     <button><b>Log</b><small>Track your progress over time.</small></button>
     <button><b>Streak</b><small>Set goals and compete every month.</small></button>
   </nav>
@@ -169,15 +172,15 @@ function draw() {
 const middle = li => li.offsetLeft + li.offsetWidth / 2 - reel.clientWidth / 2;
 function move() {
   turn = 0;
-  const step = middle(items[1]) - middle(items[0]) || 1, p = Math.max(0, Math.min(3, (reel.scrollLeft - middle(items[0])) / step)), inner = line.clientWidth, x = ((p + .5) / 4 * inner - shift) / W;
+  const step = middle(items[1]) - middle(items[0]) || 1, p = Math.max(0, Math.min(items.length - 1, (reel.scrollLeft - middle(items[0])) / step)), inner = line.clientWidth, x = ((p + .5) / items.length * inner - shift) / W;
   const slope = Math.atan2(yAt(x + .02) - yAt(x - .02), .04 * W) * 57.3, s = $("shoe").offsetWidth, h = $("shoe").offsetHeight, up = $("wave").getBoundingClientRect().top - line.getBoundingClientRect().top;
   $("shoe").style.transform = `translate(${x * W + shift - s * .56}px,${yAt(x) + up - h - 2}px) rotate(${slope * .7}deg)`;
   $("gone").setAttribute("width", x * W); $("left").setAttribute("x", x * W + 10);
   const n = Math.round(p);
   if (n !== at) { at = n; items.forEach((li, i) => li.classList.toggle("on", i === n)); tabs.forEach((b, i) => b.setAttribute("aria-current", i === n)); $("now").textContent = tabs[n].querySelector("small").textContent; }
-  $("back").disabled = n === 0; $("next").disabled = n === 3;
+  $("back").disabled = n === 0; $("next").disabled = n === items.length - 1;
 }
-const go = n => reel.scrollTo({ left: middle(items[Math.max(0, Math.min(3, n))]), behavior: still.matches ? "auto" : "smooth" });
+const go = n => reel.scrollTo({ left: middle(items[Math.max(0, Math.min(items.length - 1, n))]), behavior: still.matches ? "auto" : "smooth" });
 reel.addEventListener("scroll", () => { turn = turn || requestAnimationFrame(move); }, { passive: true });
 tabs.forEach((b, i) => b.addEventListener("click", () => go(i)));
 $("back").addEventListener("click", () => go(at - 1)); $("next").addEventListener("click", () => go(at + 1));
