@@ -88,7 +88,7 @@ nav button[aria-current=true]{color:#fff}
 nav b{display:inline-block;font-weight:inherit;border-bottom:2.5px solid transparent;padding-bottom:2px}
 nav [aria-current=true] b{border-color:var(--teal)}
 nav small{display:none}
-footer{position:relative;margin-top:auto;padding:2px max(20px,var(--r)) max(8px,env(safe-area-inset-bottom,0px)) max(20px,var(--l));font-size:13px;color:var(--soft);text-align:center;line-height:1.35}
+footer{position:relative;margin-top:auto;padding:2px max(20px,var(--r)) max(8px,env(safe-area-inset-bottom,0px)) max(20px,var(--l));font-size:clamp(10.5px,2.8vw,12px);color:var(--soft);text-align:center;line-height:1.35}
 footer a{white-space:nowrap;text-decoration:none;padding:7px 6px;display:inline-block}footer a:hover{text-decoration:underline}
 
 /* Two columns: tablets on their side, computers, and phones on their side */
@@ -109,7 +109,7 @@ h1{font-size:clamp(25px,min(4.9vw,9.4svh),76px)}
 .line{--rise:clamp(24px,6.2svh,60px)}
 }
 @media (min-aspect-ratio:1/1) and (min-width:760px) and (min-height:640px){
-nav button{font-size:clamp(17px,1.5vw,21px)}
+nav button{font-size:clamp(17px,1.5vw,21px)}footer{font-size:13px}
 }
 @media (min-aspect-ratio:1/1) and (max-height:480px){.more{display:none}footer{text-align:right}.line{--rise:20px}}
 /* Upright tablets */
@@ -118,7 +118,7 @@ main{--hill:clamp(150px,17svh,230px);--shoe:92px;padding-top:max(28px,env(safe-a
 header,.say{padding-inline:max(5vw,var(--l))}
 .name{font-size:21px}.name img{width:64px;height:64px}.get img{height:40px}
 .say{padding-top:28px;text-align:center}h1{font-size:clamp(40px,6.4vw,64px)}.more{font-size:22px}
-.show{margin-top:24px;--over:36px}.line{--rise:46px}nav button{font-size:20px}
+.show{margin-top:24px;--over:36px}.line{--rise:46px}nav button{font-size:20px}footer{font-size:13px}
 }
 @media (hover:hover) and (pointer:fine){.step{display:grid}}
 @media (max-height:300px){body,main{overflow:auto}main{height:auto;min-height:300px}}
