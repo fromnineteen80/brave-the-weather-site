@@ -83,7 +83,7 @@ h1{font-size:clamp(26px,min(8vw,5svh),44px);line-height:1.06;letter-spacing:-.02
 .line>svg{position:absolute;left:0;bottom:0;width:100%;height:calc(100% + 40px);overflow:visible;pointer-events:none}
 .shoe{position:absolute;left:0;top:0;width:var(--shoe);transform-origin:50% 100%;pointer-events:none;will-change:transform}
 nav{position:relative;display:flex;align-items:flex-start;justify-content:space-evenly;padding-inline:var(--l) var(--r)}
-nav button{flex:none;padding:9px clamp(3px,1.3vw,8px);min-height:44px;color:var(--soft);font-weight:600;font-size:clamp(10.5px,3.5vw,15px);line-height:1.25;white-space:nowrap}
+nav button{flex:none;padding:9px clamp(3px,1.3vw,8px);min-height:44px;color:var(--soft);font-weight:600;font-size:clamp(12.5px,4vw,16px);line-height:1.25;white-space:nowrap}
 nav button[aria-current=true]{color:#fff}
 nav b{display:inline-block;font-weight:inherit;border-bottom:2.5px solid transparent;padding-bottom:2px}
 nav [aria-current=true] b{border-color:var(--teal)}
@@ -109,7 +109,7 @@ h1{font-size:clamp(25px,min(4.9vw,9.4svh),76px)}
 .line{--rise:clamp(24px,6.2svh,60px)}
 }
 @media (min-aspect-ratio:1/1) and (min-width:760px) and (min-height:640px){
-nav button{font-size:clamp(16px,1.4vw,19px)}
+nav button{font-size:clamp(17px,1.5vw,21px)}
 }
 @media (min-aspect-ratio:1/1) and (max-height:480px){.more{display:none}footer{text-align:right}.line{--rise:20px}}
 /* Upright tablets */
@@ -118,7 +118,7 @@ main{--hill:clamp(150px,17svh,230px);--shoe:92px;padding-top:max(28px,env(safe-a
 header,.say{padding-inline:max(5vw,var(--l))}
 .name{font-size:21px}.name img{width:64px;height:64px}.get img{height:40px}
 .say{padding-top:28px;text-align:center}h1{font-size:clamp(40px,6.4vw,64px)}.more{font-size:22px}
-.show{margin-top:24px;--over:36px}.line{--rise:46px}nav button{font-size:18px}
+.show{margin-top:24px;--over:36px}.line{--rise:46px}nav button{font-size:20px}
 }
 @media (hover:hover) and (pointer:fine){.step{display:grid}}
 @media (max-height:300px){body,main{overflow:auto}main{height:auto;min-height:300px}}
@@ -138,7 +138,7 @@ header,.say{padding-inline:max(5vw,var(--l))}
     <button><b>Wear</b><small>Dress right for the conditions.</small></button>
     <button><b>Log</b><small>Track your progress over time.</small></button>
     <button><b>Streak</b><small>Set goals and compete every month.</small></button>
-    <button><b>Leaderboard</b><small>See how you rank.</small></button>
+    <button><b>Compete</b><small>See how you rank.</small></button>
   </nav>
   <footer>
     <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a id="mail" href="#" hidden>Contact</a><a href="https://buymeacoffee.com/fromnineteen80">Buy me a coffee</a>
