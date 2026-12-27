@@ -144,12 +144,16 @@ main{--over:36px}.show{margin-top:24px}.line{--rise:46px}nav button{font-size:17
   <svg id="wave" aria-hidden="true">
     <defs><linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F8492"/><stop offset="1" stop-color="#17476F"/></linearGradient>
     <radialGradient id="soft"><stop offset="0.0" stop-color="#061C38" stop-opacity="0.06"/><stop offset="0.1" stop-color="#061C38" stop-opacity="0.059"/><stop offset="0.2" stop-color="#061C38" stop-opacity="0.054"/><stop offset="0.3" stop-color="#061C38" stop-opacity="0.048"/><stop offset="0.4" stop-color="#061C38" stop-opacity="0.039"/><stop offset="0.5" stop-color="#061C38" stop-opacity="0.03"/><stop offset="0.6" stop-color="#061C38" stop-opacity="0.021"/><stop offset="0.7" stop-color="#061C38" stop-opacity="0.012"/><stop offset="0.8" stop-color="#061C38" stop-opacity="0.006"/><stop offset="0.9" stop-color="#061C38" stop-opacity="0.001"/><stop offset="1.0" stop-color="#061C38" stop-opacity="0.0"/></radialGradient>
+    <clipPath id="ground"><path id="soil" transform="translate(0,-4)"/></clipPath>
+    <filter id="dim" x="-20%" y="-20%" width="140%" height="140%"><feColorMatrix values="0 0 0 0 .02  0 0 0 0 .13  0 0 0 0 .2  0 0 0 .62 0"/><feGaussianBlur stdDeviation="1.6"/></filter>
     <clipPath id="past"><rect id="gone" x="0" y="-200" height="900" width="0"/></clipPath><clipPath id="ahead"><rect id="left" x="0" y="-200" height="900" width="5000"/></clipPath></defs>
     <!-- Behind the shoe, and under the hill, so that it only falls on the blue -->
     <ellipse id="shade" fill="url(#soft)"/>
     <path id="feel" fill="none" stroke="#9AD8FF" stroke-width="2" opacity=".7"/><path id="land" fill="url(#hill)"/>
     <path id="dots" fill="none" stroke="#63D6C6" stroke-width="5" stroke-linecap="round" stroke-dasharray=".1 12" clip-path="url(#ahead)"/>
     <path id="road" fill="none" stroke="#63D6C6" stroke-width="8" clip-path="url(#past)"/>
+    <!-- The shoe on the hill and its line, a little to the right and down. It never falls on the blue. -->
+    <g clip-path="url(#ground)"><image id="cast" href="img/shoe.svg" filter="url(#dim)"/></g>
   </svg>
   <img class="shoe" id="shoe" src="img/shoe.svg" alt="">
   <nav id="nav" aria-label="Screens">
@@ -186,7 +190,7 @@ function draw() {
   const box = $("wave").getBoundingClientRect(); W = box.width; H = box.height; shift = box.left - line.getBoundingClientRect().left;
   const nav = $("nav").getBoundingClientRect().top - box.top; top0 = Math.max(36, nav * 1.12);
   let d = "", f = ""; for (let i = 0; i <= 120; i++) { const x = i / 120, m = i ? "L" : "M"; d += m + (x * W).toFixed(1) + "," + yAt(x).toFixed(1); f += m + (x * W).toFixed(1) + "," + (yAt(x * .94 + .02) - 13 + 10 * Math.sin(x * 5)).toFixed(1); }
-  $("road").setAttribute("d", d); $("dots").setAttribute("d", d); $("feel").setAttribute("d", f); $("land").setAttribute("d", d + "V" + (H + 2) + "H0Z"); $("left").setAttribute("width", W);
+  $("road").setAttribute("d", d); $("dots").setAttribute("d", d); $("feel").setAttribute("d", f); for (const k of ["land", "soil"]) $(k).setAttribute("d", d + "V" + (H + 2) + "H0Z"); $("left").setAttribute("width", W);
   move();
 }
 const middle = li => li.offsetLeft + li.offsetWidth / 2 - reel.clientWidth / 2;
@@ -197,6 +201,7 @@ function move() {
   // The toe stands on the line, and the whole shoe stays on the screen. Its shadow is behind the hill.
   const X = Math.max(4 - shift + s * .56, Math.min(line.clientWidth - s - 4 - shift + s * .56, x * W)), toe = (X + s * .16) / W, lean = slope * .7, y = yAt(toe) - s * .22 * Math.tan(lean / 57.3) + s * .24;
   $("shoe").style.transform = `translate(${X + shift - s * .56}px,${y + up - h}px) rotate(${lean}deg)`;
+  const cast = $("cast"); cast.setAttribute("width", s); cast.setAttribute("height", h); cast.setAttribute("transform", `translate(${X - s * .56 + s * .05},${y - h + s * .075}) rotate(${lean},${s / 2},${h})`);
   const shade = $("shade"); for (const [k, v] of [["cx", X - s * .06], ["cy", y - h * .46], ["rx", s * 2.1], ["ry", h * 1.9]]) shade.setAttribute(k, v);
   const glow = $("glow"); glow.style.transform = `translate(${line.offsetLeft + X + shift - s * .06 - glow.offsetWidth / 2}px,${line.offsetTop + up + y - h * .46 - glow.offsetHeight / 2}px)`;
   $("gone").setAttribute("width", X); $("left").setAttribute("x", X + 10);
