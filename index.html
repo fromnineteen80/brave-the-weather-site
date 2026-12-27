@@ -92,6 +92,7 @@ nav button{flex:none;padding:9px clamp(2px,.9vw,8px);min-height:44px;color:var(-
 nav button[aria-current=true]{color:#fff}
 nav b{display:inline-block;font-weight:inherit;border-bottom:2.5px solid transparent;padding-bottom:2px}
 nav [aria-current=true] b{border-color:var(--teal)}
+@media (min-aspect-ratio:1/1){nav b{transform:translateY(clamp(4px,1.7svh,18px))}}
 nav small{display:none}
 footer{position:relative;margin-top:auto;padding:2px max(20px,var(--r)) max(8px,env(safe-area-inset-bottom,0px)) max(20px,var(--l));font-size:clamp(9px,2.35vw,11px);color:var(--soft);text-align:center;line-height:1.35}
 .tag.low{display:none;--n:20px}
@@ -122,10 +123,10 @@ nav button{font-size:clamp(17px,1.5vw,21px)}footer{font-size:13px}
 /* Upright: the name on one line, and the words right over the phone */
 @media (max-aspect-ratio:1/1){
 /* A long screen has more room than the phone needs. The hill takes it, so that its line always crosses the foot of the phone. */
-main{--over:26px;--more:max(0px,100svh - 178vw);grid-template-rows:auto auto minmax(0,calc(64vw/.4603 - var(--over))) minmax(auto,1fr)}.show{--over:inherit}
+main{--hill:144px;--over:26px;--more:max(0px,100svh - 178vw);grid-template-rows:auto auto minmax(0,calc(64vw/.4603 - var(--over))) minmax(auto,1fr)}.show{--over:inherit}
 .line{--rise:calc(30px + var(--more)*.16)}footer{padding-bottom:max(calc(8px + var(--more)*.22),env(safe-area-inset-bottom,0px))}
 .brand{--n:clamp(13px,3.7vw,16px)}.name{white-space:nowrap}.name br,.brand .tag{display:none}
-nav b{transform:translateY(6px)}.tag.low{display:block;margin:0 0 1px;font-size:1.1em}.soon{font-size:clamp(11px,2.9vw,12.5px);padding:7px 11px}.get img{height:30px}h1{font-size:clamp(21px,6.2vw,28px)}
+nav b{transform:translateY(12px)}nav{margin-bottom:16px}.tag.low{display:block;margin:0 0 1px;font-size:1.1em}.soon{font-size:clamp(11px,2.9vw,12.5px);padding:7px 11px}.get img{height:30px}h1{font-size:clamp(21px,6.2vw,28px)}
 .say{text-align:center;padding-top:calc(clamp(24px,4.4svh,40px) + var(--more)*.2)}
 }
 /* Upright tablets */
