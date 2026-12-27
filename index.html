@@ -24,7 +24,9 @@
 *{box-sizing:border-box;min-width:0;margin:0}
 html,body{height:100%}
 body{background:var(--deep);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,Inter,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
-main{position:relative;height:100vh;height:100svh;overflow:hidden;display:grid;grid-template:"head head" auto "say say" auto "show show" minmax(0,1fr) "line line" auto/minmax(0,1fr) minmax(0,1fr);--hill:122px;--shoe:58px;padding-top:max(12px,env(safe-area-inset-top,0px));background:radial-gradient(90% 60% at 70% 30%,#3B86C9 0,#3B86C900 70%),linear-gradient(#1B5C9E,#0F3A6B)}
+main{position:relative;isolation:isolate;height:100vh;height:100svh;overflow:hidden;display:grid;grid-template:"head head" auto "say say" auto "show show" minmax(0,1fr) "line line" auto/minmax(0,1fr) minmax(0,1fr);--hill:122px;--shoe:58px;padding-top:max(12px,env(safe-area-inset-top,0px));background:radial-gradient(90% 60% at 70% 30%,#3B86C9 0,#3B86C900 70%),linear-gradient(#1B5C9E,#0F3A6B)}
+/* The wide shadow of the shoe: behind the words, the phones and the hill, so that it only darkens the blue */
+#glow{position:absolute;left:0;top:0;width:calc(var(--shoe)*20);height:calc(var(--shoe)*14);z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(5,22,46,0.2) 0.0%,rgba(5,22,46,0.199) 5.0%,rgba(5,22,46,0.195) 10.0%,rgba(5,22,46,0.189) 15.0%,rgba(5,22,46,0.181) 20.0%,rgba(5,22,46,0.171) 25.0%,rgba(5,22,46,0.159) 30.0%,rgba(5,22,46,0.145) 35.0%,rgba(5,22,46,0.131) 40.0%,rgba(5,22,46,0.116) 45.0%,rgba(5,22,46,0.1) 50.0%,rgba(5,22,46,0.084) 55.0%,rgba(5,22,46,0.069) 60.0%,rgba(5,22,46,0.055) 65.0%,rgba(5,22,46,0.041) 70.0%,rgba(5,22,46,0.029) 75.0%,rgba(5,22,46,0.019) 80.0%,rgba(5,22,46,0.011) 85.0%,rgba(5,22,46,0.005) 90.0%,rgba(5,22,46,0.001) 95.0%,rgba(5,22,46,0.0) 100.0%)}
 a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:10px}
@@ -33,12 +35,13 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;curso
 </head>
 <body>
 <main>
+<div id="glow" aria-hidden="true"></div>
 
 <style>
 header{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(20px,var(--r)) 0 max(20px,var(--l))}
 .brand{flex:none;--n:20px}
 .name{display:flex;align-items:center;gap:calc(var(--n)*.5);font-weight:700;font-size:var(--n);line-height:1.15}
-.tag{margin-top:calc(var(--n)*.38);font:italic 400 max(13px,calc(var(--n)*.57))/1.2 ui-serif,"New York",Georgia,"Times New Roman",serif;color:var(--soft);white-space:nowrap}
+.tag{margin-top:calc(var(--n)*.38);font:italic 400 max(14px,calc(var(--n)*.57 + 1px))/1.2 ui-serif,"New York",Georgia,"Times New Roman",serif;color:var(--soft);white-space:nowrap}
 .name img{flex:none;width:calc(var(--n)*1.95);height:calc(var(--n)*1.95);border-radius:22.5%;display:block;box-shadow:0 0 0 1px #ffffff40}
 .get{flex:none;display:block;line-height:0}.get img{height:34px;width:auto;display:block}
 .soon{line-height:1.2;font-size:14px;font-weight:600;padding:10px 14px;border:1.5px solid #ffffff66;border-radius:99px}
@@ -47,7 +50,7 @@ h1{font-size:clamp(26px,min(8vw,5svh),44px);line-height:1.06;letter-spacing:-.02
 .more{display:none}
 </style>
 <header>
-  <div class="brand"><div class="name"><img src="img/icon.png" alt="" width="46" height="46"><span>Brave<br>The Weather</span></div><p class="tag">Every day has its window.</p></div>
+  <div class="brand"><div class="name"><img src="img/icon.png" alt="" width="46" height="46"><span>Brave<br>The Weather</span></div><p class="tag">Every day has its window</p></div>
   <a class="get" id="get" href="https://apps.apple.com/"><img src="img/app-store-badge.svg" alt="Download on the App Store" width="120" height="40"></a>
 </header>
 <div class="say">
@@ -128,7 +131,10 @@ header,.say{padding-inline:max(5vw,var(--l))}
 <div class="line" id="line">
   <svg id="wave" aria-hidden="true">
     <defs><linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F8492"/><stop offset="1" stop-color="#17476F"/></linearGradient>
+    <radialGradient id="soft"><stop offset="0.0" stop-color="#061C38" stop-opacity="0.06"/><stop offset="0.1" stop-color="#061C38" stop-opacity="0.059"/><stop offset="0.2" stop-color="#061C38" stop-opacity="0.054"/><stop offset="0.3" stop-color="#061C38" stop-opacity="0.048"/><stop offset="0.4" stop-color="#061C38" stop-opacity="0.039"/><stop offset="0.5" stop-color="#061C38" stop-opacity="0.03"/><stop offset="0.6" stop-color="#061C38" stop-opacity="0.021"/><stop offset="0.7" stop-color="#061C38" stop-opacity="0.012"/><stop offset="0.8" stop-color="#061C38" stop-opacity="0.006"/><stop offset="0.9" stop-color="#061C38" stop-opacity="0.001"/><stop offset="1.0" stop-color="#061C38" stop-opacity="0.0"/></radialGradient>
     <clipPath id="past"><rect id="gone" x="0" y="-200" height="900" width="0"/></clipPath><clipPath id="ahead"><rect id="left" x="0" y="-200" height="900" width="5000"/></clipPath></defs>
+    <!-- Behind the shoe, and under the hill, so that it only falls on the blue -->
+    <ellipse id="shade" fill="url(#soft)"/>
     <path id="feel" fill="none" stroke="#9AD8FF" stroke-width="2" opacity=".7"/><path id="land" fill="url(#hill)"/>
     <path id="dots" fill="none" stroke="#63D6C6" stroke-width="5" stroke-linecap="round" stroke-dasharray=".1 12" clip-path="url(#ahead)"/>
     <path id="road" fill="none" stroke="#63D6C6" stroke-width="8" clip-path="url(#past)"/>
@@ -175,6 +181,8 @@ function move() {
   const step = middle(items[1]) - middle(items[0]) || 1, p = Math.max(0, Math.min(items.length - 1, (reel.scrollLeft - middle(items[0])) / step)), a = Math.floor(p), mid = i => { const b = tabs[Math.min(i, tabs.length - 1)]; return $("nav").offsetLeft + b.offsetLeft + b.offsetWidth / 2; }, x = (mid(a) + (mid(a + 1) - mid(a)) * (p - a) - shift) / W;
   const slope = Math.atan2(yAt(x + .02) - yAt(x - .02), .04 * W) * 57.3, s = $("shoe").offsetWidth, h = $("shoe").offsetHeight, up = $("wave").getBoundingClientRect().top - line.getBoundingClientRect().top;
   $("shoe").style.transform = `translate(${x * W + shift - s * .56}px,${yAt(x) + up - h - 2}px) rotate(${slope * .7}deg)`;
+  const shade = $("shade"); for (const [k, v] of [["cx", x * W - s * .06], ["cy", yAt(x) - h * .46], ["rx", s * 2.1], ["ry", h * 1.9]]) shade.setAttribute(k, v);
+  const glow = $("glow"); glow.style.transform = `translate(${line.offsetLeft + x * W + shift - s * .06 - glow.offsetWidth / 2}px,${line.offsetTop + up + yAt(x) - h * .46 - glow.offsetHeight / 2}px)`;
   $("gone").setAttribute("width", x * W); $("left").setAttribute("x", x * W + 10);
   const n = Math.round(p);
   if (n !== at) { at = n; items.forEach((li, i) => li.classList.toggle("on", i === n)); tabs.forEach((b, i) => b.setAttribute("aria-current", i === n)); }
