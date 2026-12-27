@@ -201,7 +201,7 @@ function move() {
   // The toe stands on the line, and the whole shoe stays on the screen. Its shadow is behind the hill.
   const X = Math.max(4 - shift + s * .56, Math.min(line.clientWidth - s - 4 - shift + s * .56, x * W)), toe = (X + s * .16) / W, lean = slope * .7, y = yAt(toe) - s * .22 * Math.tan(lean / 57.3) + s * .24;
   $("shoe").style.transform = `translate(${X + shift - s * .56}px,${y + up - h}px) rotate(${lean}deg)`;
-  const cast = $("cast"); cast.setAttribute("width", s); cast.setAttribute("height", h); cast.setAttribute("transform", `translate(${X - s * .56 + s * .05},${y - h + s * .075}) rotate(${lean},${s / 2},${h})`);
+  const cast = $("cast"); cast.setAttribute("width", s); cast.setAttribute("height", h); cast.setAttribute("transform", `translate(${X - s * .56 + s * .025},${y - h + s * .0375}) rotate(${lean},${s / 2},${h})`);
   const shade = $("shade"); for (const [k, v] of [["cx", X - s * .06], ["cy", y - h * .46], ["rx", s * 2.1], ["ry", h * 1.9]]) shade.setAttribute(k, v);
   const glow = $("glow"); glow.style.transform = `translate(${line.offsetLeft + X + shift - s * .06 - glow.offsetWidth / 2}px,${line.offsetTop + up + y - h * .46 - glow.offsetHeight / 2}px)`;
   $("gone").setAttribute("width", X); $("left").setAttribute("x", X + 10);
