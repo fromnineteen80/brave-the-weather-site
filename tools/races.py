@@ -1,0 +1,150 @@
+"""Reads the running races of the U.S. from RunSignup and writes them in our own form.
+Usage: races.py out.json [sample.json]. The key comes from RUNSIGNUP_KEY and RUNSIGNUP_SECRET and is never printed."""
+import datetime as D, gzip, html, json, os, re, sys, time, urllib.parse, urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+API = 'https://api.runsignup.com/rest/races'
+RUN = {'running_race', 'running_only', 'trail_race', 'race_walk', 'walking_only', 'ruck', 'obstacle_course'}
+STATES = set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split())
+KNOWN = [(5, '5K'), (10, '10K'), (8, '8K'), (15, '15K'), (12, '12K'), (3, '3K'), (6, '6K'), (7, '7K'), (4, '4K'), (2, '2K'), (1, '1K'), (20, '20K'), (25, '25K'), (30, '30K'), (50, '50K'), (100, '100K'), (21.0975, 'Half marathon'), (42.195, 'Marathon')]
+NOT = re.compile(r"virtual|volunteer|donat|t-?shirt|merch|spectator|no shirt|\bseries\b|vip|sponsor|packet|parking|pasta|post.?race|anywhere|single day|week \d|challenge only", re.I)
+LESS = re.compile(r"youth|kid|child|student|under|toddler|teen|military|team|relay|senior|eco|group|and dog|buddy|tutu|stroller|early", re.I)
+
+
+def ask(page):
+    q = {'format': 'json', 'results_per_page': 1000, 'page': page, 'events': 'T', 'event_type': 'running_race', 'sort': 'date ASC', 'start_date': 'today'}
+    head = {'User-Agent': 'BraveTheWeather/1.0 (+https://bravetheweather.com)'}
+    if os.environ.get('RUNSIGNUP_KEY'):
+        q['rsu_api_key'] = os.environ['RUNSIGNUP_KEY']; head['X-RSU-API-SECRET'] = os.environ['RUNSIGNUP_SECRET']
+    for go in range(4):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(API + '?' + urllib.parse.urlencode(q), headers=head), timeout=120) as r: d = json.load(r)
+            if 'error' in d: raise SystemExit('RunSignup said: ' + str(d['error'])[:200])
+            return d.get('races', [])
+        except (OSError, ValueError) as e:
+            if go == 3: raise SystemExit('No answer from RunSignup: ' + type(e).__name__)
+            time.sleep(15 * (go + 1))
+
+
+def town(s):
+    s = clean(s)
+    if s.isupper() or s.islower(): s = s.title()
+    return re.sub(r'\bMc([a-z])', lambda m: 'Mc' + m[1].upper(), s)
+
+
+def when(s):
+    try: return D.datetime.strptime(s, '%m/%d/%Y %H:%M')
+    except (TypeError, ValueError): return None
+
+
+def clean(s): return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]*>', '', s or ''))).strip()
+
+
+def title(s):
+    s = clean(s)
+    s = re.sub(r'^(the )?(20\d\d\s+|\d+(st|nd|rd|th) (annual|running of the)\s+)+', '', s, flags=re.I)
+    s = re.sub(r'\s*[-–|:(]*\s*20\d\d\)?$', '', s)
+    s = re.sub(r'\s+20\d\d(?=\s*[-–:|])', '', s)
+    s = re.sub(r'\s*[-–|]*\s*(\(?(presented|powered|sponsored) by .*)$', '', s, flags=re.I)
+    s = re.sub(r'\s*//\s*', ': ', s)
+    if len(re.findall('[A-Z]', s)) > 3 and not re.search('[a-z]', s.replace('th', '').replace('k', '')):
+        s = ' '.join(w if re.search(r'\d', w) or len(w) < 3 or w.strip(':,') in ('YMCA', 'USA', 'MLK', 'CTA') else w.capitalize() for w in s.split())
+    s = re.sub(r'(\d+)\s?k\b', r'\1K', s, flags=re.I)
+    s = re.sub(r'\s*/\s*', ' / ', s) if ' / ' in s else s
+    return s.strip(' -–|:,!')[:90] or clean(s)
+
+
+def kilo(d, name):
+    """The distance in kilometers, from the field or from the name of the event."""
+    for t in (clean(d), clean(name)):
+        if not t: continue
+        if re.search(r'half.?marathon|\bhalf\b|13\.1', t, re.I): return 21.0975
+        if re.search(r'\bmarathon\b(?! relay)|26\.2', t, re.I) and not re.search('relay', t, re.I): return 42.195
+        m = re.search(r'(\d+(?:\.\d+)?)\s?-?(k|km|kilometers?|miles?|milers?|mi|m|meters?|yards?)\b', t, re.I)
+        if m:
+            n, u = float(m[1]), m[2].lower()
+            return n if u.startswith('k') else n * 1.609344 if u.startswith('mi') else n * .0009144 if u.startswith('y') else n / 1000
+        if re.search(r'\bone mile\b|\b1 mile', t, re.I): return 1.609344
+    return None
+
+
+def label(k, d, name):
+    if k is None: return re.sub(r'\s*[-–|:(]*\s*(registration|sign.?up|entry|individual|adult)\)?$', '', clean(name), flags=re.I)[:40] or 'Race'
+    mi = k / 1.609344
+    if not re.search('mi', clean(d), re.I) or abs(mi - round(mi)) > .02:
+        for n, t in KNOWN:
+            if abs(k - n) <= n * .018: return t
+    if k < 1: return f'{round(k * 1000)} meters' if not re.search('mi', clean(d), re.I) else f'{mi:.2g} miles'
+    if re.search(r'\dk\b', clean(d), re.I): return f'{k:g}K'
+    t = f'{mi:.1f}'.rstrip('0').rstrip('.'); return t + (' mile' if t == '1' else ' miles')
+
+
+def money(s):
+    try: n = float(str(s).replace('$', '').replace(',', ''))
+    except ValueError: return None
+    return int(n) if n == int(n) else n
+
+
+def day(t):
+    """Early in the night still is the day before: the times are in Eastern time."""
+    return (t - D.timedelta(hours=5)).date()
+
+
+def one(r, places, now):
+    a = r.get('address') or {}; z = (a.get('zipcode') or '')[:5]; st = (a.get('state') or '').upper()
+    if r.get('is_draft_race') == 'T' or r.get('is_private_race') == 'T' or a.get('country_code') not in ('US', None) or st not in STATES: return
+    name = title(r.get('name'))
+    if re.search(r"\btest\b|volunteer|virtual|donation|healthy kids running", clean(r.get('name')), re.I) or not name: return
+    at = places.get(z)
+    if not at: return
+    days = {}
+    for e in r.get('events') or []:
+        t = when(e.get('start_time')); n = clean(e.get('name'))
+        if not t or t.date() < now.date() or (t - now).days > 550 or e.get('event_type') not in RUN or e.get('volunteer') == 'T' or NOT.search(n): continue
+        k = kilo(e.get('distance'), n); what = label(k, e.get('distance'), n)
+        if re.search('relay', n, re.I) and 'relay' not in what.lower(): what += ' relay'
+        if e['event_type'] in ('walking_only', 'race_walk') and 'walk' not in what.lower(): what = what.replace(' miles', ' mile') + ' walk'
+        if e['event_type'] == 'ruck' and 'ruck' not in what.lower(): what = what.replace(' miles', ' mile') + ' ruck'
+        P = sorted((p for p in ((when(x.get('registration_opens')), when(x.get('registration_closes')), money(x.get('race_fee'))) for x in e.get('registration_periods') or []) if p[1] and p[2] is not None), key=lambda p: p[1])
+        late = [p for p in P if p[1] > now]; price = until = by = None
+        if late:
+            price = late[0][2]; by = day(late[-1][1])
+            if len(late) > 1 and late[1][2] > price: until = day(late[0][1])
+        if by and by > t.date(): by = t.date()
+        row = [what, t.strftime('%H:%M') if (t.hour, t.minute) != (0, 0) else '', round(k, 2) if k else 0, price, str(until) if until else '', str(by) if by else '']
+        days.setdefault(t.date(), []).append((bool(LESS.search(n)), row))
+    out = []
+    for d, E in sorted(days.items())[:12]:
+        best = {}
+        for less, row in sorted(E, key=lambda x: x[0]): best.setdefault(row[0], row)
+        if any(x[2] >= 1.5 for x in best.values()): best = {k: x for k, x in best.items() if not 0 < x[2] < .5}
+        ev = sorted(best.values(), key=lambda x: (-x[2], x[1]))[:12]
+        if max(x[2] for x in ev) and max(x[2] for x in ev) < 1.5: continue  # Only a dash for children.
+        street = clean(a.get('street'))
+        if re.search(r'^see |e-?mail|tbd|tba|virtual', street, re.I): street = re.sub(r'\s*\(.*?\)', '', street) if '(' in street else ''
+        url = r.get('url') or ''
+        out.append([r['race_id'], str(d), name, town(a.get('city')), st, z, street[:70], at[0], at[1], r.get('timezone') or '', url.replace('https://runsignup.com', ''), int(r.get('is_registration_open') == 'T'), ev])
+    return out
+
+
+def main(out, sample=None):
+    places = {z: (round(float(a), 3), round(float(b), 3)) for z, a, b in (l.split('|')[:3] for l in open(os.path.join(HERE, 'zips.txt'), encoding='utf8'))}
+    now = D.datetime.now(); rows, seen, page = [], set(), 1
+    while True:
+        R = json.load(open(sample))['races'] if sample else ask(page)
+        for r in R:
+            r = r['race']
+            if r['race_id'] in seen: continue
+            seen.add(r['race_id']); rows += one(r, places, now) or []
+        if sample or len(R) < 1000 or page == 60: break
+        page += 1; time.sleep(1)
+    rows.sort(key=lambda r: (r[1], r[12][0][1], r[2]))
+    if not sample and len(rows) < 2000: raise SystemExit(f'Only {len(rows)} races, so the old list stays.')
+    zones = sorted({r[9] for r in rows})
+    for r in rows: r[9] = zones.index(r[9])
+    text = json.dumps({'day': str(now.date()), 'token': os.environ.get('RUNSIGNUP_TOKEN', '').strip(), 'zones': zones, 'races': rows}, ensure_ascii=False, separators=(',', ':'))
+    open(out, 'w', encoding='utf8').write(text)
+    print(len(seen), 'races read,', len(rows), 'race days written,', len(text) // 1024, 'KB,', len(gzip.compress(text.encode())) // 1024, 'KB on the way')
+
+
+main(*sys.argv[1:])

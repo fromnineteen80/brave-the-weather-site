@@ -1,0 +1,31 @@
+name: Races
+on:
+  schedule: [{ cron: "23 9 * * *" }]
+  workflow_dispatch:
+  push: { branches: [main], paths: [tools/races.py, .github/workflows/races.yml] }
+permissions: { contents: write, actions: write }
+concurrency: races
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RUNSIGNUP_KEY: ${{ secrets.RUNSIGNUP_KEY }}
+      RUNSIGNUP_SECRET: ${{ secrets.RUNSIGNUP_SECRET }}
+      RUNSIGNUP_TOKEN: ${{ secrets.RUNSIGNUP_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the races
+        id: read
+        run: |
+          if [ -z "$RUNSIGNUP_KEY" ] || [ -z "$RUNSIGNUP_SECRET" ]; then echo "No RunSignup key yet, so nothing to read."; exit 0; fi
+          mkdir -p "$RUNNER_TEMP/out" && python3 tools/races.py "$RUNNER_TEMP/out/races.json" && echo "done=yes" >> "$GITHUB_OUTPUT"
+      - name: Save them on their own branch, with one version only
+        if: steps.read.outputs.done == 'yes'
+        run: |
+          cd "$RUNNER_TEMP/out" && git init -q -b races-data && git add races.json
+          git -c user.name=races -c user.email=hello@bravetheweather.com commit -qm "Races of $(date +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" races-data
+      - name: Keep the daily run on
+        run: gh workflow enable races.yml || true
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
