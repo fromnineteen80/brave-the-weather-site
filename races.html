@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Races | Brave The Weather</title><meta name="description" content="Find running races near you by name, city or ZIP code and add them to your calendar."><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#17508D"><link rel="icon" href="img/icon.png"><style>
+:root{color-scheme:dark;--soft:#CFE0F0;--rule:#ffffff24;--teal:#63D6C6}
+*{box-sizing:border-box;min-width:0;margin:0}
+body{min-height:100vh;background:radial-gradient(70% 420px at 72% 0,#2F78BA 0,#2F78BA00) no-repeat,linear-gradient(#17508D,#0F3A6B 620px) no-repeat #0F3A6B;color:var(--soft);font:16px/1.5 -apple-system,BlinkMacSystemFont,Inter,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+header,main{max-width:1080px;margin:auto;padding-inline:max(24px,env(safe-area-inset-left,0px)) max(24px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;gap:clamp(18px,4vw,44px);padding-top:28px}
+.name{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:18px;line-height:1.15;text-decoration:none}
+.name img{width:35px;height:35px;border-radius:22.5%;box-shadow:0 0 0 1px #ffffff40}
+nav{display:flex;gap:clamp(16px,2.4vw,28px)}nav a{color:var(--soft);font-weight:600;text-decoration:none;padding:8px 0;border-bottom:2.5px solid transparent}nav a[aria-current]{color:#fff;border-color:var(--teal)}
+main{padding-block:clamp(44px,7vw,80px) 96px}
+h1{color:#fff;font-size:clamp(32px,5vw,48px);font-weight:750;line-height:1.08;letter-spacing:-.022em}
+.d{margin:10px 0 clamp(20px,3vw,32px);font-size:18px}
+ul{list-style:none;padding:0;display:grid;column-gap:56px}
+li{display:flex;gap:18px;border-top:1px solid var(--rule);padding:22px 0}li svg{flex:none;width:30px;height:30px;fill:var(--teal)}
+h2{color:#fff;font-size:18px;font-weight:650;line-height:1.35;margin-bottom:3px}li p{text-wrap:pretty}
+:focus-visible{outline:2px solid var(--teal);outline-offset:4px;border-radius:6px}
+@media (max-width:460px){header{flex-wrap:wrap;row-gap:8px}nav{width:100%;gap:22px}}@media (min-width:760px){ul{grid-template-columns:1fr 1fr}}
+
+:root{--sec:#fff;--ink:#0E1A2E;--mut:#4a566a;--ln:#0E1A2E24;--tl:#0B776B;--land:#D5E2EF;--btn:#0C7A63;--glass:#0E1A2E12;--act:#2463A8}
+html.dark{--sec:#0E3461;--ink:#fff;--mut:#C6D5E6;--ln:#ffffff33;--tl:#63D6C6;--land:#2A5788;--glass:#ffffff1f;--act:#2F74C0}
+html.dark body{background:linear-gradient(#0E1A2E,#0E1A2E) #0E1A2E}
+html.dark .white{background:var(--sec);color:var(--ink);--teal:var(--tl);--soft:var(--mut);box-shadow:none}
+html.dark .white h2,html.dark .nums i,html.dark .rows button{color:var(--ink)}html.dark .white *{border-color:var(--ln)}
+html.dark .map path{fill:var(--land)}html.dark .map circle{fill:var(--tl);stroke:var(--sec)}html.dark .go{border-color:#ffffff80!important}
+html.dark .rows button span,html.dark .club .t,html.dark .links a{color:var(--tl)}
+header{position:relative}.look{margin-left:auto;position:relative}.look>button{width:42px;height:42px;border-radius:50%;border:1px solid #ffffff30;background:#ffffff1a;color:#fff;display:grid;place-items:center;cursor:pointer}.look>button svg{width:21px;height:21px;fill:currentColor}
+.look li::marker{content:none}.look ul{position:absolute;right:0;top:50px;z-index:9;display:block;width:170px;margin:0;padding:6px;border-radius:20px;background:#f8f9fbf2;backdrop-filter:blur(20px);box-shadow:0 12px 40px #0005;color:#0E1A2E;list-style:none}html.dark .look ul{background:#1d3a5ef2;color:#fff}
+.look li{display:flex;align-items:center;gap:11px;border:0;padding:10px 12px;border-radius:14px;margin:0;line-height:1.4;color:inherit;font-size:16px;cursor:pointer}.look li:hover{background:var(--glass)}.look li svg{width:20px;height:20px;fill:currentColor;flex:none}.look li::before{content:"";box-sizing:border-box;width:8px;height:13px;margin:0 4px 3px 1px;flex:none}.look li[aria-checked=true]::before{border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+@media (max-width:460px){header{flex-wrap:wrap;row-gap:8px}nav{width:100%;gap:22px}.look{position:absolute;right:24px;top:28px}}
+main,header{max-width:1120px}
+.ask{max-width:40em;margin:12px 0 24px;font-size:18px}
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:22px}.find{position:relative;display:flex;align-items:center;gap:10px;flex:1 1 300px;max-width:420px;height:50px;padding:0 16px;border-radius:25px;background:#ffffff1f}.find svg{width:20px;height:20px;fill:var(--soft);flex:none}.find input{flex:1;background:none;border:0;outline:0;color:#fff;font:inherit;font-size:17px}.find input::placeholder{color:var(--soft)}.find:focus-within{outline:2px solid var(--teal)}
+.chip{display:flex;align-items:center;gap:9px;height:50px;padding:0 18px;border-radius:25px;background:#2463A8;border:1px solid #ffffff30;color:#fff;font-size:16px;font-weight:600}.chip svg{width:19px;height:19px;fill:currentColor}
+.list{position:absolute;left:0;right:0;top:56px;z-index:5;margin:0;padding:6px;display:block;background:#0F3461;border:1px solid #ffffff30;border-radius:20px;box-shadow:0 16px 40px #0006}.list li{border:0;padding:9px 12px;border-radius:13px;display:flex;justify-content:space-between;gap:14px;font-size:16px;color:#fff}.list li span{color:var(--soft);font-size:14px}.list li:first-child{background:#ffffff1f}
+.white{background:var(--sec);color:var(--ink);border-radius:22px;--soft:var(--mut)}.pad{padding:20px 22px}.two{display:grid;gap:18px}
+.month{display:flex;align-items:center;font-weight:650;font-size:18px;margin-bottom:12px}.month i{margin-left:auto;display:flex;gap:26px}.month svg{width:18px;height:18px;fill:currentColor}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:16px;row-gap:4px;font-variant-numeric:tabular-nums}.cal b{font-weight:400;font-size:12.5px;color:var(--mut);padding-bottom:6px}.cal span{display:grid;place-items:center;height:44px}.cal u{text-decoration:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:550}.cal .off{opacity:.38}.cal .race{background:#FFC857;color:#0E1A2E;font-weight:700}.cal .on{outline:2.5px solid var(--ink);outline-offset:2px}.cal .now{box-shadow:inset 0 0 0 2px #246691}html.dark .cal .now{box-shadow:inset 0 0 0 2px #6FB2E0}
+.head{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:650;padding-bottom:12px}.head small{font-size:15px;font-weight:400;display:flex;gap:7px;align-items:center}
+.race-row{display:flex;gap:13px;align-items:center;border-top:1px solid var(--ln);padding:13px 0;font-size:14.5px;color:var(--mut)}.race-row svg{width:25px;height:25px;fill:#E5A400;flex:none}.race-row b{display:block;color:var(--ink);font-size:16px;font-weight:600}.race-row s{display:none}.race-row em{margin-left:auto;font-style:normal;text-align:right;white-space:nowrap}
+.go{width:8px;height:8px;border:solid var(--mut);border-width:1.7px 1.7px 0 0;transform:rotate(45deg);flex:none}
+.row{display:flex;justify-content:space-between;gap:20px;align-items:center;border-top:1px solid var(--ln);min-height:52px;padding:8px 0;font-size:16.5px}.row:first-child{border:0}.row b{font-weight:600}.row span{text-align:right}.row a{color:var(--tl);font-weight:600;text-underline-offset:3px}.pill{background:var(--glass);border-radius:17px;padding:6px 14px}
+.top{display:flex;align-items:center;gap:14px}.top i{width:46px;height:46px;border-radius:50%;border:1px solid #ffffff30;background:#2463A8;color:#fff;display:grid;place-items:center;flex:none}.top svg{width:20px;height:20px;fill:currentColor}
+.acts{display:grid;gap:12px;margin-top:16px}.act{height:54px;border-radius:27px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:650;font-size:17px;color:#fff;background:#0C7A63}.act svg{width:21px;height:21px;fill:currentColor}.act.b{background:var(--glass);color:var(--ink)}
+.maph{height:230px;border-radius:16px;overflow:hidden;background:var(--land);position:relative}.maph::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 47%,#fff9 47% 49.5%,transparent 49.5%),linear-gradient(20deg,transparent 30%,#fff9 30% 32%,transparent 32%),linear-gradient(75deg,transparent 66%,#fff8 66% 67.5%,transparent 67.5%)}.maph::after{content:"";position:absolute;left:50%;top:44%;width:26px;height:26px;background:#E5A400;border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg)}html.dark .maph::before{opacity:.25}
+.fm span svg{vertical-align:-2px;margin-left:3px}.fm .acts{grid-template-columns:1fr 1fr}
+@media (max-width:460px){.race-row{display:grid;grid-template-columns:25px 1fr 9px;row-gap:1px}.race-row svg,.race-row .go{grid-row:1/3}.race-row svg{grid-column:1}.race-row div{grid-column:2;grid-row:1}.race-row em{grid-column:2;grid-row:2;margin:0;text-align:left}.race-row em br{display:none}.race-row s{display:inline;text-decoration:none}.race-row em i{display:inline}.race-row .go{grid-column:3}.race-row{gap:11px}.race-row div{min-width:0}.rev>:first-child{order:2}.top h1{font-size:25px}.fm .acts{grid-template-columns:1fr}header{flex-wrap:wrap;row-gap:8px}nav{width:100%;gap:19px}nav a{font-size:15.5px}.pad{padding:16px 16px}.cal span{height:42px}}
+@media (min-width:860px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.ud{width:14px!important;height:14px!important;fill:none!important;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px;margin-left:5px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}.chip{cursor:pointer}.bar{position:relative;z-index:6}.pop{position:relative}
+.menu{position:absolute;z-index:8;top:calc(100% + 8px);left:0;min-width:210px;padding:6px;border-radius:20px;background:#fff;color:#0E1A2E;box-shadow:0 12px 40px #0005;font-size:16px;font-weight:400}.menu.r{left:auto;right:0}html.dark .menu{background:#1D3F69;color:#fff}
+.menu button{display:flex;align-items:center;gap:11px;width:100%;min-height:44px;padding:8px 12px;border-radius:14px;white-space:nowrap}.menu button:hover,.menu button:focus-visible{background:var(--glass)}.menu button::before{content:"";box-sizing:border-box;width:8px;height:13px;margin:0 4px 3px 1px;flex:none}.menu button[aria-checked=true]::before{border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}.menu.plain button::before{display:none}
+.list{max-height:min(430px,62vh);overflow:auto}.list li{cursor:pointer;align-items:center;min-height:44px}.list li:first-child{background:none}.list li[aria-selected=true]{background:#ffffff1f}.list li b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.list li span{white-space:nowrap;flex:none}.list .none{color:var(--soft)}
+html:not(.dark) .list{background:#fff;border:0}html:not(.dark) .list li{color:#0E1A2E}html:not(.dark) .list li span,html:not(.dark) .list .none{color:#4a566a}html:not(.dark) .list li[aria-selected=true]{background:#0E1A2E12}
+.month i button{width:44px;height:44px;display:grid;place-items:center;margin:-12px -13px -12px 0}.month i{gap:8px}.month button:disabled{opacity:.3;cursor:default}
+.cal button{height:44px;display:grid;place-items:center;padding:0;width:100%}.cal .race:hover{background:#FFD683}.cal button:focus-visible{outline-offset:-3px}
+.head{min-height:44px;margin-top:-10px;padding-bottom:4px}.head .pop>button{font-size:15px;min-height:44px;font-weight:400;color:var(--ink)}
+.race-row{width:100%;border:0;border-top:1px solid var(--ln)!important}.race-row b{text-wrap:pretty}.race-row:hover b{color:var(--tl)}.more{display:block;width:100%;height:50px;margin-top:10px;border-radius:25px;background:var(--glass);text-align:center;font-weight:600}.empty{border-top:1px solid var(--ln);padding:18px 0 8px;color:var(--mut)}
+.top button{padding:0;flex:none;border-radius:50%}.row .pop{text-align:right}.row .pop>button{min-height:44px;margin:-6px 0;text-align:right}.row a{overflow-wrap:anywhere}.act{width:100%;text-decoration:none;cursor:pointer}.act.b{color:var(--ink)}.act:hover{filter:brightness(1.07)}.up{top:auto!important;bottom:calc(100% + 8px)}.src{margin-top:22px;font-size:14px;color:var(--soft)}.src a{color:inherit}.fm .menu{text-align:left}
+.race-row b{overflow-wrap:break-word}
+@media (max-width:460px){.list li{display:block;padding:8px 12px}.list li b,.list li span{display:block}.list li b{white-space:normal;line-height:1.3}.race-row{row-gap:1px}.race-row em{align-self:start;line-height:1.5}.race-row div{align-self:end}.find{flex-basis:100%}.chip{max-width:100%}.menu.acts-m{left:0;right:0}.find input{font-size:17px}}@media (max-width:350px){.cal u{width:33px;height:33px}.find input::placeholder{font-size:15px}.pad{padding-inline:14px}}[hidden]{display:none!important}</style><script>{const d=document.documentElement,m=matchMedia("(prefers-color-scheme:dark)");let t="Auto";try{t=localStorage.getItem("look")||"Auto"}catch{}window.setLook=x=>{t=x;try{localStorage.setItem("look",x)}catch{}d.classList.toggle("dark",x=="Dark"||x=="Auto"&&m.matches);{const c=document.querySelector("meta[name=theme-color]");if(c)c.content=d.classList.contains("dark")?"#0E1A2E":"#17508D"};document.querySelectorAll(".look li").forEach(l=>l.setAttribute("aria-checked",l.dataset.t==x))};window.getLook=()=>t;m.addEventListener("change",()=>setLook(t));setLook(t)}</script></head>
+<body><header><a class="name" href="index.html"><img src="img/icon.png" alt=""><span>Brave<br>The Weather</span></a><nav><a href="features.html">Features</a><a href="updates.html">Updates</a><a href="races.html" aria-current=page>Races</a></nav><div class="look"><button aria-label="Appearance" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 256 256" aria-hidden="true"><circle cx="128" cy="128" r="92" fill="none" stroke="currentColor" stroke-width="17"/><path d="M128 36a92 92 0 0 1 0 184z"/></svg></button><ul role="menu" hidden><li role="menuitemradio" tabindex="0" data-t="Auto"><svg viewBox="0 0 256 256" aria-hidden="true"><circle cx="128" cy="128" r="92" fill="none" stroke="currentColor" stroke-width="17"/><path d="M128 36a92 92 0 0 1 0 184z"/></svg>Auto</li><li role="menuitemradio" tabindex="0" data-t="Light"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg>Light</li><li role="menuitemradio" tabindex="0" data-t="Dark"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></svg>Dark</li></ul></div><script>{const w=document.querySelector(".look"),b=w.firstChild,u=w.lastChild;const show=o=>{u.hidden=!o;b.setAttribute("aria-expanded",o)};b.onclick=()=>show(u.hidden);u.onclick=e=>{const l=e.target.closest("li");if(l){setLook(l.dataset.t);show(false);b.focus()}};w.onkeydown=e=>{if(e.key=="Escape"){show(false);b.focus()}if((e.key=="Enter"||e.key==" ")&&e.target.dataset.t){e.preventDefault();e.target.click()}};document.addEventListener("click",e=>{if(!w.contains(e.target))show(false)});setLook(getLook())}</script></header>
+<main><section id="find"><h1>Races</h1><p class="ask">Find a race near you and add it to your calendar.</p><div class="bar"><div class="find"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Race, city or ZIP code" aria-label="Race name, city or ZIP code" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list"><ul class="list" id="hits" role="listbox" hidden></ul></div><div class="pop" id="near" hidden></div></div>
+<div class="two"><div class="white pad"><div class="month"><span id="mon" aria-live="polite"></span><i><button id="prev" aria-label="Previous month"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></svg></button><button id="next" aria-label="Next month"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg></button></i></div><div class="cal" id="cal"></div></div><div class="white pad"><div class="head"><span id="what" aria-live="polite"></span><div class="pop" id="dist"></div></div><div id="rows"><p class="empty">Loading races</p></div></div></div></section><section id="one" hidden></section><p class="src">Race details come from RunSignup.</p></main><script>(() => {
+const $ = i => document.getElementById(i), DATA = window.RACES || "https://raw.githubusercontent.com/fromnineteen80/brave-the-weather-site/races-data/races.json";
+let token = "";
+const MILES = [10, 25, 50, 100, 150, 200];
+const KINDS = [["All distances", () => true], ["5K", k => k > 4.7 && k < 5.4], ["10K", k => k > 9.6 && k < 10.4], ["Half marathon", k => k > 20.9 && k < 21.3], ["Marathon", k => k > 42 && k < 42.6], ["Under 5K", k => k > 0 && k <= 4.7], ["Over a marathon", k => k >= 42.6]];
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const keep = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)) } catch {} } };
+const pad = n => String(n).padStart(2, "0"), iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()), at = s => new Date(+s.slice(0, 4), s.slice(5, 7) - 1, +s.slice(8, 10));
+const say = (s, o) => at(s).toLocaleDateString("en-US", o), short = s => say(s, { weekday: "short", month: "short", day: "numeric" }), brief = s => say(s, { month: "short", day: "numeric" });
+const clock = t => { if (!t) return ""; const [h, m] = t.split(":"); return (h % 12 || 12) + (m == "00" ? "" : ":" + m) + (h < 12 ? " AM" : " PM") };
+const plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f'’.]/g, "").replace(/\bst\b|\bsaint\b/g, "saint").replace(/[^a-z0-9]+/g, " ").trim();
+const cost = n => n == null ? "" : n === 0 ? "Free" : "$" + (n % 1 ? n.toFixed(2) : n);
+let all = [], zones = [], place = keep.get("race-place", null), miles = keep.get("race-miles", 100), kind = 0, month = null, day = null, many = 10, cities = null, hits = [], pick = 0, picked = 0;
+if (!MILES.includes(miles)) miles = 100;
+const today = iso(new Date());
+
+const far = (r, p) => { const t = Math.PI / 180, a = (r.lat - p.lat) * t, b = (r.lon - p.lon) * t, x = Math.sin(a / 2) ** 2 + Math.cos(r.lat * t) * Math.cos(p.lat * t) * Math.sin(b / 2) ** 2; return 3958.8 * 2 * Math.asin(Math.sqrt(x)) };
+const away = r => { if (!place) return ""; const m = Math.round(far(r, place)); return m < 1 ? "Under 1 mile away" : m + (m == 1 ? " mile away" : " miles away") };
+const mine = () => all.filter(r => (!place || far(r, place) <= miles) && (!kind || r.ev.some(e => KINDS[kind][1](e[2]))));
+
+/* A small menu under its button. */
+function menu(box, face, name, items, now, go, cls = "", face2 = "") {
+  box.innerHTML = `<button class="${face2}" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(name)}">${face}</button><div class="menu ${cls}" role="menu" hidden>${items.map((t, i) => `<button role="menuitemradio" aria-checked="${i === now}" data-i="${i}">${esc(t)}</button>`).join("")}</div>`;
+  const b = box.firstChild, m = box.lastChild, show = o => { if (o) shut(); m.hidden = !o; b.setAttribute("aria-expanded", o) };
+  b.onclick = e => { e.stopPropagation(); show(m.hidden) };
+  m.onclick = e => { e.stopPropagation(); const i = e.target.closest("button")?.dataset.i; if (i != null) { show(false); go(+i) } };
+}
+const shut = () => document.querySelectorAll("main .menu").forEach(m => { m.hidden = true; m.previousElementSibling.setAttribute("aria-expanded", false) });
+document.addEventListener("click", e => { shut(); if (!e.target.closest(".find")) list(false) });
+document.addEventListener("keydown", e => { if (e.key == "Escape") { shut(); list(false) } });
+
+function bar() {
+  $("near").hidden = !place;
+  if (place) menu($("near"), `<svg viewBox='0 0 256 256' aria-hidden='true'><path d='M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.4,14.51,64.68,42,96.25a254.19,254.19,0,0,0,41.45,38.3,8,8,0,0,0,9.18,0A254.19,254.19,0,0,0,174,200.25c27.45-31.57,42-64.85,42-96.25A88.1,88.1,0,0,0,128,16Zm0,206c-16.53-13-72-60.75-72-118a72,72,0,0,1,144,0C200,161.23,144.53,209,128,222Z'/></svg><span>Within ${miles} miles of ${esc(place.name)}</span><svg class='ud' viewBox='0 0 20 20' aria-hidden='true'><path d='M6 7.5L10 3.5l4 4M6 12.5l4 4 4-4'/></svg>`, "Distance", [...MILES.map(m => m + " miles"), "Anywhere in the U.S."], MILES.indexOf(miles), i => { if (i < MILES.length) { miles = MILES[i]; keep.set("race-miles", miles) } else { place = null; keep.set("race-place", null) } start() }, "", "chip");
+  menu($("dist"), KINDS[kind][0] + "<svg class='ud' viewBox='0 0 20 20' aria-hidden='true'><path d='M6 7.5L10 3.5l4 4M6 12.5l4 4 4-4'/></svg>", "Race distance", KINDS.map(k => k[0]), kind, i => { kind = i; start() }, "r");
+}
+/* Opens at the first month that has a race. */
+function start() { const f = mine()[0]; month = (f ? f.date : today).slice(0, 7); day = null; many = 10; draw() }
+
+function draw() {
+  bar();
+  const M = mine(), here = M.filter(r => r.date.startsWith(month)), set = new Set(M.map(r => r.date)), first = at(month + "-01"), name = first.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  $("mon").textContent = name;
+  $("prev").disabled = month <= today.slice(0, 7); $("next").disabled = !M.some(r => r.date.slice(0, 7) > month);
+  let h = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(d => `<b>${d}</b>`).join("");
+  for (let i = 0; i < 42; i++) {
+    const d = iso(new Date(first.getFullYear(), first.getMonth(), 1 - first.getDay() + i)), n = +d.slice(8), c = (set.has(d) ? "race " : "") + (!d.startsWith(month) && !set.has(d) ? "off " : "") + (d == today ? "now " : "") + (d == day ? "on" : "");
+    h += set.has(d) ? `<button data-d="${d}" aria-pressed="${d == day}" aria-label="${say(d, { weekday: "long", month: "long", day: "numeric" })}, ${M.filter(r => r.date == d).length} races"><u class="${c}">${n}</u></button>` : `<span><u class="${c}">${n}</u></span>`;
+  }
+  $("cal").innerHTML = h;
+  const top = month == (M[0]?.date || today).slice(0, 7), L = day ? M.filter(r => r.date == day) : top ? M : here;
+  $("what").textContent = day ? say(day, { weekday: "long", month: "long", day: "numeric" }) : (top ? "Coming up" : first.toLocaleDateString("en-US", { month: "long" }));
+  $("rows").innerHTML = L.slice(0, many).map(r => { const E = kind ? r.ev.filter(e => KINDS[kind][1](e[2])) : r.ev, w = E.slice(0, 2).map(e => e[0]).join(", ") + (E.length > 2 ? " and more" : ""), t = r.ev.map(e => e[1]).filter(Boolean).sort()[0];
+    return `<button class="race-row" data-r="${r.key}"><svg viewBox='0 0 256 256' aria-hidden='true'><path d='M232,64H208V48a8,8,0,0,0-8-8H56a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.23,58.44-25.64,68.08-55.58H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z'/></svg><div><b>${esc(r.name)}</b>${[short(r.date), clock(t), esc(w)].filter(Boolean).join(" · ")}</div><em>${esc(r.city)}, ${r.st}${place ? `<br><s> · </s>${away(r)}` : ""}</em><i class="go"></i></button>` }).join("") + (L.length > many ? `<button class="more" id="more">Show more</button>` : "") || `<p class="empty">${all.length ? (place ? "No races here in " + first.toLocaleDateString("en-US", { month: "long" }) + ". Try more miles or another month." : "No races in this month.") : "The races did not load. Try again in a minute."}</p>`;
+}
+const step = n => { const d = at(month + "-01"); d.setMonth(d.getMonth() + n); month = iso(d).slice(0, 7); day = null; many = 10; draw() };
+$("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
+$("cal").onclick = e => { const d = e.target.closest("button")?.dataset.d; if (d) { day = day == d ? null : d; if (!d.startsWith(month)) month = d.slice(0, 7); many = 10; draw() } };
+$("rows").onclick = e => { if (e.target.id == "more") { many += 20; draw(); return } const k = e.target.closest(".race-row")?.dataset.r; if (k) location.hash = k };
+
+/* Search: a ZIP code or a city moves the place, a race opens. */
+async function towns() { return cities ??= fetch(window.PLACES || "places.txt").then(r => r.text()).then(t => t.split("\n").map(l => { const [name, lat, lon, zips] = l.split("|"); return { name, lat: +lat, lon: +lon, zips, key: plain(name) } })).catch(() => (cities = null, [])) }
+let turn = 0;
+async function look() {
+  const v = $("q").value.trim(), n = ++turn; if (!v) return list(false);
+  const C = await towns(); if (n != turn) return;
+  let P = [], R = []; const z = v.replace(/\D/g, ""), q = plain(v);
+  if (/^\d{2,5}(-\d*)?$/.test(v)) { const z5 = z.slice(0, 5); for (const c of C) if ((" " + c.zips).includes(" " + z5)) for (const x of c.zips.split(" ")) if (x.startsWith(z5)) P.push({ ...c, name: x, side: c.name }); P.sort((a, b) => a.name - b.name); P = P.slice(0, 6) }
+  else if (q) {
+    const ex = C.filter(c => c.key == q || c.key.startsWith(q + " ") && c.key.length <= q.length + 3), more = C.filter(c => c.key.startsWith(q) && !ex.includes(c)); P = [...ex, ...more].slice(0, 5).map(c => ({ ...c, side: "City" }));
+  }
+  if (q) { const W = q.split(" "); R = all.filter(r => W.every(w => (" " + r.find).includes(" " + w))); const p = place; R.sort((a, b) => (b.plain.startsWith(q) - a.plain.startsWith(q)) || (p ? Math.round(far(a, p) / 50) - Math.round(far(b, p) / 50) : 0) || (a.date < b.date ? -1 : 1)); const s = new Set(); R = R.filter(r => !s.has(r.id) && s.add(r.id)).slice(0, 6) }
+  hits = [...P.map(p => ({ p })), ...R.map(r => ({ r }))]; pick = 0; list(true);
+}
+function list(open) {
+  const u = $("hits"); u.hidden = !open; $("q").setAttribute("aria-expanded", !!open);
+  if (open) u.innerHTML = hits.map((h, i) => `<li role="option" id="hit${i}" aria-selected="${i == pick}" data-i="${i}">${h.p ? `<b>${esc(h.p.name)}</b><span>${esc(h.p.side)}</span>` : `<b>${esc(h.r.name)}</b><span>${brief(h.r.date)} · ${esc(h.r.city)}, ${h.r.st}</span>`}</li>`).join("") || `<li class="none">Nothing found</li>`;
+  open && hits.length ? $("q").setAttribute("aria-activedescendant", "hit" + pick) : $("q").removeAttribute("aria-activedescendant");
+}
+async function choose(h) {
+  if (!h) return; list(false); $("q").value = ""; $("q").blur();
+  if (h.r) { location.hash = h.r.key; return }
+  place = { name: h.p.name, lat: h.p.lat, lon: h.p.lon }; keep.set("race-place", place); start();
+}
+$("q").onfocus = towns; $("q").oninput = look;
+$("q").onkeydown = e => { if (e.key == "ArrowDown" || e.key == "ArrowUp") { e.preventDefault(); if (hits.length && !$("hits").hidden) { pick = (pick + (e.key == "ArrowDown" ? 1 : hits.length - 1)) % hits.length; list(true); $("hit" + pick).scrollIntoView({ block: "nearest" }) } } else if (e.key == "Enter" && !$("hits").hidden) { e.preventDefault(); choose(hits[pick]) } };
+$("hits").onclick = e => choose(hits[e.target.closest("li")?.dataset.i]);
+
+/* The time of a race in its own time zone, as UTC. */
+function utc(date, time, zone) {
+  const [Y, M, D] = date.split("-"), [h, m] = time.split(":"), g = Date.UTC(Y, M - 1, D, h, m); let t = g;
+  for (let i = 0; i < 2; i++) { const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" }).formatToParts(t).map(x => [x.type, x.value])); t += g - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) }
+  return new Date(t);
+}
+const link = r => { const u = new URL(r.url, "https://runsignup.com"); if (u.hostname.endsWith("runsignup.com") && token) u.searchParams.set("aflt_token", token); return u.href };
+function plan(r, e) {
+  const long = e[2] > 43 ? 8 : e[2] > 40 ? 6 : e[2] > 16 ? 3 : e[2] > 6 ? 2 : 1, free = r.open ? [e[3] != null && cost(e[3]) + (e[4] ? " until " + brief(e[4]) : ""), e[5] && "Sign up by " + short(e[5])] : ["Sign up is not open yet"];
+  const a = e[1] && r.zone ? utc(r.date, e[1], r.zone) : null, next = at(r.date); next.setDate(next.getDate() + 1);
+  const z = d => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
+  return { title: r.name, from: a ? z(a) : r.date.replaceAll("-", ""), to: a ? z(new Date(+a + long * 36e5)) : iso(next).replaceAll("-", ""), timed: !!a, start: a, end: a && new Date(+a + long * 36e5), where: [r.street, r.city, r.st + " " + r.zip].filter(Boolean).join(", "), notes: [e[0], ...free, link(r), "Saved from Brave The Weather"].filter(Boolean).join("\n") };
+}
+function ics(r, e) {
+  const p = plan(r, e), x = s => s.replace(/[\\;,]/g, "\\$&").replace(/\n/g, "\\n"), fold = l => { const o = []; let s = "", n = 0; for (const c of l) { const b = new TextEncoder().encode(c).length; if (n + b > 73) { o.push(s); s = " "; n = 1 } s += c; n += b } return [...o, s].join("\r\n") };
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Brave The Weather//Races//EN", "CALSCALE:GREGORIAN", "BEGIN:VEVENT", `UID:race-${r.id}-${r.date}@bravetheweather.com`, "DTSTAMP:" + new Date().toISOString().replace(/[-:]|\.\d{3}/g, ""), p.timed ? "DTSTART:" + p.from : "DTSTART;VALUE=DATE:" + p.from, p.timed ? "DTEND:" + p.to : "DTEND;VALUE=DATE:" + p.to, "SUMMARY:" + x(p.title), "LOCATION:" + x(p.where), "DESCRIPTION:" + x(p.notes), "URL:" + link(r), "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + x(p.title), "TRIGGER:-P1D", "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""].map(fold).join("\r\n");
+}
+function save(r, e, i) {
+  const p = plan(r, e);
+  if (i == 1) return open("https://calendar.google.com/calendar/render?" + new URLSearchParams({ action: "TEMPLATE", text: p.title, dates: p.from + "/" + p.to, location: p.where, details: p.notes }), "_blank", "noopener");
+  if (i == 2) return open("https://outlook.live.com/calendar/0/deeplink/compose?" + new URLSearchParams({ path: "/calendar/action/compose", rru: "addevent", subject: p.title, startdt: p.timed ? p.start.toISOString() : r.date, enddt: p.timed ? p.end.toISOString() : r.date, ...(p.timed ? {} : { allday: "true" }), location: p.where, body: p.notes }), "_blank", "noopener");
+  const u = URL.createObjectURL(new Blob([ics(r, e)], { type: "text/calendar;charset=utf-8" })), phone = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform == "MacIntel" && navigator.maxTouchPoints > 1;
+  if (phone) location.href = u; else { const a = document.createElement("a"); a.href = u; a.download = r.name.replace(/[^\w ]+/g, "").trim() + ".ics"; document.body.append(a); a.click(); a.remove() }
+  setTimeout(() => URL.revokeObjectURL(u), 6e4);
+}
+
+function detail(r) {
+  const e = r.ev[picked] || r.ev[0], row = (l, v) => v ? `<div class="row"><b>${l}</b><span>${v}</span></div>` : "", m = at(r.date.slice(0, 7) + "-01");
+  let h = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(d => `<b>${d}</b>`).join("");
+  for (let i = 0; i < 42; i++) { const d = iso(new Date(m.getFullYear(), m.getMonth(), 1 - m.getDay() + i)); h += `<span><u class="${d == r.date ? "race" : d.slice(0, 7) != r.date.slice(0, 7) ? "off" : ""}${d == today ? " now" : ""}">${+d.slice(8)}</u></span>` }
+  const maps = "https://maps.apple.com/?q=" + encodeURIComponent([r.street, r.city, r.st + " " + r.zip].filter(Boolean).join(", "));
+  $("one").innerHTML = `<div class="top"><button id="back" aria-label="Back to races"><i><svg viewBox='0 0 256 256' aria-hidden='true'><path d='M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z'/></svg></i></button><h1 tabindex="-1">${esc(r.name)}</h1></div><p class="d">${say(r.date, { weekday: "long", month: "long", day: "numeric" })}${place ? " · " + away(r) : ""}</p><div class="two rev"><div class="white pad"><div class="month">${m.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</div><div class="cal">${h}</div></div><div class="white pad fm">
+${r.ev.length > 1 ? `<div class="row"><b>Your race</b><div class="pop" id="your"></div></div>` : row("Race", esc(e[0]))}${row("Day", say(r.date, { weekday: "short", month: "short", day: "numeric", year: "numeric" }))}${row("Starts", clock(e[1]))}${row("Location", `<a href="${esc(maps)}" target="_blank" rel="noopener">${esc(r.street)}${r.street ? "<br>" : ""}${esc(r.city)}, ${r.st} ${r.zip}</a>`)}${r.open ? row("Price", e[3] == null ? "" : cost(e[3]) + (e[4] ? " until " + brief(e[4]) : "")) + row("Sign up by", e[5] && short(e[5])) : row("Sign up", "Not open now")}${row("Website", `<a href="${esc(link(r))}" target="_blank" rel="noopener">Race page</a>`)}
+<div class="acts"><div class="pop" id="add"></div><a class="act b" href="${esc(link(r))}" target="_blank" rel="noopener">${r.open ? "Sign Up" : "Race Page"}</a></div></div></div>`;
+  if (r.ev.length > 1) menu($("your"), esc(e[0]) + "<svg class='ud' viewBox='0 0 20 20' aria-hidden='true'><path d='M6 7.5L10 3.5l4 4M6 12.5l4 4 4-4'/></svg>", "Your race", r.ev.map(x => x[0]), picked, i => { picked = i; detail(r) }, "r");
+  menu($("add"), "<svg viewBox='0 0 256 256' aria-hidden='true'><path d='M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Zm-48-56a8,8,0,0,1-8,8H136v16a8,8,0,0,1-16,0V160H104a8,8,0,0,1,0-16h16V128a8,8,0,0,1,16,0v16h16A8,8,0,0,1,160,152Z'/></svg>Add to Calendar", "Add to Calendar", ["Apple Calendar", "Google Calendar", "Outlook"], -1, i => save(r, e, i), "plain up acts-m", "act");
+  $("back").onclick = () => came ? history.back() : (location.hash = "");
+}
+try { history.scrollRestoration = "manual" } catch {}
+let came = false, high = 0;
+function route() {
+  const r = all.find(x => x.key == location.hash.slice(1)), was = !$("find").hidden;
+  if (r && was) high = scrollY;
+  $("find").hidden = !!r; $("one").hidden = !r;
+  if (r) { picked = kind ? Math.max(0, r.ev.findIndex(e => KINDS[kind][1](e[2]))) : 0; detail(r); document.title = r.name + " | Brave The Weather"; $("one").querySelector("h1").focus({ preventScroll: true }); scrollTo(0, 0); requestAnimationFrame(() => scrollTo(0, 0)) }
+  else { document.title = "Races | Brave The Weather"; if (!was) requestAnimationFrame(() => scrollTo(0, high)) }
+}
+addEventListener("hashchange", () => { came = true; route() });
+bar();
+fetch(DATA).then(r => { if (!r.ok) throw 0; return r.json() }).then(d => {
+  zones = d.zones; token = d.token || "";
+  all = d.races.map(([id, date, name, city, st, zip, street, lat, lon, zone, url, open, ev]) => ({ id, key: id + "-" + date, date, name, city, st, zip, street, lat, lon, zone: zones[zone], url, open, ev, plain: plain(name), find: plain(name + " " + city + " " + st) })).filter(r => r.date >= today);
+}).catch(() => {}).then(() => { start(); route() });
+})();
+</script></body></html>

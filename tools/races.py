@@ -94,7 +94,7 @@ def one(r, places, now):
     a = r.get('address') or {}; z = (a.get('zipcode') or '')[:5]; st = (a.get('state') or '').upper()
     if r.get('is_draft_race') == 'T' or r.get('is_private_race') == 'T' or a.get('country_code') not in ('US', None) or st not in STATES: return
     name = title(r.get('name'))
-    if re.search(r"\btest\b|volunteer|virtual|donation|healthy kids running", clean(r.get('name')), re.I) or not name: return
+    if re.search(r"\btest(ing)?\b|eventtest|\bdemo$|volunteer|virtual|donation|healthy kids running|(?<!non )cancell?ed|postponed(?! to )", clean(r.get('name')), re.I) or not name: return
     at = places.get(z)
     if not at: return
     days = {}
