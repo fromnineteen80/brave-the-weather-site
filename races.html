@@ -53,7 +53,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .list{max-height:min(430px,62vh);overflow:auto}.list li{cursor:pointer;align-items:center;min-height:44px}.list li:first-child{background:none}.list li[aria-selected=true]{background:#ffffff1f}.list li b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.list li span{white-space:nowrap;flex:none}.list .none{color:var(--soft)}
 html:not(.dark) .list{background:#fff;border:0}html:not(.dark) .list li{color:#0E1A2E}html:not(.dark) .list li span,html:not(.dark) .list .none{color:#4a566a}html:not(.dark) .list li[aria-selected=true]{background:#0E1A2E12}
 .month i button{width:44px;height:44px;display:grid;place-items:center;margin:-12px -13px -12px 0}.month i{gap:8px}.month button:disabled{opacity:.3;cursor:default}
-.cal button{height:44px;display:grid;place-items:center;padding:0;width:100%}.cal .race:hover{background:#FFD683}.cal button:focus-visible{outline-offset:-3px}
+.cal button{height:44px;display:grid;place-items:center;padding:0;width:100%}.cal .race{background:#63D6C6}.cal .race:hover{background:#84E0D3}.cal .race.long{background:#FFC857}.cal .race.long:hover{background:#FFD683}.race-row svg{fill:var(--tl)}.race-row.long svg{fill:#E5A400}html.dark .race-row.long svg{fill:#FFC857}.cal button:focus-visible{outline-offset:-3px}
 .head{min-height:44px;margin-top:-10px;padding-bottom:4px}.head .pop>button{font-size:15px;min-height:44px;font-weight:400;color:var(--ink)}
 .race-row{width:100%;border:0;border-top:1px solid var(--ln)!important}.race-row b{text-wrap:pretty}.race-row:hover b{color:var(--tl)}.more{display:block;width:100%;height:50px;margin-top:10px;border-radius:25px;background:var(--glass);text-align:center;font-weight:600}.empty{border-top:1px solid var(--ln);padding:18px 0 8px;color:var(--mut)}
 .top button{padding:0;flex:none;border-radius:50%}.row .pop{text-align:right}.row .pop>button{min-height:44px;margin:-6px 0;text-align:right}.row a{overflow-wrap:anywhere}.act{width:100%;text-decoration:none;cursor:pointer}.act.b{color:var(--ink)}.act:hover{filter:brightness(1.07)}.up{top:auto!important;bottom:calc(100% + 8px)}.src{margin-top:22px;font-size:14px;color:var(--soft)}.src a{color:inherit}.fm .menu{text-align:left}
@@ -79,6 +79,8 @@ const today = iso(new Date());
 
 const far = (r, p) => { const t = Math.PI / 180, a = (r.lat - p.lat) * t, b = (r.lon - p.lon) * t, x = Math.sin(a / 2) ** 2 + Math.cos(r.lat * t) * Math.cos(p.lat * t) * Math.sin(b / 2) ** 2; return 3958.8 * 2 * Math.asin(Math.sqrt(x)) };
 const away = r => { if (!place) return ""; const m = Math.round(far(r, place)); return m < 1 ? "Under 1 mile away" : m + (m == 1 ? " mile away" : " miles away") };
+/* A marathon or a half marathon is yellow, any other race is teal. */
+const long = r => r.ev.some(e => (KINDS[3][1](e[2]) || KINDS[4][1](e[2])) && !/relay/i.test(e[0]));
 const mine = () => all.filter(r => (!place || far(r, place) <= miles) && (!kind || r.ev.some(e => KINDS[kind][1](e[2]))));
 
 /* A small menu under its button. */
@@ -102,19 +104,19 @@ function start() { const f = mine()[0]; month = (f ? f.date : today).slice(0, 7)
 
 function draw() {
   bar();
-  const M = mine(), here = M.filter(r => r.date.startsWith(month)), set = new Set(M.map(r => r.date)), first = at(month + "-01"), name = first.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const M = mine(), here = M.filter(r => r.date.startsWith(month)), set = new Set(M.map(r => r.date)), gold = new Set(M.filter(long).map(r => r.date)), first = at(month + "-01"), name = first.toLocaleDateString("en-US", { month: "long", year: "numeric" });
   $("mon").textContent = name;
   $("prev").disabled = month <= today.slice(0, 7); $("next").disabled = !M.some(r => r.date.slice(0, 7) > month);
   let h = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(d => `<b>${d}</b>`).join("");
   for (let i = 0; i < 42; i++) {
-    const d = iso(new Date(first.getFullYear(), first.getMonth(), 1 - first.getDay() + i)), n = +d.slice(8), c = (set.has(d) ? "race " : "") + (!d.startsWith(month) && !set.has(d) ? "off " : "") + (d == today ? "now " : "") + (d == day ? "on" : "");
+    const d = iso(new Date(first.getFullYear(), first.getMonth(), 1 - first.getDay() + i)), n = +d.slice(8), c = (set.has(d) ? "race " : "") + (gold.has(d) ? "long " : "") + (!d.startsWith(month) && !set.has(d) ? "off " : "") + (d == today ? "now " : "") + (d == day ? "on" : "");
     h += set.has(d) ? `<button data-d="${d}" aria-pressed="${d == day}" aria-label="${say(d, { weekday: "long", month: "long", day: "numeric" })}, ${M.filter(r => r.date == d).length} races"><u class="${c}">${n}</u></button>` : `<span><u class="${c}">${n}</u></span>`;
   }
   $("cal").innerHTML = h;
   const top = month == (M[0]?.date || today).slice(0, 7), L = day ? M.filter(r => r.date == day) : top ? M : here;
   $("what").textContent = day ? say(day, { weekday: "long", month: "long", day: "numeric" }) : (top ? "Coming up" : first.toLocaleDateString("en-US", { month: "long" }));
   $("rows").innerHTML = L.slice(0, many).map(r => { const E = kind ? r.ev.filter(e => KINDS[kind][1](e[2])) : r.ev, w = E.slice(0, 2).map(e => e[0]).join(", ") + (E.length > 2 ? " and more" : ""), t = r.ev.map(e => e[1]).filter(Boolean).sort()[0];
-    return `<button class="race-row" data-r="${r.key}"><svg viewBox='0 0 256 256' aria-hidden='true'><path d='M232,64H208V48a8,8,0,0,0-8-8H56a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.23,58.44-25.64,68.08-55.58H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z'/></svg><div><b>${esc(r.name)}</b>${[short(r.date), clock(t), esc(w)].filter(Boolean).join(" · ")}</div><em>${esc(r.city)}, ${r.st}${place ? `<br><s> · </s>${away(r)}` : ""}</em><i class="go"></i></button>` }).join("") + (L.length > many ? `<button class="more" id="more">Show more</button>` : "") || `<p class="empty">${all.length ? (place ? "No races here in " + first.toLocaleDateString("en-US", { month: "long" }) + ". Try more miles or another month." : "No races in this month.") : "The races did not load. Try again in a minute."}</p>`;
+    return `<button class="race-row${long(r) ? " long" : ""}" data-r="${r.key}"><svg viewBox='0 0 256 256' aria-hidden='true'><path d='M232,64H208V48a8,8,0,0,0-8-8H56a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.23,58.44-25.64,68.08-55.58H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z'/></svg><div><b>${esc(r.name)}</b>${[short(r.date), clock(t), esc(w)].filter(Boolean).join(" · ")}</div><em>${esc(r.city)}, ${r.st}${place ? `<br><s> · </s>${away(r)}` : ""}</em><i class="go"></i></button>` }).join("") + (L.length > many ? `<button class="more" id="more">Show more</button>` : "") || `<p class="empty">${all.length ? (place ? "No races here in " + first.toLocaleDateString("en-US", { month: "long" }) + ". Try more miles or another month." : "No races in this month.") : "The races did not load. Try again in a minute."}</p>`;
 }
 const step = n => { const d = at(month + "-01"); d.setMonth(d.getMonth() + n); month = iso(d).slice(0, 7); day = null; many = 10; draw() };
 $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
@@ -178,7 +180,7 @@ function save(r, e, i) {
 function detail(r) {
   const e = r.ev[picked] || r.ev[0], row = (l, v) => v ? `<div class="row"><b>${l}</b><span>${v}</span></div>` : "", m = at(r.date.slice(0, 7) + "-01");
   let h = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(d => `<b>${d}</b>`).join("");
-  for (let i = 0; i < 42; i++) { const d = iso(new Date(m.getFullYear(), m.getMonth(), 1 - m.getDay() + i)); h += `<span><u class="${d == r.date ? "race" : d.slice(0, 7) != r.date.slice(0, 7) ? "off" : ""}${d == today ? " now" : ""}">${+d.slice(8)}</u></span>` }
+  for (let i = 0; i < 42; i++) { const d = iso(new Date(m.getFullYear(), m.getMonth(), 1 - m.getDay() + i)); h += `<span><u class="${d == r.date ? "race" + (long(r) ? " long" : "") : d.slice(0, 7) != r.date.slice(0, 7) ? "off" : ""}${d == today ? " now" : ""}">${+d.slice(8)}</u></span>` }
   const maps = "https://maps.apple.com/?q=" + encodeURIComponent([r.street, r.city, r.st + " " + r.zip].filter(Boolean).join(", "));
   $("one").innerHTML = `<div class="top"><button id="back" aria-label="Back to races"><i><svg viewBox='0 0 256 256' aria-hidden='true'><path d='M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z'/></svg></i></button><h1 tabindex="-1">${esc(r.name)}</h1></div><p class="d">${say(r.date, { weekday: "long", month: "long", day: "numeric" })}${place ? " · " + away(r) : ""}</p><div class="two rev"><div class="white pad"><div class="month">${m.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</div><div class="cal">${h}</div></div><div class="white pad fm">
 ${r.ev.length > 1 ? `<div class="row"><b>Your race</b><div class="pop" id="your"></div></div>` : row("Race", esc(e[0]))}${row("Day", say(r.date, { weekday: "short", month: "short", day: "numeric", year: "numeric" }))}${row("Starts", clock(e[1]))}${row("Location", `<a href="${esc(maps)}" target="_blank" rel="noopener">${esc(r.street)}${r.street ? "<br>" : ""}${esc(r.city)}, ${r.st} ${r.zip}</a>`)}${r.open ? row("Price", e[3] == null ? "" : cost(e[3]) + (e[4] ? " until " + brief(e[4]) : "")) + row("Sign up by", e[5] && short(e[5])) : row("Sign up", "Not open now")}${row("Website", `<a href="${esc(link(r))}" target="_blank" rel="noopener">Race page</a>`)}
