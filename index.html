@@ -181,7 +181,7 @@ const $ = id => document.getElementById(id), reel = $("reel"), items = [...reel.
 let at = 0, turn = 0;
 if (APP_STORE_LINK) $("get").href = APP_STORE_LINK;
 else { const soon = document.createElement("span"); soon.className = "get soon"; soon.textContent = "Coming soon"; $("get").replaceWith(soon); }
-if (CONTACT_EMAIL) { $("mail").href = "mailto:" + CONTACT_EMAIL; $("mail").hidden = false; }
+if (CONTACT_EMAIL) { $("mail").href = "contact.html"; $("mail").hidden = false; }
 
 // The timeline: the same rise and fall as a day in the app. The shoe stands where the screen in view is.
 const height = x => .5 - .26 * Math.sin((x - .2) * 6.283) - .07 * Math.sin(x * 12.6 + 1);
