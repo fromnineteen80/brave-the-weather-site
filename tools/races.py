@@ -1,4 +1,4 @@
-"""Reads all the running races of the U.S. from RunSignup and writes them in our own form.
+"""Reads the running races of the U.S. from RunSignup and writes them in our own form.
 Usage: races.py out.json [sample.json]. The key comes from RUNSIGNUP_KEY and RUNSIGNUP_SECRET and is never printed."""
 import datetime as D, gzip, html, json, os, re, sys, time, urllib.parse, urllib.request
 
