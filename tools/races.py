@@ -15,7 +15,7 @@ def ask(page):
     q = {'format': 'json', 'results_per_page': 1000, 'page': page, 'events': 'T', 'event_type': 'running_race', 'sort': 'date ASC', 'start_date': 'today'}
     head = {'User-Agent': 'BraveTheWeather/1.0 (+https://bravetheweather.com)'}
     if os.environ.get('RUNSIGNUP_KEY'):
-        q['rsu_api_key'] = os.environ['RUNSIGNUP_KEY'].strip(); head['X-RSU-API-SECRET'] = os.environ['RUNSIGNUP_SECRET'].strip()
+        q['api_key'] = os.environ['RUNSIGNUP_KEY'].strip(); q['api_secret'] = os.environ['RUNSIGNUP_SECRET'].strip()
     for go in range(4):
         try:
             with urllib.request.urlopen(urllib.request.Request(API + '?' + urllib.parse.urlencode(q), headers=head), timeout=120) as r: d = json.load(r)
