@@ -58,10 +58,48 @@ html:not(.dark) .list{background:#fff;border:0}html:not(.dark) .list li{color:#0
 .race-row{width:100%;border:0;border-top:1px solid var(--ln)!important}.race-row b{text-wrap:pretty}.race-row:hover b{color:var(--tl)}.more{display:block;width:100%;height:50px;margin-top:10px;border-radius:25px;background:var(--glass);text-align:center;font-weight:600}.empty{border-top:1px solid var(--ln);padding:18px 0 8px;color:var(--mut)}
 .top button{padding:0;flex:none;border-radius:50%}.row .pop{text-align:right}.row .pop>button{min-height:44px;margin:-6px 0;text-align:right}.row a{overflow-wrap:anywhere}.act{width:100%;text-decoration:none;cursor:pointer}.act.b{color:var(--ink)}.act:hover{filter:brightness(1.07)}.up{top:auto!important;bottom:calc(100% + 8px)}.src{margin-top:22px;font-size:14px;color:var(--soft)}.src a{color:inherit}.fm .menu{text-align:left}
 .race-row b{overflow-wrap:break-word}
-@media (max-width:460px){.list li{display:block;padding:8px 12px}.list li b,.list li span{display:block}.list li b{white-space:normal;line-height:1.3}.race-row{row-gap:1px}.race-row em{align-self:start;line-height:1.5}.race-row div{align-self:end}.find{flex-basis:100%}.chip{max-width:100%}.menu.acts-m{left:0;right:0}.find input{font-size:17px}}@media (max-width:350px){.cal u{width:33px;height:33px}.find input::placeholder{font-size:15px}.pad{padding-inline:14px}}[hidden]{display:none!important}nav a{white-space:nowrap}@media (max-width:374px){header nav{gap:13px!important}header nav a{font-size:14.5px!important}}</style><script>{const d=document.documentElement,m=matchMedia("(prefers-color-scheme:dark)");let t="Auto";try{t=localStorage.getItem("look")||"Auto"}catch{}window.setLook=x=>{t=x;try{localStorage.setItem("look",x)}catch{}d.classList.toggle("dark",x=="Dark"||x=="Auto"&&m.matches);{const c=document.querySelector("meta[name=theme-color]");if(c)c.content=d.classList.contains("dark")?"#0E1A2E":"#17508D"};document.querySelectorAll(".look li").forEach(l=>l.setAttribute("aria-checked",l.dataset.t==x))};window.getLook=()=>t;m.addEventListener("change",()=>setLook(t));setLook(t)}</script></head>
+@media (max-width:460px){.list li{display:block;padding:8px 12px}.list li b,.list li span{display:block}.list li b{white-space:normal;line-height:1.3}.race-row{row-gap:1px}.race-row em{align-self:start;line-height:1.5}.race-row div{align-self:end}.find{flex-basis:100%}.chip{max-width:100%}.menu.acts-m{left:0;right:0}.find input{font-size:17px}}@media (max-width:350px){.cal u{width:33px;height:33px}.find input::placeholder{font-size:15px}.pad{padding-inline:14px}}nav a{white-space:nowrap}@media (max-width:374px){header nav{gap:13px!important}header nav a{font-size:14.5px!important}}/* The page system: phones stack and scroll; from 700 wide and 600 high the page is the window and its panes scroll by themselves. */
+@media (min-width:700px) and (min-height:600px){
+html{height:100%}
+body{--u:clamp(16px,min(.55vw + 8.2px,1.2svh + 5.5px),22px);--m:clamp(24px,4.4vw,72px);--g:clamp(12px,1.3vw,24px);font-size:var(--u);display:flex;flex-direction:column;min-height:100svh}
+body:not(.flow){height:100svh;overflow:hidden}
+header,main{width:100%;max-width:none;margin:0;padding-inline:max(var(--m),env(safe-area-inset-left,0px)) max(var(--m),env(safe-area-inset-right,0px))}
+header{flex:none;padding-top:clamp(16px,2.6svh,32px)}
+.name{font-size:1.12em}.name img{width:1.95em;height:1.95em}
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding-block:clamp(18px,3.4svh,44px) clamp(12px,2svh,24px)}
+.flow main{padding-bottom:clamp(28px,5svh,64px)}
+.lead{flex:none;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--g);margin-bottom:var(--g)}
+h1{font-size:clamp(32px,min(3.2vw,5svh),60px)}.ask{margin:.35em 0 0;font-size:1.08em}
+.find,.chip{height:3.05em;border-radius:1.6em}.find{margin:0;flex:1 1 18em;max-width:26em;font-size:1em}.find input,.chip{font-size:1em}.bar{margin:0;flex-wrap:nowrap}.chip{white-space:nowrap}
+.panes{flex:1;min-height:0;display:grid;gap:var(--g);grid-template-rows:minmax(0,1fr)}
+.pane{display:flex;flex-direction:column;overflow:hidden;min-height:0;padding:1.15em 1.25em 0}
+.scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ln) transparent;margin-inline:-1.25em;padding:0 1.25em 1em}
+.src{margin-top:clamp(8px,1.2svh,14px);font-size:13px;flex:none}
+}
+@media (min-width:1000px) and (min-height:600px){.lead{grid-template-columns:minmax(0,1fr) auto;align-items:end}.find{width:min(24em,27vw);flex:none}}
+
+#one{min-width:0}@media (min-width:461px){#mid{container-type:inline-size}}.act{white-space:nowrap}
+@media not all and (min-width:700px) and (min-height:600px){#one{grid-column:1/-1}.panes.open>.pane{display:none}.open-one .lead{display:none}}
+@media (min-width:700px) and (min-height:600px){
+.panes{grid-template-columns:minmax(300px,.85fr) minmax(0,1.15fr);align-items:stretch}
+#left{padding-bottom:.6em}.month{font-size:1.12em;margin-bottom:.35em;flex:none}#later .month{margin-top:.55em}
+.cal{font-size:1em;row-gap:0}.cal b{font-size:.78em;padding-bottom:.25em}.cal span,.cal button{height:var(--row,44px)}.cal u{width:var(--dot,38px);height:var(--dot,38px)}
+.head{font-size:1.06em;margin-top:-.5em;flex:none}.head .pop>button{font-size:.95em}
+.race-row{font-size:.92em;padding:.82em 1.25em;margin-inline:-1.25em;width:calc(100% + 2.5em);position:relative;border-top-color:transparent!important}.race-row::before{content:"";position:absolute;left:1.25em;right:1.25em;top:0;border-top:1px solid var(--ln)}.race-row b{font-size:1.1em}.race-row svg{width:1.7em;height:1.7em}
+.race-row.at{background:var(--glass)}
+#one{background:var(--sec);color:var(--ink);--soft:var(--mut);border-radius:22px;padding:1.15em 1.25em 1.25em;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--ln) transparent}
+#one h1{color:var(--ink);font-size:1.5em;letter-spacing:-.012em;line-height:1.2;outline:0}#one .d{margin:.4em 0 .7em;font-size:1em;color:var(--mut)}
+#one .rev{display:block}#one .rev>:first-child{display:none}#one .fm{padding:0;border-radius:0}.row{font-size:1.02em;min-height:3.1em}.row:first-child{border-top:1px solid var(--ln)}.act{font-size:1.05em;height:3.1em;border-radius:1.6em}
+.pane-two.open #mid{display:none}
+#one .top i{width:2.75em;height:2.75em}
+}
+@media (min-width:1100px) and (min-height:600px){.panes{grid-template-columns:minmax(310px,1fr) minmax(0,1.3fr) minmax(330px,1.05fr)}#one .top button{display:none}#one{container-type:inline-size;scrollbar-gutter:auto}#one .fm .acts{grid-template-columns:1fr 1fr}}
+@container (max-width:370px){#one .fm .acts{grid-template-columns:1fr!important}}
+@container (max-width:560px){.race-row{display:grid;grid-template-columns:1.7em 1fr 9px;column-gap:.8em;row-gap:1px}.race-row svg,.race-row .go{grid-row:1/3}.race-row svg{grid-column:1}.race-row div{grid-column:2;grid-row:1;align-self:end}.race-row em{grid-column:2;grid-row:2;margin:0;text-align:left;white-space:normal;align-self:start}.race-row em br{display:none}.race-row s{display:inline;text-decoration:none}.race-row .go{grid-column:3}}
+[hidden]{display:none!important}</style><script>{const d=document.documentElement,m=matchMedia("(prefers-color-scheme:dark)");let t="Auto";try{t=localStorage.getItem("look")||"Auto"}catch{}window.setLook=x=>{t=x;try{localStorage.setItem("look",x)}catch{}d.classList.toggle("dark",x=="Dark"||x=="Auto"&&m.matches);{const c=document.querySelector("meta[name=theme-color]");if(c)c.content=d.classList.contains("dark")?"#0E1A2E":"#17508D"};document.querySelectorAll(".look li").forEach(l=>l.setAttribute("aria-checked",l.dataset.t==x))};window.getLook=()=>t;m.addEventListener("change",()=>setLook(t));setLook(t)}</script></head>
 <body><header><a class="name" href="index.html"><img src="img/icon.png" alt=""><span>Brave<br>The Weather</span></a><nav><a href="features.html">Features</a><a href="updates.html">Updates</a><a href="races.html" aria-current=page>Races</a><a href="run-clubs.html">Run Clubs</a></nav><div class="look"><button aria-label="Appearance" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 256 256" aria-hidden="true"><circle cx="128" cy="128" r="92" fill="none" stroke="currentColor" stroke-width="17"/><path d="M128 36a92 92 0 0 1 0 184z"/></svg></button><ul role="menu" hidden><li role="menuitemradio" tabindex="0" data-t="Auto"><svg viewBox="0 0 256 256" aria-hidden="true"><circle cx="128" cy="128" r="92" fill="none" stroke="currentColor" stroke-width="17"/><path d="M128 36a92 92 0 0 1 0 184z"/></svg>Auto</li><li role="menuitemradio" tabindex="0" data-t="Light"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg>Light</li><li role="menuitemradio" tabindex="0" data-t="Dark"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></svg>Dark</li></ul></div><script>{const w=document.querySelector(".look"),b=w.firstChild,u=w.lastChild;const show=o=>{u.hidden=!o;b.setAttribute("aria-expanded",o)};b.onclick=()=>show(u.hidden);u.onclick=e=>{const l=e.target.closest("li");if(l){setLook(l.dataset.t);show(false);b.focus()}};w.onkeydown=e=>{if(e.key=="Escape"){show(false);b.focus()}if((e.key=="Enter"||e.key==" ")&&e.target.dataset.t){e.preventDefault();e.target.click()}};document.addEventListener("click",e=>{if(!w.contains(e.target))show(false)});setLook(getLook())}</script></header>
-<main><section id="find"><h1>Races</h1><p class="ask">Find a race near you and add it to your calendar.</p><div class="bar"><div class="find"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Race, city or ZIP code" aria-label="Race name, city or ZIP code" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list"><ul class="list" id="hits" role="listbox" hidden></ul></div><div class="pop" id="near" hidden></div></div>
-<div class="two"><div class="white pad"><div class="month"><span id="mon" aria-live="polite"></span><i><button id="prev" aria-label="Previous month"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></svg></button><button id="next" aria-label="Next month"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg></button></i></div><div class="cal" id="cal"></div></div><div class="white pad"><div class="head"><span id="what" aria-live="polite"></span><div class="pop" id="dist"></div></div><div id="rows"><p class="empty">Loading races</p></div></div></div></section><section id="one" hidden></section><p class="src">Race details come from RunSignup.</p></main><script>(() => {
+<main><div class="lead" id="lead"><div><h1>Races</h1><p class="ask">Find a race near you and add it to your calendar.</p></div><div class="bar"><div class="find"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Race, city or ZIP code" aria-label="Race name, city or ZIP code" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list"><ul class="list" id="hits" role="listbox" hidden></ul></div><div class="pop" id="near" hidden></div></div></div>
+<div class="two panes" id="panes"><div class="white pad pane" id="left"><div class="month"><span id="mon" aria-live="polite"></span><i><button id="prev" aria-label="Previous month"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></svg></button><button id="next" aria-label="Next month"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg></button></i></div><div class="cal" id="cal"></div><div id="later"></div></div><div class="white pad pane" id="mid"><div class="head"><span id="what" aria-live="polite"></span><div class="pop" id="dist"></div></div><div id="rows" class="scroll"><p class="empty">Loading races</p></div></div><section id="one" hidden></section></div><p class="src">Race details come from RunSignup.</p></main><script>(() => {
 const $ = i => document.getElementById(i), DATA = window.RACES || "https://raw.githubusercontent.com/fromnineteen80/brave-the-weather-site/races-data/races.json";
 let token = "";
 const MILES = [10, 25, 50, 100, 150, 200];
@@ -76,6 +114,9 @@ const cost = n => n == null ? "" : n === 0 ? "Free" : "$" + (n % 1 ? n.toFixed(2
 let all = [], zones = [], place = keep.get("race-place", null), miles = keep.get("race-miles", 100), kind = 0, month = null, day = null, many = 10, cities = null, hits = [], pick = 0, picked = 0;
 if (!MILES.includes(miles)) miles = 100;
 const today = iso(new Date());
+/* 1: a phone, one thing at a time. 2: two panes. 3: three panes. */
+const wide2 = matchMedia("(min-width:700px) and (min-height:600px)"), wide3 = matchMedia("(min-width:1100px) and (min-height:600px)"), panes = () => wide3.matches ? 3 : wide2.matches ? 2 : 1;
+let shown = null, fixed = false;
 
 const far = (r, p) => { const t = Math.PI / 180, a = (r.lat - p.lat) * t, b = (r.lon - p.lon) * t, x = Math.sin(a / 2) ** 2 + Math.cos(r.lat * t) * Math.cos(p.lat * t) * Math.sin(b / 2) ** 2; return 3958.8 * 2 * Math.asin(Math.sqrt(x)) };
 const away = r => { if (!place) return ""; const m = Math.round(far(r, place)); return m < 1 ? "Under 1 mile away" : m + (m == 1 ? " mile away" : " miles away") };
@@ -100,28 +141,40 @@ function bar() {
   menu($("dist"), KINDS[kind][0] + "<svg class='ud' viewBox='0 0 20 20' aria-hidden='true'><path d='M6 7.5L10 3.5l4 4M6 12.5l4 4 4-4'/></svg>", "Race distance", KINDS.map(k => k[0]), kind, i => { kind = i; start() }, "r");
 }
 /* Opens at the first month that has a race. */
-function start() { const f = mine()[0]; month = (f ? f.date : today).slice(0, 7); day = null; many = 10; draw() }
+let ready = false;
+function start() { if (ready && location.hash) { came = false; history.replaceState(null, "", location.pathname); route() } const f = mine()[0]; month = (f ? f.date : today).slice(0, 7); day = null; many = 10; fixed = false; draw(); $("rows").scrollTop = 0 }
 
 function draw() {
   bar();
   const M = mine(), here = M.filter(r => r.date.startsWith(month)), set = new Set(M.map(r => r.date)), gold = new Set(M.filter(long).map(r => r.date)), first = at(month + "-01"), name = first.toLocaleDateString("en-US", { month: "long", year: "numeric" });
   $("mon").textContent = name;
   $("prev").disabled = month <= today.slice(0, 7); $("next").disabled = !M.some(r => r.date.slice(0, 7) > month);
-  let h = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(d => `<b>${d}</b>`).join("");
-  for (let i = 0; i < 42; i++) {
-    const d = iso(new Date(first.getFullYear(), first.getMonth(), 1 - first.getDay() + i)), n = +d.slice(8), c = (set.has(d) ? "race " : "") + (gold.has(d) ? "long " : "") + (!d.startsWith(month) && !set.has(d) ? "off " : "") + (d == today ? "now " : "") + (d == day ? "on" : "");
-    h += set.has(d) ? `<button data-d="${d}" aria-pressed="${d == day}" aria-label="${say(d, { weekday: "long", month: "long", day: "numeric" })}, ${M.filter(r => r.date == d).length} races"><u class="${c}">${n}</u></button>` : `<span><u class="${c}">${n}</u></span>`;
-  }
+  const count = date => M.filter(r => r.date == date).length;
+  const grid = (first, alone) => { const month = iso(first).slice(0, 7), days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate(), cells = alone ? 42 : Math.ceil((first.getDay() + days) / 7) * 7;
+    let h = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(d => `<b>${d}</b>`).join("");
+    for (let i = 0; i < cells; i++) {
+      const d = iso(new Date(first.getFullYear(), first.getMonth(), 1 - first.getDay() + i)), n = +d.slice(8), out = !d.startsWith(month);
+      if (out && !alone) { h += "<span></span>"; continue }
+      const c = (set.has(d) ? "race " : "") + (gold.has(d) ? "long " : "") + (out && !set.has(d) ? "off " : "") + (d == today ? "now " : "") + (d == day || !day && panes() == 3 && shown?.date == d ? "on" : "");
+      h += set.has(d) ? `<button data-d="${d}" aria-pressed="${d == day}" aria-label="${say(d, { weekday: "long", month: "long", day: "numeric" })}, ${count(d)} races"><u class="${c}">${n}</u></button>` : `<span><u class="${c}">${n}</u></span>`;
+    } return h };
+  /* As many whole months as the height has room for. */
+  const room = $("left").clientHeight - 30, many2 = panes() == 1 ? 1 : Math.max(1, Math.min(4, Math.floor(room / 262))), list = [...Array(many2)].map((_, i) => new Date(first.getFullYear(), first.getMonth() + i, 1));
+  if (panes() > 1) { const u = parseFloat(getComputedStyle(document.body).fontSize), rows = list.reduce((n, f) => n + Math.ceil((f.getDay() + new Date(f.getFullYear(), f.getMonth() + 1, 0).getDate()) / 7), 0), row = Math.max(34, Math.min(u * 3.3, (room - many2 * u * 4.1) / rows)), col = ($("left").clientWidth - u * 2.5) / 7; $("left").style.cssText = `--row:${row.toFixed(1)}px;--dot:${Math.min(row - 5, col - 3, u * 2.9).toFixed(1)}px` } else $("left").style.cssText = "";
+  $("later").innerHTML = list.slice(1).map(f => `<div class="month">${f.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</div><div class="cal">${grid(f)}</div>`).join("");
+  const h = grid(first, panes() == 1);
   $("cal").innerHTML = h;
-  const top = month == (M[0]?.date || today).slice(0, 7), L = day ? M.filter(r => r.date == day) : top ? M : here;
-  $("what").textContent = day ? say(day, { weekday: "long", month: "long", day: "numeric" }) : (top ? "Coming up" : first.toLocaleDateString("en-US", { month: "long" }));
+  const top = month == (M[0]?.date || today).slice(0, 7), L = day ? M.filter(r => panes() > 1 ? r.date >= day : r.date == day) : top ? M : here;
+  $("what").textContent = day ? (panes() > 1 ? "From " + say(day, { weekday: "short", month: "long", day: "numeric" }) : say(day, { weekday: "long", month: "long", day: "numeric" })) : (top ? "Coming up" : first.toLocaleDateString("en-US", { month: "long" }));
+  if (panes() == 3 && !fixed && !L.includes(shown)) { shown = L[0] || null; paint(); return draw() }
   $("rows").innerHTML = L.slice(0, many).map(r => { const E = kind ? r.ev.filter(e => KINDS[kind][1](e[2])) : r.ev, w = E.slice(0, 2).map(e => e[0]).join(", ") + (E.length > 2 ? " and more" : ""), t = r.ev.map(e => e[1]).filter(Boolean).sort()[0];
-    return `<button class="race-row${long(r) ? " long" : ""}" data-r="${r.key}"><svg viewBox='0 0 256 256' aria-hidden='true'><path d='M232,64H208V48a8,8,0,0,0-8-8H56a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.23,58.44-25.64,68.08-55.58H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z'/></svg><div><b>${esc(r.name)}</b>${[short(r.date), clock(t), esc(w)].filter(Boolean).join(" · ")}</div><em>${esc(r.city)}, ${r.st}${place ? `<br><s> · </s>${away(r)}` : ""}</em><i class="go"></i></button>` }).join("") + (L.length > many ? `<button class="more" id="more">Show more</button>` : "") || `<p class="empty">${all.length ? (place ? "No races here in " + first.toLocaleDateString("en-US", { month: "long" }) + ". Try more miles or another month." : "No races in this month.") : "The races did not load. Try again in a minute."}</p>`;
+    return `<button class="race-row${long(r) ? " long" : ""}${shown == r && panes() == 3 ? " at" : ""}" data-r="${r.key}"><svg viewBox='0 0 256 256' aria-hidden='true'><path d='M232,64H208V48a8,8,0,0,0-8-8H56a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.23,58.44-25.64,68.08-55.58H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z'/></svg><div><b>${esc(r.name)}</b>${[short(r.date), clock(t), esc(w)].filter(Boolean).join(" · ")}</div><em>${esc(r.city)}, ${r.st}${place ? `<br><s> · </s>${away(r)}` : ""}</em><i class="go"></i></button>` }).join("") + (L.length > many ? `<button class="more" id="more">Show more</button>` : "") || `<p class="empty">${all.length ? (place ? "No races here in " + first.toLocaleDateString("en-US", { month: "long" }) + ". Try more miles or another month." : "No races in this month.") : "The races did not load. Try again in a minute."}</p>`;
 }
-const step = n => { const d = at(month + "-01"); d.setMonth(d.getMonth() + n); month = iso(d).slice(0, 7); day = null; many = 10; draw() };
+const step = n => { const d = at(month + "-01"); d.setMonth(d.getMonth() + n); month = iso(d).slice(0, 7); day = null; many = 10; fixed = false; draw(); $("rows").scrollTop = 0 };
 $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
-$("cal").onclick = e => { const d = e.target.closest("button")?.dataset.d; if (d) { day = day == d ? null : d; if (!d.startsWith(month)) month = d.slice(0, 7); many = 10; draw() } };
+$("left").onclick = e => { const d = e.target.closest("button")?.dataset.d; if (d) { day = day == d ? null : d; if (panes() == 1 && !d.startsWith(month)) month = d.slice(0, 7); many = 10; fixed = false; if (location.hash) { came = false; history.replaceState(null, "", location.pathname) } if (panes() == 2) route(); draw(); $("rows").scrollTop = 0 } };
 $("rows").onclick = e => { if (e.target.id == "more") { many += 20; draw(); return } const k = e.target.closest(".race-row")?.dataset.r; if (k) location.hash = k };
+$("rows").addEventListener("scroll", () => { const e = $("rows"), b = $("more"); if (b && panes() > 1 && e.scrollTop + e.clientHeight > e.scrollHeight - 300) { const t = e.scrollTop; many += 20; draw(); e.scrollTop = t } });
 
 /* Search: a ZIP code or a city moves the place, a race opens. */
 async function towns() { return cities ??= fetch(window.PLACES || "places.txt").then(r => r.text()).then(t => t.split("\n").map(l => { const [name, lat, lon, zips] = l.split("|"); return { name, lat: +lat, lon: +lon, zips, key: plain(name) } })).catch(() => (cities = null, [])) }
@@ -191,18 +244,22 @@ ${r.ev.length > 1 ? `<div class="row"><b>Your race</b><div class="pop" id="your"
 }
 try { history.scrollRestoration = "manual" } catch {}
 let came = false, high = 0;
+const pickFor = r => picked = kind ? Math.max(0, r.ev.findIndex(e => KINDS[kind][1](e[2]))) : 0;
+function paint() { const n = panes(), on = n == 3 ? !!shown : !!shown && !!location.hash; $("one").hidden = !on; if (on) { pickFor(shown); detail(shown); $("one").scrollTop = 0 } }
 function route() {
-  const r = all.find(x => x.key == location.hash.slice(1)), was = !$("find").hidden;
-  if (r && was) high = scrollY;
-  $("find").hidden = !!r; $("one").hidden = !r;
-  if (r) { picked = kind ? Math.max(0, r.ev.findIndex(e => KINDS[kind][1](e[2]))) : 0; detail(r); document.title = r.name + " | Brave The Weather"; $("one").querySelector("h1").focus({ preventScroll: true }); scrollTo(0, 0); requestAnimationFrame(() => scrollTo(0, 0)) }
-  else { document.title = "Races | Brave The Weather"; if (!was) requestAnimationFrame(() => scrollTo(0, high)) }
+  const r = all.find(x => x.key == location.hash.slice(1)), n = panes(), was = !$("panes").classList.contains("open");
+  if (r && was && n == 1) high = scrollY;
+  $("panes").classList.toggle("open", !!r && n < 3); $("panes").classList.toggle("pane-two", n == 2); document.body.classList.toggle("open-one", !!r && n == 1);
+  document.title = (r ? r.name : "Races") + " | Brave The Weather";
+  if (r) { shown = r; fixed = true; paint(); if (n > 1 && mine().includes(r)) { const M = month, k = r.date.slice(0, 7); if (k < M || k > M && !$("left").querySelector(`[data-d="${r.date}"]`)) month = k; if (day && r.date < day) day = null; const t = $("rows").scrollTop, L = mine().filter(x => day ? x.date >= day : x.date >= month); many = Math.max(many, L.indexOf(r) + 10); draw(); $("rows").scrollTop = t; $("rows").querySelector(".at")?.scrollIntoView({ block: "nearest" }) } else if (n > 1) draw(); if (n < 3) { $("one").querySelector("h1").focus({ preventScroll: true }); scrollTo(0, 0); requestAnimationFrame(() => scrollTo(0, 0)) } }
+  else { if (n < 3) $("one").hidden = true; if (!was && n == 1) requestAnimationFrame(() => scrollTo(0, high)) }
 }
+let size = 0; addEventListener("resize", () => { cancelAnimationFrame(size); size = requestAnimationFrame(() => { if (all.length) { route(); if (panes() == 3 && !$("one").innerHTML) fixed = false; draw(); paint() } }) });
 addEventListener("hashchange", () => { came = true; route() });
 bar();
 fetch(DATA).then(r => { if (!r.ok) throw 0; return r.json() }).then(d => {
   zones = d.zones; token = d.token || "";
   all = d.races.map(([id, date, name, city, st, zip, street, lat, lon, zone, url, open, ev]) => ({ id, key: id + "-" + date, date, name, city, st, zip, street, lat, lon, zone: zones[zone], url, open, ev, plain: plain(name), find: plain(name + " " + city + " " + st) })).filter(r => r.date >= today);
-}).catch(() => {}).then(() => { start(); route() });
+}).catch(() => {}).then(() => { start(); ready = true; route() });
 })();
 </script></body></html>
