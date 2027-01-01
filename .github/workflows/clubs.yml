@@ -14,7 +14,7 @@ jobs:
       - name: The dates of the last time
         run: |
           mkdir -p "$RUNNER_TEMP/out"
-          for f in seen.json state.json; do git fetch -q origin clubs-data 2>/dev/null && git show FETCH_HEAD:$f > "$RUNNER_TEMP/out/$f" || rm -f "$RUNNER_TEMP/out/$f"; done
+          for f in seen.json state.json bad.json; do git fetch -q origin clubs-data 2>/dev/null && git show FETCH_HEAD:$f > "$RUNNER_TEMP/out/$f" || rm -f "$RUNNER_TEMP/out/$f"; done
           cp "$RUNNER_TEMP/out/seen.json" "$RUNNER_TEMP/last.json" 2>/dev/null || true
       - name: Look at the website of every club
         run: python3 tools/clubs.py "$RUNNER_TEMP/out"
@@ -22,7 +22,7 @@ jobs:
         run: python3 tools/clean.py clubs "$RUNNER_TEMP/out" "$RUNNER_TEMP/last.json"
       - name: Save them on their own branch, with one version only
         run: |
-          cd "$RUNNER_TEMP/out" && git init -q -b clubs-data && git add seen.json state.json report.json
+          cd "$RUNNER_TEMP/out" && git init -q -b clubs-data && git add seen.json state.json bad.json report.json
           git -c user.name=clubs -c user.email=hello@bravetheweather.com commit -qm "Run clubs of $(date +%F)"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" clubs-data
       - name: Keep the daily run on

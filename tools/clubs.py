@@ -386,13 +386,20 @@ def main():
     try: state = json.load(open(os.path.join(OUT, 'state.json')))
     except Exception: state = {}
     fail = {}
+    try: bad = json.load(open(os.path.join(OUT, 'bad.json')))   # How many days in a row a website was not there: [days, the last one, the address]
+    except Exception: bad = {}
+    def missed(k, url, e):
+        if getattr(e, 'code', 0) in (404, 410) or 'Name or service not known' in str(e) or 'No address associated' in str(e):
+            b = bad.get(k); b = b if b and b[2] == url else [0, '', url]
+            if b[1] != str(TODAY): bad[k] = [b[0] + 1, str(TODAY), url]
     def go(x):
         w = state.get(x[0])
         if w and w.get('on') == f'{TODAY} {VERSION}' and w.get('v') == x[2]: return x[0], w   # Read today already. So a new club is read at once, and the others rest until tomorrow.
-        try: r = one(x[1], x[2], w if w and w.get('v') == x[2] else None, x[0][:2], hosts1[site(x[2])] == 1); return x[0], r and {**r, 'on': f'{TODAY} {VERSION}', 'v': x[2]}
-        except Exception as e: fail[type(e).__name__ + str(getattr(e, 'code', ''))] = fail.get(type(e).__name__ + str(getattr(e, 'code', '')), 0) + 1; return x[0], state.get(x[0])
+        try: r = one(x[1], x[2], w if w and w.get('v') == x[2] else None, x[0][:2], hosts1[site(x[2])] == 1); bad.pop(x[0], None); return x[0], r and {**r, 'on': f'{TODAY} {VERSION}', 'v': x[2]}
+        except Exception as e: missed(x[0], x[2], e); fail[type(e).__name__ + str(getattr(e, 'code', ''))] = fail.get(type(e).__name__ + str(getattr(e, 'code', '')), 0) + 1; return x[0], state.get(x[0])
     with F.ThreadPoolExecutor(24) as P: new = {k: v for k, v in P.map(go, todo) if isinstance(v, dict)}
     if not MANY and len(new) < len(todo) * .3: raise SystemExit(f'Only {len(new)} of {len(todo)} pages answered, so the old dates stay.')
+    names = {x[0] for x in todo}; json.dump({k: v for k, v in bad.items() if k in names}, open(os.path.join(OUT, 'bad.json'), 'w'), separators=(',', ':'))
     dated = {k: v['d'] for k, v in new.items() if v['d']}
     json.dump(new, open(os.path.join(OUT, 'state.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
     json.dump({'day': str(TODAY), 'clubs': dated, 'events': {k: v['e'] for k, v in new.items() if v['e']}, 'runs': {k: v['r'] for k, v in new.items() if v.get('r')}, 'join': {k: v['j'] for k, v in new.items() if v['j']}, 'mail': {k: v['a'] for k, v in new.items() if v.get('a') and not private(v['a'])}, 'social': {k: v['p'] for k, v in new.items() if v.get('p')}, 'how': {k: v['h'] for k, v in new.items() if v.get('h')}}, open(os.path.join(OUT, 'seen.json'), 'w'), separators=(',', ':'), ensure_ascii=False)

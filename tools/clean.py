@@ -1,6 +1,6 @@
 """The cleanup after each sweep. Nothing new is looked up here: it only takes out what is wrong, double or said twice, before the pages get it.
 Usage: clean.py clubs <folder with seen.json> [seen.json of the last time]   or   clean.py races <folder with races.json> [races.json of the last time]
-It writes what it did into report.json: numbers, and under "look" what needs a judgement. The scheduled search reads that list."""
+It decides everything by itself and needs nobody. report.json says what it did, for whoever wants to know."""
 import collections, datetime as D, json, os, re, sys, urllib.parse as U
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); TODAY = str(D.date.today())
@@ -78,8 +78,12 @@ def clubs(folder, old):
             for other in L[:i]:
                 if other in hide or k in hide: continue
                 if links(C[k]) & links(C[other]): hide[k] = other; DONE['clubs that are there twice'] += 1
-                elif name and C[k][1] == C[other][1] and not links(C[k]): LOOK.append(f'Maybe the same club: {C[k][0]} and {C[other][0]}, {C[k][1]} {C[k][2]}')
-    X['hide'] = sorted(hide); LOOK.extend(f'The same club twice in the list: {C[a][0]} and {C[b][0]}, {C[a][1]} {C[a][2]}' for a, b in hide.items())
+                elif name and C[k][1] == C[other][1] and not links(C[k]) and links(C[other]): hide[k] = other; DONE['clubs that are there twice'] += 1   # Without any link it only repeats the other.
+    X['hide'] = sorted(hide); LOOK.extend(f'Hidden, because it is there twice: {C[a][0]}, as {C[b][0]}, {C[a][1]} {C[a][2]}' for a, b in hide.items())
+    # A website that was gone for a week is not shown, and comes back by itself when it answers again.
+    try: X['dead'] = sorted(k for k, b in json.load(open(os.path.join(folder, 'bad.json'))).items() if b[0] >= 7 and k in C and C[k][4].rstrip('/') == b[2].rstrip('/'))
+    except Exception: X['dead'] = []
+    DONE['websites that are gone'] = len(X['dead'])
     # A bad day of the sweep must not empty the page: a part that lost more than 40% keeps what it had.
     try: O = json.load(open(old, encoding='utf8'))
     except Exception: O = {}
