@@ -7,7 +7,7 @@ import html, json, os, re, time, urllib.parse as U
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..')
 # A name that says it is a club for runners. What only trains for one race, teaches children or sells something is none.
 CLUB = re.compile(r"\b(?:run(?:ning)?\W{0,2}(?:club|group|crew|team|society|community|collective|tribe|co\b)|runners?\b|run crew|road ?runners?|striders?|harriers?|hash house|track (?:&|and) field club|track club|trail runners?|joggers?|pacers?|milers?|pace ?makers?|roadrunners?|run ?club)\b", re.I)
-NONE = re.compile(r"\b(?:program|training|camp|clinic|series|challenge|virtual|youth|kids?|junior|jr|girls on the run|elementary|middle school|high school|academy|foundation|coaching|class(?:es)?|couch|c25k|test|demo|donat\w*|fund\w*|ticket|volunteers?|race team|ambassadors?|store|shop|llc|inc\.? race|timing|triathlon|tri club|multisport|cycling|swim\w*|season|session|summer|winter|spring|fall|early|membership|beginners?|intermediate|under \d+|boys|team|employees?|corporate|police|hospital|church|university|college|20[012]\d|\d{1,2}k|half|marathon (?:group|team)|boosters?|scholarship|sponsor\w*|series pass|annual|weekend|festival)\b", re.I)
+NONE = re.compile(r"\b(?:program|training|camp|clinic|series|challenge|virtual|youth|kids?|junior|jr|girls on the run|elementary|middle school|high school|academy|foundation|coaching|class(?:es)?|couch|c25k|test|demo|donat\w*|fund\w*|ticket|volunteers?|race team|ambassadors?|store|shop|llc|inc\.? race|timing|triathlon|tri club|multisport|cycling|swim\w*|season|session|summer|winter|spring|fall|early|membership|beginners?|intermediate|under \d+|boys|team|employees?|corporate|police|hospital|church|university|college|20[012]\d|\d{1,2}k|half|marathon (?:group|team)|boosters?|scholarship|sponsor\w*|series pass|annual|weekend|festival|grand prix)\b", re.I)
 core = lambda s: ' '.join(re.sub(r"\b(?:the|run|running|runners?|club|group|crew|of|and|inc|road|track)\b|[^a-z0-9 ]", ' ', s.lower().replace("'", '').replace('roadrunners', '')).split())
 flat = lambda s: re.sub(r'[^a-z0-9]', '', s.lower())
 
@@ -135,7 +135,7 @@ def new(C, found, links, c, pool, most=600):
     for x in C: know(x)
     for k in list(rows):   # It came to the page another way meanwhile.
         x = rows[k]
-        if k in here or site(x[4]) in sites or twin(x[0], x[3], x[2], (x[10], x[11])): del rows[k]
+        if k in here or NONE.search(x[0]) or not CLUB.search(x[0]) or site(x[4]) in sites or twin(x[0], x[3], x[2], (x[10], x[11])): del rows[k]
         else: know(x)
     todo = []
     try: L = listed(c.get)

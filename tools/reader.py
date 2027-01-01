@@ -96,7 +96,7 @@ def places(B, spot, site):
                 if p: return p
     for x in B[1:]:
         if len(x) < 75 and not RUN.search(re.sub(r'\b(?:trail\w*|track|running (?:co|store)\w*)\b', '', x, flags=re.I)) and not times(x):
-            p = spot(x, False) or (spot(x) if re.match(r"[A-Z][\w'’&.]+(?: [A-Z&][\w'’&.]*)+$", x) else '')
+            p = spot(x, False)
             if p: return p
     return ''
 

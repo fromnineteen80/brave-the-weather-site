@@ -221,7 +221,9 @@ def kilo(d, name):
     a, b = far(clean(d)), far(clean(name)); a = a if a and a <= 800 else None; b = b if b and b <= 800 else None
     # Some fields have a typing error. The name of the event, with one distance in it, is what people sign up for.
     w = clean(name); one = len(re.findall(r'\d+(?:\.\d+)?\s?-?(?:k|km|miles?|milers?|mi)\b|(?:half|1/2|½)[ -]?marathon|\bmarathon', w, re.I)) == 1 and b and b >= 1.5 and not re.search(r"\bhalf\b(?!.?marathon)|\d ?x ?\d|\band\b|&|\+|both|combo|bundle|plus|double|triple|ultra|level|qtr|quarter|day \w+|\d or \d|bike|swim|relay|kid|child|youth|under|loon|virtual", w, re.I)
-    return b if a and b and one and abs(a - b) > .2 * max(a, b) else a or b
+    k = b if a and b and one and abs(a - b) > .2 * max(a, b) else a or b
+    # A marathon is 26.2 miles. Organizers write 26, 26.2, 26.22, 42K or what their trail measures, up to 27 miles and a half: it stays a marathon, and no ultra.
+    return 42.195 if k and 41.4 <= k <= 44.3 and re.search(r'marathon|26\.2', clean(d) + ' ' + w, re.I) and not re.search(r'ultra|half|relay', w, re.I) or k and 41.8 <= k <= 42.6 else k
 
 
 SEVERAL = re.compile(r"\bchallenge\b|\bcombo\b|\bdouble\b(?! marathon)|\btriple\b|\bboth\b|back.to.back|\bbundle\b|\btrifecta|\bhat.?trick|race and a half|\bdopey|\bgoofy|whole hog|\bloon|\b(?:two|three|2|3|4|5)[- ](?:day|race)s?\b|\ball (?:two|three|four|five|races)\b|\bgrand slam|\+|&|\bplus\b|\bseries\b|weekend|\band (?:the )?(?:5k|10k|half)", re.I)
