@@ -25,6 +25,37 @@ def ages(*texts):
     return ''
 
 
+
+def kid(n, race, age):
+    """The name of a children's event without what stands elsewhere: the race, the year, the ages, the sign-up words."""
+    s = clean(n).replace('’', "'"); s = re.sub(r'\.{2,}|…', '', s)
+    for w in {clean(race), title(race)}:
+        if len(w) > 3 and len(s) > len(w) + 3: s = re.sub(r'^' + re.escape(w) + r'\s*[-–|:(]*\s*', '', s, flags=re.I)
+    s = re.sub(r'\b20\d\d\b|\(?\b(chip|gun|clock|un|non-?)[- ]?timed\b\)?|\b(online |early |late |individual )?(registrations?|sign.?ups?|entry|entries)\b|\bwith (t-?)?shirt\b|\bfree\b(?!dom)|\bno (t-?)?shirt\b', ' ', s, flags=re.I)
+    if age: s = re.sub(r"\(?\b(?:for )?(?:kids |children )?(?:ages? ?:? ?)?(?:\d{1,2} ?(?:-|–|to|through|and|&) ?(?:\d{1,2}|under|younger)|under \d{1,2})(?: ?(?:years?|yrs?)(?: olds?)?)?\b\)?", lambda m: ' ' if re.search(r'age|under|younger|year|yr|\(', m[0], re.I) else m[0], s, flags=re.I)
+    s = re.sub(r'\(\s*[-–,:]*\s*\)|\[\s*\]', ' ', s); s = re.sub(r'(\d+(?:\.\d+)?)\s?k\b', r'\1K', s, flags=re.I); s = re.sub(r'\b(kid|kids|youth|child|children|student|students)\s*/\s*', lambda m: m[1] + ' / ', s, flags=re.I)
+    s = re.sub(r'\((youth|kids?|child|children|junior)\)', r'\1', s, flags=re.I); s = re.sub(r'\s*(powered|presented|sponsored) by .*$', '', s, flags=re.I); s = re.sub(r"\b(kid|child)['’]s\b", lambda m: 'Kids' if m[1][0].lower() == 'k' else "Children's", s, flags=re.I); s = re.sub(r'\s+', ' ', s).strip(' -–—|:,;/*.!')
+    m = re.fullmatch(r'(.+?)\s*[-–—:]\s*(youth|kids|junior)', s, re.I); s = m[2] + ' ' + m[1] if m else s
+    if s.count('(') != s.count(')'): s = re.sub(r'\s*\([^)]*$', '', s).replace(')', '')
+    m = re.fullmatch(r'(.{1,14}?) (youth|kids?|child|junior)', s, re.I)
+    if m and re.match(r'[\d.½¼/]', m[1]): s = m[2] + ' ' + m[1]
+    if len(re.findall('[A-Z]', s)) > 4 and not re.search('[a-z]{2}', s): s = ' '.join(w if re.search(r'\d', w) else w.capitalize() for w in s.split())
+    s = s[:1].upper() + s[1:]
+    if len(s) > 44: s = s[:44].rsplit(' ', 1)[0].rstrip(' -–,(&')
+    if s.lower() in ('kids', 'youth', 'junior', 'children'): s += ' race'
+    return s if KIDS.search(s) or len(s) > 7 else ('Kids ' + s).strip() if s else 'Kids run'
+
+
+def tidy(L):
+    """One line for each event: the same one at the same time is there once, with its lowest price."""
+    best = {}
+    for x in L:
+        k = (x[0].lower(), x[1], x[3])
+        if k not in best or x[2] is not None and (best[k][2] is None or x[2] < best[k][2]): best[k] = x
+    first = lambda x: int(re.search(r'\d+', x[3])[0]) if x[3] and 'under' not in x[3] else 0
+    return sorted(best.values(), key=lambda x: (x[1] or '99', first(x), x[0]))[:10]
+
+
 def ask(page):
     q = {'format': 'json', 'results_per_page': 1000, 'page': page, 'events': 'T', 'event_type': 'running_race', 'sort': 'date ASC', 'start_date': 'today'}
     head = {'User-Agent': 'BraveTheWeather/1.0 (+https://bravetheweather.com)'}
@@ -115,7 +146,7 @@ def one(r, places, now):
     for e in r.get('events') or []:
         t = when(e.get('start_time')); n = clean(e.get('name'))
         if not t or t.date() < now.date() or (t - now).days > 550 or e.get('event_type') not in RUN | {'other'} or e.get('volunteer') == 'T' or NOT.search(n): continue
-        if KIDS.search(n) and not GROWN.search(n): kids.setdefault(t.date(), []).append([re.sub(r'\s*[-–|:]\s*(registration|sign.?up|entry)$', '', n, flags=re.I)[:60], t.strftime('%H:%M') if (t.hour, t.minute) != (0, 0) else '', min((p for p in (money(x.get('race_fee')) for x in e.get('registration_periods') or [] if (when(x.get('registration_closes')) or now) >= now) if p is not None), default=None), ages(n, e.get('details'))])
+        if KIDS.search(n) and not GROWN.search(n): kids.setdefault(t.date(), []).append([kid(n, r.get('name'), ages(n, e.get('details'))), t.strftime('%H:%M') if (t.hour, t.minute) != (0, 0) else '', min((p for p in (money(x.get('race_fee')) for x in e.get('registration_periods') or [] if (when(x.get('registration_closes')) or now) >= now) if p is not None), default=None), ages(n, e.get('details'))])
         if e.get('event_type') not in RUN: continue
         k = kilo(e.get('distance'), n); what = label(k, e.get('distance'), n)
         if re.search('relay', n, re.I) and 'relay' not in what.lower(): what += ' relay'
@@ -140,7 +171,7 @@ def one(r, places, now):
         street = clean(a.get('street'))
         if re.search(r'^see |e-?mail|tbd|tba|virtual', street, re.I): street = re.sub(r'\s*\(.*?\)', '', street) if '(' in street else ''
         url = r.get('url') or ''
-        out.append([r['race_id'], str(d), name, town(a.get('city')), st, z, street[:70], at[0], at[1], r.get('timezone') or '', url.replace('https://runsignup.com', ''), int(r.get('is_registration_open') == 'T'), ev, at[2], at[3], *([sorted(kids[d], key=lambda x: x[1])[:8]] if d in kids else []), *([1] if only else [])])
+        out.append([r['race_id'], str(d), name, town(a.get('city')), st, z, street[:70], at[0], at[1], r.get('timezone') or '', url.replace('https://runsignup.com', ''), int(r.get('is_registration_open') == 'T'), ev, at[2], at[3], *([tidy(kids[d])] if d in kids else []), *([1] if only else [])])
     return out
 
 
