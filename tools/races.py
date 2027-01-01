@@ -234,9 +234,10 @@ def main(out, sample=None):
     for r in rows: r[9] = zones.index(r[9])
     text = json.dumps({'day': str(now.date()), 'token': os.environ.get('RUNSIGNUP_TOKEN', '').strip(), 'zones': zones, 'races': rows}, ensure_ascii=False, separators=(',', ':'))
     open(out, 'w', encoding='utf8').write(text)
-    # The next weeks alone are a tenth of it. The page shows them first, and then has time for the rest.
-    last = str((now + D.timedelta(days=35)).date())
-    open(os.path.join(os.path.dirname(os.path.abspath(out)), 'soon.json'), 'w', encoding='utf8').write(json.dumps({'day': str(now.date()), 'token': os.environ.get('RUNSIGNUP_TOKEN', '').strip(), 'zones': zones, 'races': [r for r in rows if r[1] <= last]}, ensure_ascii=False, separators=(',', ':')))
+    # Who has a place gets the races of the states around it at once, all of them, in small files. Who has none gets the next weeks first. The rest comes behind.
+    def write(name, L): open(os.path.join(os.path.dirname(os.path.abspath(out)), name), 'w', encoding='utf8').write(json.dumps({'day': str(now.date()), 'token': os.environ.get('RUNSIGNUP_TOKEN', '').strip(), 'zones': zones, 'races': L}, ensure_ascii=False, separators=(',', ':')))
+    last = str((now + D.timedelta(days=35)).date()); write('soon.json', [r for r in rows if r[1] <= last])
+    for st in sorted(STATES): write(f'in-{st}.json', [r for r in rows if r[4] == st])
     print(sum(len(r) > 15 for r in rows), 'with something for children,', sum(len(r) > 16 for r in rows), 'only for them')
     print(len(seen), 'races read,', len(rows), 'race days written,', len(text) // 1024, 'KB,', len(gzip.compress(text.encode())) // 1024, 'KB on the way')
 

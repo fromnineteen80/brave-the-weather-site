@@ -254,7 +254,9 @@ def main():
     except Exception: state = {}
     fail = {}
     def go(x):
-        try: return x[0], one(x[1], x[2], state.get(x[0]))
+        w = state.get(x[0])
+        if w and w.get('on') == str(TODAY) and w.get('v') == x[2]: return x[0], w   # Read today already. So a new club is read at once, and the others rest until tomorrow.
+        try: r = one(x[1], x[2], w if w and w.get('v') == x[2] else None); return x[0], r and {**r, 'on': str(TODAY), 'v': x[2]}
         except Exception as e: fail[type(e).__name__ + str(getattr(e, 'code', ''))] = fail.get(type(e).__name__ + str(getattr(e, 'code', '')), 0) + 1; return x[0], state.get(x[0])
     with F.ThreadPoolExecutor(24) as P: new = {k: v for k, v in P.map(go, todo) if isinstance(v, dict)}
     if not MANY and len(new) < len(todo) * .3: raise SystemExit(f'Only {len(new)} of {len(todo)} pages answered, so the old dates stay.')
