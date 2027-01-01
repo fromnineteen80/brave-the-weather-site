@@ -2,7 +2,7 @@ name: Run clubs
 on:
   schedule: [{ cron: "1 5 * * *" }, { cron: "1 6 * * *" }, { cron: "31 7 * * *" }, { cron: "31 9 * * *" }]
   workflow_dispatch:
-  push: { branches: [main], paths: [run-clubs.html, tools/clubs.py, tools/clean.py, .github/workflows/clubs.yml] }
+  push: { branches: [main], paths: [run-clubs.html, tools/clubs.py, tools/reader.py, tools/clean.py, .github/workflows/clubs.yml] }
 permissions: { contents: write, actions: write }
 concurrency: clubs
 jobs:
@@ -20,7 +20,7 @@ jobs:
     needs: due
     if: needs.due.outputs.go == 'yes'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
     env: { TZ: America/Chicago }
     steps:
       - uses: actions/checkout@v4

@@ -2,10 +2,11 @@
 Usage: clubs.py <folder with seen.json and state.json of the last time> [how many, for a test]
 It reads only the clubs' own pages, as robots.txt allows, and no Facebook, Instagram, Strava or X, which do not let programs read them.
 The date is the newest one the page itself gives (its feed, its sitemap, its own marks, the dates in its text) or, later on, the day on which we saw it change."""
-import concurrent.futures as F, datetime as D, zoneinfo, email.utils, hashlib, html, json, os, re, sys, threading, time, urllib.parse as U, urllib.request as Q
+import concurrent.futures as F, datetime as D, zoneinfo, email.utils, hashlib, html, json, os, re, shutil, subprocess, sys, threading, time, urllib.parse as U, urllib.request as Q
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import reader
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1] if len(sys.argv) > 1 else '.'; MANY = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else None
-VERSION = 6   # One more after a change in how the pages are read, so that the next sweep reads them all again.
+VERSION = 7   # One more after a change in how the pages are read, so that the next sweep reads them all again.
 UA = 'BraveTheWeather/1.0 (+https://bravetheweather.com)'; TODAY = D.date.today(); OLD = D.date(2012, 1, 1)
 CLOSED = re.compile(r'(^|\.)(facebook|instagram|strava|x|twitter|tiktok|linktr|threads|google|goo)\.(com|ee|net|gl)$')
 MON = {m: i + 1 for i, m in enumerate('jan feb mar apr may jun jul aug sep oct nov dec'.split())}
@@ -54,7 +55,21 @@ def may(url):
     return next((ok for _, ok, r in robots[root] if r.match(path)), True)
 
 
+CHROME = next(filter(None, map(shutil.which, ('google-chrome', 'chromium', 'chromium-browser'))), None); drawn, pens = set(), threading.Semaphore(3)
+
+
 def get(url, most=1500000):
+    a, t = plain_get(url, most); h = U.urlsplit(a).netloc
+    # Some sites are an empty page that a script fills in. The browser of the machine fills it in as it does for a visitor.
+    if CHROME and most >= 1500000 and '<script' in t and (h in drawn or len(' '.join(visible(t))) < 250) and len(drawn) < 150:
+        with pens:
+            try: x = subprocess.run([CHROME, '--headless', '--no-sandbox', '--disable-gpu', '--blink-settings=imagesEnabled=false', '--user-agent=' + UA, '--virtual-time-budget=9000', '--dump-dom', a], capture_output=True, timeout=40).stdout.decode('utf8', 'replace')
+            except Exception: x = ''
+        if len(' '.join(visible(x))) > len(' '.join(visible(t))) + 100: drawn.add(h); return a, x
+    return a, t
+
+
+def plain_get(url, most):
     h = U.urlsplit(url).netloc
     with lock: wait = max(0, hosts.get(h, 0) - time.time()); hosts[h] = time.time() + wait + 1   # One page a second from each host.
     time.sleep(wait)
@@ -62,7 +77,7 @@ def get(url, most=1500000):
 
 
 def visible(t):
-    body = re.sub(r'<(script|style|noscript|svg|nav|footer)\b.*?</\1>', ' ', t, flags=re.S | re.I)
+    body = re.sub(r'<!--.*?-->', ' ', t, flags=re.S); body = re.sub(r'<(script|style|noscript|svg|nav|footer)\b.*?</\1>', ' ', body, flags=re.S | re.I)
     return [x for x in (re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', l))).strip() for l in re.split(r'</?(?:p|li|h\d|div|tr|td|br|section|article|ul|ol|table|dd|dt)\b[^>]*>', body, flags=re.I)) if x]
 
 
@@ -84,7 +99,7 @@ DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
 CLOCK = re.compile(r'\b(\d{1,2})(?::(\d\d))?\s?:?\s?(a|p)\.?\s?m\b\.?|\b(noon)\b', re.I)
 SPAN = re.compile(r'\d\s?(?:[ap]\.?m\.?)?\s?(?:-|–|—|to|until)\s?\d{1,2}(?::\d\d)?\s?(?:[ap]\.?m)?', re.I)
 RUNS = re.compile(r'\b(run|runs|running|runners?|jog|track|miles?|milers?|[35]k|pace|trail|tempo|speed|intervals|workout|walk|hills?|social|loop)\b', re.I)
-NOPLACE = re.compile(r"\b(we|our|us|you|your|all|every|each|join|meet|group|run|runs|running|pace|paces|miles?|please|free|welcome|contact|email|call|see|check|more|info|click|visit|view|read|sign|register|time|date|when|who|what|why|how|like|cookies?|privacy|loading|details|week|weekly|monthly|month|ages?|workouts?|attack|session|series|practice|training|summer|winter|spring|fall|level|levels|ability|abilities|coach|leader|http\S*|www\S*|[ap]m)\b|\d{4,}|[|@{}<>]|\.\.\.|\?|!", re.I)
+NOPLACE = re.compile(r"\b(style|usually|rules?|don't|committee|we|our|us|you|your|all|every|each|join|meet|group|run|runs|running|pace|paces|miles?|please|free|welcome|contact|email|call|see|check|more|info|click|visit|view|read|sign|register|time|date|when|who|what|why|how|like|cookies?|privacy|loading|details|week|weekly|monthly|month|ages?|workouts?|attack|session|series|practice|training|summer|winter|spring|fall|level|levels|ability|abilities|coach|leader|http\S*|www\S*|[ap]m)\b|\d{4,}|[|@{}<>]|\.\.\.|\?|!", re.I)
 
 # A place next to a time counts only with one of these words, so that the name of a person is never taken for one.
 SITE = re.compile(r"\b(park|brew\w*|trail\w*|school|store|shop|cent(?:er|re)|street|st|ave(?:nue)?|road|rd|blvd|plaza|hall|ymca|track|stadium|coffee|cafe|café|library|church|lake|beach|square|bridge|fleet feet|running co\w*|tap\w*|pub|bar|grill|house|lot|lodge|field|pavilion|mill|market|river\w*|green(?:way|belt|top|field)s?|campus|university|college|fountain|boathouse|marina|harbor|pier|gym|hotel|bakery|bagels?|downtown|parkway|pkwy|forest|garden|museum|ale|cider\w*|winery|distillery|kitchen|pizza|corner|entrance|garage|sports|path|common|island|point|canal|dam|creek|reservoir|preserve)\b", re.I)
@@ -94,7 +109,7 @@ SITE = re.compile(r"\b(park|brew\w*|trail\w*|school|store|shop|cent(?:er|re)|str
 FIRST = re.compile(r"^(?:aaron|adam|alan|alex|alice|allison|amanda|amy|andrea|andrew|andy|angela|ann|anna|anne|anthony|ashley|barbara|becky|ben|beth|bill|bob|bobby|brad|brandon|brenda|brian|bruce|carl|carol|caroline|catherine|chad|charles|charlie|cheryl|chris|christina|christine|cindy|craig|dan|daniel|danny|dave|david|dawn|deb|debbie|deborah|dennis|derek|diana|diane|don|donald|donna|doug|ed|eddie|elizabeth|ellen|emily|emma|eric|erica|erin|frank|fred|gary|george|greg|hannah|heather|heidi|henry|holly|jack|jackie|jacob|jake|james|jamie|jan|jane|janet|jason|jay|jeff|jen|jenna|jennifer|jenny|jeremy|jerry|jess|jessica|jill|jim|jimmy|joan|joe|joel|john|johnny|jon|jonathan|jose|joseph|josh|joshua|joy|juan|judy|julia|julie|justin|karen|kate|katherine|kathleen|kathy|katie|keith|kelly|ken|kevin|kim|kristen|kyle|larry|laura|lauren|leah|lee|linda|lisa|liz|lori|lynn|marc|marcus|margaret|maria|marie|mark|martha|martin|mary|matt|matthew|megan|melissa|michael|michelle|mike|molly|nancy|natalie|nate|nathan|nick|nicole|pam|pat|patricia|patrick|paul|peter|phil|rachel|ray|rebecca|rich|richard|rick|rob|robert|robin|roger|ron|ross|ruth|ryan|sam|samantha|sandra|sandy|sara|sarah|scott|sean|shannon|sharon|shawn|stacy|stephanie|stephen|steve|steven|sue|susan|tammy|tara|ted|teresa|terry|thomas|tim|tina|todd|tom|tony|tracy|travis|tyler|vicki|victoria|wendy|will|william|zach)(?:['’]s)?$", re.I)
 PUBLIC = re.compile(r"\b(brew\w*|trail\w*|school|store|shop|cent(?:er|re)|street|st|ave(?:nue)?|road|rd|blvd|plaza|ymca|track|stadium|coffee|cafe|café|library|church|park|tap\w*|pub|bar|grill|restaurant|lot|pavilion|university|college|boathouse|marina|gym|hotel|bakery|bagels?|winery|distillery|pizza|sports|running|elementary|airport)\b", re.I)
 LABEL = re.compile(r'^(?:(?:meeting |start(?:ing)? |run )?(?:where|locations?|place|address|venue|point|the station)|start)\s*[:\-–—]+\s*', re.I)
-NOTHING = re.compile(r"^(?:parking lot|bowl|track or hills|labor day|memorial day|born|bridge club|the store|the shop|store|shop|track|park|downtown|location|st|street|costs?|schedule|home|menu|contact|details|distances?|rsvp|various|about|news|gallery|calendar|faqs?)$|^(?:come|explore|enjoy|bring|note|starting)\b|\bfacebook\b|\binstagram\b|\bevents?$|^swim\b|warriors$|rotating|locations$|…|same times|change|\*|\d(?:am|pm)\b|^[A-Z][a-z]{2}[–-][A-Z][a-z]{2}\b|[()]$", re.I)
+NOTHING = re.compile(r"^(?:parking lot|bowl|track or hills|labor day|memorial day|born|bridge club|the store|the shop|store|shop|track|park|downtown|location|st|street|costs?|schedule|home|menu|contact|details|distances?|rsvp|various|about|news|gallery|calendar|stay updated|faqs?|january|february|march|april|may|june|july|august|september|october|november|december|today|tonight|mission statement)$|^(?:come|explore|enjoy|bring|note|starting)\b|\bfacebook\b|\binstagram\b|\bevents?$|^swim\b|warriors$|rotating|locations$|…|same times|change|\*|\d(?:am|pm)\b|^[A-Z][a-z]{2}[–-][A-Z][a-z]{2}\b|[()]$", re.I)
 
 
 def person(s):
@@ -103,7 +118,7 @@ def person(s):
 
 def spot(s, sure=True):
     """A place, if the words look like one: short, with capitals, and nothing that belongs to a sentence."""
-    s = re.sub(r'^[\s\-–—:,.•|]+|^(?:in |the )(?=[A-Z])', '', s); s = LABEL.sub('', s); s = re.split(r'\s(?:for|and then|with|where|followed|rain|as|then|on|every|each|starting|beginning|until|to|before|after|unless)\s|\sat\s(?=\d)|\s·\s|[.;|(!?]|,\s|\s[-–—]\s', s)[0].strip(' ,:-–—•')
+    s = re.sub(r'^[\s\-–—:,.•|]+|^(?:in |the )(?=[A-Z])', '', s); s = re.sub(r'^meets? (?:at|up at)\s*:?\s*(?:the )?', '', s, flags=re.I); s = LABEL.sub('', s); s = re.split(r'\s(?:for|and then|with|where|followed|rain|as|then|on|every|each|starting|beginning|until|to|before|after|unless)\s|\sat\s(?=\d)|\s·\s|[.;|(!?]|,\s|\s[-–—]\s', s)[0].strip(' ,:-–—•')
     W = s.split()
     if not W or not sure and not SITE.search(s) or NOTHING.search(s) or person(s): return ''
     return s if 3 <= len(s) <= 46 and len(W) <= 7 and not NOPLACE.search(s) and not CLOCK.search(s) and not re.search(r'\b' + WEEK + r'\b', s, re.I) and (W[0][0].isupper() or W[0][0].isdigit()) and sum(w[0].isupper() for w in W) >= len(W) * .5 else ''
@@ -252,12 +267,13 @@ def coming(E, ours=True, st=''):
 
 
 # How to take part, when the club says it in clear words. When it says both, nothing is said.
-UP = re.compile(r"\b(?:just (?:show|turn) up|no (?:membership|registration|sign.?up|rsvp|commitment)(?: or \w+)?(?: is)? (?:required|needed|necessary)|(?:no need|(?:don['’]t|do not) (?:have|need)) to (?:be a member|join|register|sign up|rsvp)|non-?members (?:are )?(?:always )?welcome|(?:runs?|club|group|workouts?) (?:is|are) (?:always )?(?:free and )?open to (?:everyone|anyone|all|the public)|free and open to (?:everyone|anyone|all|the public)|drop.?ins? (?:are )?(?:always )?welcome)\b", re.I)
-BEFORE = re.compile(r"\b(?:must be an? (?:\w+ ){0,2}member to (?:run|join|attend|participate|take part)|membership is required to (?:run|join|attend|participate|take part)|members.only (?:group |weekly )?(?:runs?|workouts?)|(?:runs?|workouts?) (?:is|are) (?:for )?members.only|(?:register|sign up|rsvp) (?:in advance|before (?:joining|your first|the run|coming)|prior to (?:joining|your first|the run|attending)))\b", re.I)
+UP = re.compile(r"\b(?:just (?:show|turn|come) up|show up(?: and (?:run|have)|\W+that['’]s it)|show up, have fun|no (?:membership|registration|sign.?ups?|rsvp|commitment|reservations?)(?:,? (?:or|no) \w+)*(?: is| are)? (?:required|needed|necessary)|no (?:rsvp|sign.?ups?|registration)\b(?! link)|(?:no need|(?:don['’]t|do not|not) (?:have|need|required)) to (?:be an? (?:\w+ )?member|be a member|join|register|sign up|rsvp)|non-?members (?:are )?(?:always |also )?(?:welcome|may|can)|(?:runs?|club|group|workouts?|events?) (?:is|are) (?:always )?(?:free(?: of charge)? and )?open to (?:everyone|anyone|all|the public)|free and open to (?:everyone|anyone|all|the public)|open to all runners|drop.?ins? (?:are )?(?:always )?welcome|(?:everyone|anyone|all) (?:is|are) (?:always )?welcome to (?:join|run|come|attend|participate)|feel free to (?:come|join us|drop|stop|show)|(?:invited|welcome) to join (?:us|any|a |our)[^.]{0,40}\b(?:runs?|workouts?)|(?:no cost|free) to join|before you (?:decide to )?(?:formally )?join|try (?:a (?:run|workout)|us out))\b", re.I)
+BEFORE = re.compile(r"\b(?:must be an? (?:\w+ ){0,2}member to (?:run|join|attend|participate|take part)|membership is required(?! for (?:the )?(?:race|discount))|members.only (?:group |weekly )?(?:runs?|workouts?)|(?:runs?|workouts?) (?:is|are) (?:for )?members.only|(?:register|sign up|rsvp|waiver\b[^.]{0,40}) (?:in advance|(?:before|prior to) (?:joining|running|your first|the run|you run|attending|coming))|(?:must|need to|required to|ask that you|please) (?:first )?(?:complete|sign|fill out|submit) (?:\w+ ){0,5}waiver\b[^.]{0,30}(?:before|prior)|rsvp as a guest|requir\w+ every participant)\b", re.I)
 
 
 def how(t):
-    a, b = bool(UP.search(t)), bool(BEFORE.search(t)); return '' if a == b else 'up' if a else 'first'
+    """Said both, such as a waiver before the first run at a club that is open to all, it is the stricter one."""
+    a, b = bool(UP.search(t)), bool(BEFORE.search(t)); return 'first' if b else 'up' if a else ''
 
 
 ROLE = re.compile(r'^(?:info|contact(?:us)?|hello|hi|hey|runs?|running|run(?:ning)?club|club|admin|membership|members?|join|president|secretary|board|team|general|mail|e?mail|office|support|events?|community|social|races?|coach(?:es)?|training|customerservice|store|shop)\d*$', re.I)
@@ -299,28 +315,44 @@ def nets(t, name, host):
         S = {}
         for u in L:
             m = re.search(r, u, re.I)
-            if m and not re.match(r'(?:p|reel|reels|explore|stories|accounts|share|sharer|sharer\.php|intent|home|i|search|hashtag|tr|plugins|dialog|events?|photos?|photo\.php|profile\.php|people|pages?|watch|login|groups|wix|squarespace|godaddy|wordpress\w*|facebook|instagram|twitter)$', m[1].rstrip('/'), re.I): S[m[1].lower()] = m[1].rstrip('/.')
+            if m and not re.search(r'sharer|share\?|intent/|/plugins/', u) and not re.match(r'(?:p|reel|reels|explore|stories|accounts|share|sharer|sharer\.php|intent|home|i|search|hashtag|tr|plugins|dialog|events?|photos?|photo\.php|profile\.php|people|pages?|watch|login|groups|wix|squarespace|godaddy|wordpress\w*|facebook|instagram|twitter|shopify|weebly|duda|hugeinc|themeforest|elementor|webflow|runsignup|meetup|strava|youtube|linkedin|\d{1,6}\.\w+)$', m[1].rstrip('/'), re.I): S[m[1].lower()] = m[1].rstrip('/.')
+        if len(S) > 1:   # Several, such as the town's or a sponsor's: the one with the name of the club.
+            S = {a: b for a, b in S.items() if like(b.replace('groups/', ''), name) or like(b.replace('groups/', ''), host.replace('www.', '').split('.')[0])}
         if len(S) == 1:
             h = next(iter(S.values())); w = h.replace('groups/', '')
-            if k == 's' or like(w, name) or k == 'f' and h.startswith('groups/'): o[k] = h
+            o[k] = h   # The only one on the site of the club itself is the one of the club.
     return o
 
 
-def one(name, url, was, st='', alone=True):
+def one(name, url, was, st='', alone=True, again=False):
     """d: the day it changed, w: how we know, m: the print of the page, n and s: how often it was different, e: events, t: how many lines are about run times, j: the page to join"""
+    name = re.sub(r'\b(?:[A-Z]\.){2,}', lambda m: m[0].replace('.', ''), name)   # F.E.A.R. is fear in an address.
     if not may(url): return None
     kept = was if was and was.get('on', '').endswith(f' {VERSION}') else {}; C = []
     # What is found once stays: when the club runs, how to take part, where to join. Until then the whole site is read, once a week. Events and meeting places are read every day.
     deep = not (kept.get('r') and kept.get('h')) and kept.get('whole', '') <= str(TODAY - D.timedelta(7))
     at, t = get(url); h = U.urlsplit(at); host = h.hostname or ''
     if CLOSED.search(host): return None
-    mine = any(w in host.replace('-', '') for w in re.findall(r'[a-z0-9]{4,}', name.lower()) if w not in ('club', 'running', 'runners', 'group')) or h.path.strip('/') == ''
-    if not mine and re.search(r'property=["\']og:type["\'][^>]*content=["\']article', t, re.I): return None   # A newspaper that writes about the club.
+    full = lambda x: re.sub(r'[^a-z0-9]', '', re.sub(r'\b(?:the|inc|club)\b', '', x.lower()))
+    home = (U.urlsplit(url).hostname or '').replace('www.', '').split('.')[0]; moved = U.urlsplit(url).path.strip('/') == '' and len(full(name)) > 5 and full(name) in home
+    mine = moved or any(w in host.replace('-', '') for w in re.findall(r'[a-z0-9]{4,}', name.lower()) if w not in ('club', 'running', 'runners', 'group')) or h.path.strip('/') == ''
+    article = re.search(r'property=["\']og:type["\'][^>]*content=["\']article', t, re.I)
+    if not mine and article and not re.search(r'run|meetup|harrier|stride|athletic', host): return None   # A newspaper that writes about the club.
+    # On RunSignup a club often has only its membership. Its own site is linked there, and says the rest.
+    if re.search(r'(^|\.)runsignup\.com$', host) and not again:
+        for m in re.finditer(r'<a\b[^>]*href=["\'](https?://[^"\'#]+)[^>]*>(.*?)</a>', t, re.S | re.I):
+            q = (U.urlsplit(m[1]).hostname or '').replace('www.', '')
+            if not CLOSED.search(q) and not re.search(r'runsignup|ticketsignup|givesignup|google|apple|race|cloudfront', q) and (like(q.split('.')[0], name) or len(full(name)) > 6 and full(name) in q or re.search(r'\bwebsite\b', re.sub(r'<[^>]+>', ' ', m[2]), re.I)):
+                try: x = one(name, html.unescape(m[1]), was, st, alone, True)
+                except Exception: x = None
+                if x: x['j'] = x['j'] or (at.split('?')[0].rstrip('/') if 'Member' in at or '/Club/' in at else ''); return x
+                break
+    if not mine and not re.search(r'/20\d\d/|news|article|blog|story|best-|guide', h.path, re.I) and not re.search(r'runsignup|meetup|patch|visit|chamber|city|gov$', host) and any(w in h.path.lower() for w in re.findall(r'[a-z0-9]{4,}', name.lower()) if w not in PLAIN): mine = True   # A page of its own inside the site of somebody else.
     got = []
     for m in re.finditer(r'(?:article:modified_time|article:published_time|og:updated_time)["\'][^>]*content=["\']([^"\']+)|"date(?:Modified|Published)"\s*:\s*"([^"]+)|<time[^>]*datetime=["\']([^"\']+)', t, re.I): got.append((iso(next(filter(None, m.groups()))), 'page'))
     L = visible(t); text = ' '.join(L)
     if mine: got += [(x, 'text') for x in words(text) if x < TODAY]   # Many pages only print the day it is.
-    E, T, join, said, T2, raw, miss = events(t, at), told(L), '', [text], [], [t], 0; ours = bool(re.search(r'run|track|stride|pace|harrier|trail|mile|marathon|athletic', host + (h.path if not mine else ''), re.I)) and not re.search(r'brew|beer|tap|cafe|coffee', host, re.I)
+    E, join, said, raw, miss, doors = events(t, at), '', [text], [t], 0, {}; PG = [(at, L)]; ours = bool(re.search(r'run|track|stride|pace|harrier|trail|mile|marathon|athletic', host + (h.path if not mine else ''), re.I)) and not re.search(r'brew|beer|tap|cafe|coffee', host, re.I)
     if mine:
         feed = re.search(r'<link[^>]*type=["\']application/(?:rss|atom)\+xml["\'][^>]*>', t, re.I); href = feed and re.search(r'href=["\']([^"\']+)', feed[0])
         if href:
@@ -340,27 +372,37 @@ def one(name, url, was, st='', alone=True):
                     M = [x for x in map(iso, re.findall(r'<lastmod>([^<]+)', get(s, 800000)[1])) if x]
                     if M and not (len(M) > 2 and min(M) == TODAY): got.append((max(M), 'sitemap'))   # Some write today behind everything.
             except Exception: pass
-        # More pages of the same site: the calendar and the group runs, and on a deep day also what it says about itself, for new runners, and how to join.
-        more, cal = {}, []
-        for m in re.finditer(r'<a\b[^>]*href=["\']([^"\'#]+)[^>]*>(.*?)</a>', t, re.S | re.I):
-            u = U.urljoin(at, html.unescape(m[1].strip())); w = re.sub(r'<[^>]+>|\s+', ' ', m[2]).strip().lower()[:60]; q = U.urlsplit(u)
-            if re.search(r'\.ics(\?|$)|^webcal:', u): cal.append(re.sub('^webcal:', 'https:', u)); continue
-            if q.scheme not in ('http', 'https') or (q.hostname or '').replace('www.', '') != host.replace('www.', '') or re.search(r'\.(pdf|jpe?g|png|docx?)$', q.path, re.I): continue
-            k = (w + ' ' + q.path.lower()); u = u.split('#')[0].rstrip('/')
-            if u == at.rstrip('/'): continue
-            r = 1 if re.search(r'group.?runs?|club.?runs?|weekly|run schedule|schedule|when.{0,5}where|our runs|run with us|\bruns\b|locations?\b|meet.?ups?\b|workouts?\b', k) else 2 if re.search(r'\bevents?\b|calendar', k) else 3 if re.match(r'(join|become|membership|member benefits|sign.?up|get involved|how to join)\b', w) and not re.search(r'donat|volunteer|sponsor|newsletter|email|login|sign.?in', k) else 4 if re.search(r'\babout|faq|question|new (?:runner|member|here)|visitor|first.?time|beginner|get started|start here|\binfo|training|program|contact|welcome|who we are|member|join', k) and not re.search(r'donat|volunteer|sponsor|login|sign.?in|account|cart|shop|store|results|polic|terms', k) else 9
-            if r == 3 and not join: join = u
-            if r < 9 and more.get(u, 9) > r: more[u] = r
-        for m in re.finditer(r'calendar\.google\.com/calendar/(?:u/\d/)?(?:embed|r)?\?[^"\']*?src=([^&"\']+)', html.unescape(t)): cal.append('https://calendar.google.com/calendar/ical/' + m[1] + '/public/basic.ics')
-        for u in sorted((u for u in more if deep or more[u] < 3), key=more.get)[:12 if deep else 4]:
+        # More pages of the same site: the runs and the calendar every day, and on a deep day also what it says about itself, for new runners, and how to join.
+        more, cal = {}, []; first = U.urlsplit(url).path.rstrip('/'); base = h.path.rstrip('/') if h.path.rstrip('/').count('/') > 1 or first.count('/') > 1 and h.path.strip('/') else ''   # A club with a page inside a big site, such as a store: only what is under that page is about it.
+        town = '|'.join(w for w in re.findall(r'[a-z]{5,}', name.lower()) if w not in PLAIN and w not in host and w not in ('ladies', 'women', 'woman', 'black', 'girls', 'brewing', 'trail', 'street', 'north', 'south', 'society'))   # The Chicago of a club that has a page for each of its towns.
+        def look(b, t, down=0):
+            for m in re.finditer(r'<a\b[^>]*href=["\']([^"\'#]+)[^>]*>(.*?)</a>', t, re.S | re.I):
+                u = U.urljoin(b, html.unescape(m[1].strip())).split('#')[0].rstrip('/'); w = re.sub(r'<[^>]+>|\s+', ' ', m[2]).strip().lower()[:60]; q = U.urlsplit(u)
+                if re.search(r'\.ics(\?|$)|^webcal:', u): cal.append(re.sub('^webcal:', 'https:', u)); continue
+                if q.scheme not in ('http', 'https') or re.search(r'\.(pdf|jpe?g|png|docx?|zip)$', q.path, re.I): continue
+                sign = re.match(r'(?:\W*)(join|become|membership|memberships|member benefits|sign.?up|register|get involved|how to join|renew|waiver)\b', w) and not re.search(r'donat|volunteer|sponsor|newsletter|e-?mail|log.?in|sign.?in|race|5k|10k|half|marathon|strava|facebook|instagram|whatsapp|discord', w) and not re.search(r'/20\d\d-\d\d|fitting|appointment|[a-z]+-signup', u)
+                same = (q.hostname or '').replace('www.', '') == host.replace('www.', '')
+                if sign and (same or re.search(r'runsignup\.com/(?:club|memberorg)|heylo|redpodium|sportngin|sportsengine|hakuapp|memberplanet|wildapricot|clubexpress|docs\.google\.com/forms|forms\.gle|jotform|linktr\.ee|meetup\.com|clubrunner|teamsnap|raceroster\.com/memberships', u, re.I)): doors.setdefault(u, 1 if re.match(r'(?:\W*)(join|become|how to join|register|sign.?up)', w) else 2)
+                elif re.search(r'runsignup\.com/(?:club|memberorg)/', u, re.I): doors.setdefault(u, 2)
+                if not same or u == at.rstrip('/') or base and not q.path.startswith(base): continue
+                k = w + ' ' + q.path.lower() + ' ' + re.sub(r'[-_/]+', ' ', q.path.lower())
+                if re.search(r'partner|other.{0,3}(?:clubs|groups)|local.{0,3}(?:clubs|groups|runs)|resourc|sponsor|discount|results|donat|volunteer|log.?in|sign.?in|account|cart|product|/blog|/news|polic|terms|photo|gallery|picture|/shop|/collections|/products/(?!.*member)|shoes|footwear|apparel|audio|portal|/tag/|/category/|/author/|/wp-', k): continue
+                r = 1 if town and re.search(r'\b(?:' + town + r')\b', k) else 1 if re.search(r'group.?runs?|club.?runs?|weekly|run schedule|schedule|when.{0,5}where|our runs|run with us|\bruns\b|running$|locations?\b|meet.?ups?\b|workouts?\b|practice|where we run|(?:mon|tues|wednes|thurs|fri|satur|sun)day', k) else 2 if re.search(r'\bevents?\b|calendar', k) else 3 if sign else 4 if re.search(r'\babout|faq|question|new (?:runner|member|here)|visitor|first.?time|beginner|get started|start here|\binfo|training|welcome|who we are|member|join|contact|programs?\b', k) else 8 if q.path.strip('/').count('/') < 1 and q.path.strip('/') else 9
+                if down and r > 1: continue   # From a page about the runs also to each single run.
+                if r < 9 and more.get(u, 9) > r: more[u] = r
+        look(at, t)
+        gcal = lambda x: [cal.append('https://calendar.google.com/calendar/ical/' + m[1] + '/public/basic.ics') for m in re.finditer(r'calendar\.google\.com/calendar/(?:u/\d/)?(?:embed|r)?\?[^"\']*?src=([^&"\']+)', html.unescape(x))]
+        gcal(t); read = set(); most = 14 if deep else 6
+        while len(read) < most:
+            u = next((u for u in sorted(more, key=more.get) if u not in read and (deep or more[u] < 3)), None)
+            if not u: break
+            read.add(u)
             try:
                 if not may(u): continue
-                a, x = get(u); E += events(x, a); K = visible(x)
-                said.append(' '.join(K)); raw.append(x)
-                (T if more[u] < 3 else T2).extend(told(K))
-                for m in re.finditer(r'calendar\.google\.com/calendar/(?:u/\d/)?(?:embed|r)?\?[^"\']*?src=([^&"\']+)', html.unescape(x)): cal.append('https://calendar.google.com/calendar/ical/' + m[1] + '/public/basic.ics')
+                a, x = get(u); E += events(x, a); K = visible(x); said.append(' '.join(K)); raw.append(x); PG.append((a, K)); gcal(x); look(a, x, 1) if more[u] == 1 else None
                 cal += [re.sub('^webcal:', 'https:', U.urljoin(a, html.unescape(c))) for c in re.findall(r'href=["\']((?:webcal:|https?:|/)[^"\']*\.ics[^"\']*)', x)[:1]]
             except Exception: miss += 1   # A page that did not answer: the whole site is tried again tomorrow, and what is known stays.
+        join = min(doors, key=lambda u: (doors[u], 'renew' in u.lower(), len(u))) if doors else ''
         for c in list(dict.fromkeys(cal))[:3]:
             try:
                 if may(c): x = get(c, 3000000)[1]; E += ics(x, at); C += rounds(x, st, ours)
@@ -373,8 +415,27 @@ def one(name, url, was, st='', alone=True):
             n += 1
             if not (seen >= 4 and n >= seen * .7): best = (TODAY, 'change')   # A page that is never the same twice tells nothing.
         elif was['w'] == 'change' and (not best[0] or was['d'] > str(best[0])): best = (D.date.fromisoformat(was['d']), 'change')
-    R = both(weekly(list(dict.fromkeys(T)), ours) or weekly(list(dict.fromkeys(T2)), ours, True), C) or kept.get('r', [])
-    return {'whole': (str(TODAY) if not miss else '') if deep else kept.get('whole', ''), 'd': str(best[0]) if best[0] else '', 'w': best[1], 'm': mark, 'n': n, 's': seen, 'e': coming(E, ours, st), 'r': R, 't': len(set(T)), 'a': kept.get('a') or (address(' '.join(raw), name, host) if mine and alone else ''), 'p': {**(nets(t, name, host) if mine and alone else {}), **kept.get('p', {})}, 'j': kept.get('j') or join, 'h': kept.get('h') or (how(' '.join(said)) if mine else ''), 'u': at}
+    # One town of a club that is in many, such as /new-york-ny: when its page says when it runs, the pages of the other towns are not read.
+    alone_page = h.path.strip('/') and not re.search(r'run|event|schedule|calendar|about|home|index|join|where|training|club', h.path, re.I)
+    own = moved or re.search(r'run|track|strid|harrier|trail|pace|hash|endur|athletic', host, re.I) or like(host.replace('www.', '').split('.')[0], name) and not re.search(r'brew|beer|pub|tap|cafe|coffee|bar\b', host); big = re.search(r'fleetfeet|meetup|runsignup|sites\.google', host); W = {}; X = []
+    local_pages = [a for a, _ in PG if a != at and town and re.search(r'(?:' + town + r')', U.urlsplit(a).path.lower()) and re.search(r'run', a, re.I)] if mine else []
+    for a, K in PG:
+        if local_pages and a != at and a not in local_pages and re.search(r'/(?:group-?runs?|run-?clubs?|locations?|runs)(?:/|$)', U.urlsplit(a).path, re.I): continue
+        path = U.urlsplit(a).path
+        if not mine and a != at or a != at and (re.search(r'race-|races\b|marathon|[-/]?\d+k\b|\d+k?program|trainingprogram|training-program|youth|kids|/xc\b|cross-?country|coaching|couch', path, re.I) or alone_page and W): continue
+        x, y = reader.read(K, 2 if own and not big or re.search(r'run|workout', path, re.I) and mine else 1 if big or mine else 0, spot, SITE, TODAY)
+        for d, v, p in x: W[d, v] = W.get((d, v)) or p
+        X += y
+    # Runs that the page marks as events, three times on the same weekday at the same hour, are one of every week too.
+    G = {}
+    for z, n, p, u in E:
+        m = re.match(r'(20\d\d-\d\d-\d\d)T(\d\d:\d\d)', local(z, u, st))
+        if m and RUNS.search(n) and not re.search(r'race|marathon|5k|10k|festival|kids', n, re.I): G.setdefault((D.date.fromisoformat(m[1]).weekday(), m[2]), {})[m[1]] = p
+    for k, v in G.items():
+        if len(v) >= 3: W[k] = W.get(k) or spot(next(iter(v.values())).split(',')[0])
+    E += [(d + ('T' + v if v else ''), n, p, at) for d, v, n, p in X if n]
+    R = both([[d, v, p] for (d, v), p in sorted(W.items())], C) or kept.get('r', [])
+    return {'whole': (str(TODAY) if not miss else '') if deep else kept.get('whole', ''), 'd': str(best[0]) if best[0] else '', 'w': best[1], 'm': mark, 'n': n, 's': seen, 'e': coming(E, ours, st), 'r': R, 't': len(W), 'a': kept.get('a') or (address(' '.join(raw), name, host) if mine and alone else ''), 'p': {**(nets(t, name, host) if mine and alone else {}), **kept.get('p', {})}, 'j': kept.get('j') or join, 'h': kept.get('h') or (how(' '.join(said)) if mine else ''), 'u': at}
 
 
 def main():
