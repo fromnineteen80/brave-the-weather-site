@@ -274,6 +274,22 @@ def day(t):
 TRAIL = re.compile(r"\btrail (?:run|race|half|marathon|ultra|fest|challenge|series|running|runners|relay|classic|\d+ ?(?:k|m))|(?:\d ?k|miles?|marathon|ultra)\W{0,3}trail\b", re.I)
 
 
+def together(rows):
+    """A trail event on days in a row is one event on its first day. Each of its later races says on which day it starts."""
+    o = []
+    for r in rows:
+        r = r + [0] * (20 - len(r)); w = o[-1] if o else None; end = max(r[1], (r[19] or {}).get('e', ''))
+        if not w or D.date.fromisoformat(r[1]) - D.date.fromisoformat(w[21]) > D.timedelta(1): o.append(r + [end, r[1]]); continue
+        w[12] += [e[:6] + [e[6] if len(e) > 6 else '', e[7] if len(e) > 7 else None, r[1]] for e in r[12]]
+        if r[15]: w[15] = (w[15] or []) + [k[:4] + [r[1]] for k in r[15]]
+        w[16] = int(bool(w[16] and r[16])); w[19] = {**(r[19] or {}), **(w[19] or {})}; w[20] = max(w[20], end); w[21] = r[1]
+    for w in o:
+        if w[20] > w[1]: w[19] = {**(w[19] or {}), 'e': w[20]}
+        w[12].sort(key=lambda e: (-e[2], e[8] if len(e) > 8 else '', e[1], e[3] or 0)); w[12] = w[12][:24]; del w[20:]
+        while len(w) > 15 and not w[-1]: w.pop()
+    return o
+
+
 def one(r, places, now, counties=(), cities={}):
     a = r.get('address') or {}; z = (a.get('zipcode') or '')[:5]; st = (a.get('state') or '').upper()
     if r.get('is_draft_race') == 'T' or r.get('is_private_race') == 'T' or a.get('country_code') not in ('US', None) or st not in STATES: return
@@ -356,7 +372,7 @@ def one(r, places, now, counties=(), cities={}):
         tail = [tidy(kids[d]) if d in kids else 0, int(bool(only)), web, fb, reg or 0]
         while tail and not tail[-1]: tail.pop()
         out.append([r['race_id'], str(d), name, town(a.get('city')), st, z, street[:70], at[0], at[1], zone, url.replace('https://runsignup.com', ''), int(r.get('is_registration_open') == 'T'), ev, at[2], at[3], *tail])
-    return out
+    return together(out) if trail else out
 
 
 def main(out, sample=None):

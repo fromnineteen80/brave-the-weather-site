@@ -108,7 +108,7 @@ def races(folder, old):
         if r[1] < TODAY or not r[2] or JUNK.search(r[2]): DONE['entries that are no race or over'] += count; return False
         E, seen = [], set()
         for e in r[12]:
-            k = (e[0], e[1], e[3], *e[6:7])
+            k = (e[0], e[1], e[3], *e[6:7], *e[8:9])
             if JUNK.search(e[0]) or k in seen: DONE['lines in a race that are junk or double'] += count; continue
             seen.add(k)
             if e[3] is not None and not 0 <= e[3] <= 2500: e[3] = None; e[4] = ''; DONE['impossible prices'] += count
