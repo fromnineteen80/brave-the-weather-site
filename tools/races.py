@@ -293,7 +293,7 @@ def one(r, places, now, counties=(), cities={}):
         q = ZONE[counties[at[3]][1]]; Q = zoneinfo.ZoneInfo(q); x = D.datetime(2027, 7, 1); y = D.datetime(2027, 1, 1); same = tz and x.replace(tzinfo=tz).utcoffset() == x.replace(tzinfo=Q).utcoffset() and y.replace(tzinfo=tz).utcoffset() == y.replace(tzinfo=Q).utcoffset()
         if not same and (not tz or abs(x.replace(tzinfo=tz).utcoffset() - x.replace(tzinfo=Q).utcoffset()) > D.timedelta(hours=1)): zone, tz = q, Q   # An hour off may be a town on the other side of the line.
     if not tz: return
-    whole = [kilo(e.get('distance'), e.get('name')) for e in r.get('events') or []][:30]
+    last = {}; whole = [kilo(e.get('distance'), e.get('name')) for e in r.get('events') or []][:30]
     days, kids, trail = {}, {}, set(); words = said(r.get('description'))
     for e in r.get('events') or []:
         t = when(e.get('start_time')); n = clean(e.get('name'))
@@ -304,6 +304,9 @@ def one(r, places, now, counties=(), cities={}):
         end = when(e.get('end_time'))
         k = kilo(e.get('distance'), n); what = label(k, e.get('distance'), n); h = TIMED.search(n); top = added(k, n, whole)
         if end and (end - t).days > 9 and (k or 0) > 42.7: k = 0   # So many miles in a month, and not in one race.
+        # A race that goes on for a day or more, or a challenge over several days: it stands on the day it starts, and its card says until when.
+        hr = int(h[1]) if h and 3 <= int(h[1]) <= 144 else 0; stop = t + D.timedelta(hours=hr) if hr else end if end and ((k or 0) > 42.7 or top) else None
+        if stop and 1 <= (stop.date() - t.date()).days <= 9 and not re.search(r'volunteer|crew|pacer', n, re.I): last[t.date()] = max(last.get(t.date(), stop.date()), stop.date())
         if top: k = top; what = kid(n, r.get('name'), '').removeprefix('Kids ') if len(kid(n, r.get('name'), '')) < 44 else 'Challenge'; what = what if not re.fullmatch(r'[\d.]+ ?(?:K|miles?)?', what) else 'Challenge'
         # A race against the clock goes by its hours. What RunSignup calls an ultra and has no distance says so.
         if h and 3 <= int(h[1]) <= 72 and not re.search(r'\d ?(?:k|km|mi|miles?)\b|marathon|cut-?off|limit', n, re.I): what = h[1] + ' hours'
@@ -349,6 +352,7 @@ def one(r, places, now, counties=(), cities={}):
         fb = str(r.get('fb_page_id') or '').strip().lstrip('@').split('#')[0]; fb = fb if re.fullmatch(r'[\w.-]{4,80}', fb) and '.php' not in fb and not re.fullmatch(r'1(?=\w*[A-Z])[A-Za-z0-9]{9}', fb) and fb.lower() not in ('groups', 'events', 'people', 'pages', 'share') else ''
         reg = signup(words, d)
         if d in trail: reg['t'] = 1
+        if d in last: reg['e'] = str(last[d])
         tail = [tidy(kids[d]) if d in kids else 0, int(bool(only)), web, fb, reg or 0]
         while tail and not tail[-1]: tail.pop()
         out.append([r['race_id'], str(d), name, town(a.get('city')), st, z, street[:70], at[0], at[1], zone, url.replace('https://runsignup.com', ''), int(r.get('is_registration_open') == 'T'), ev, at[2], at[3], *tail])
