@@ -15,6 +15,8 @@ KIDS = re.compile(r"\bkid|kiddie|youth|\bchild|\bjunior|\bjr\b|toddler|\btots?\b
 GROWN = re.compile(r"\badults?\b(?!.*(kid|child|youth))|(no|without|for|benefit\w*) (the )?(kids|children)\b|masters|alumni|parents? only", re.I)
 AGES = re.compile(r"\bages? ?:? ?(\d{1,2}) ?(?:-|–|to|through) ?(\d{1,2})\b|\b(\d{1,2}) ?(?:-|–|to) ?(\d{1,2}) (?:years?|yrs?)\b|\b(\d{1,2}) ?(?:and|&) (under|younger)|\bunder (\d{1,2})\b", re.I)
 
+BARE = re.compile(r"(?<![\d/.])(\d{1,2}) ?[-–] ?(\d{1,2})(?![\d/.]| ?(?:k|km|mi|miles?|m|meters?|yards?|yds?|am|pm)\b)", re.I)
+
 
 def ages(*texts):
     for s in texts:
@@ -22,7 +24,8 @@ def ages(*texts):
         if not m: continue
         a, b = (m[1], m[2]) if m[1] else (m[3], m[4]) if m[3] else (None, m[5] or str(int(m[7]) - 1))
         if int(b) <= 18 and (not a or int(a) < int(b)): return f'{a} to {b}' if a else f'{b} and under'
-    return ''
+    m = BARE.search(clean(texts[0])) if KIDS.search(clean(texts[0])) and not re.search('grade|k-', clean(texts[0]), re.I) else None
+    return f'{m[1]} to {m[2]}' if m and int(m[1]) < int(m[2]) <= 14 else ''
 
 
 
@@ -32,7 +35,7 @@ def kid(n, race, age):
     for w in {clean(race), title(race)}:
         if len(w) > 3 and len(s) > len(w) + 3: s = re.sub(r'^' + re.escape(w) + r'\s*[-–|:(]*\s*', '', s, flags=re.I)
     s = re.sub(r'\b20\d\d\b|\(?\b(chip|gun|clock|un|non-?)[- ]?timed\b\)?|\b(online |early |late |individual )?(registrations?|sign.?ups?|entry|entries)\b|\bwith (t-?)?shirt\b|\bfree\b(?!dom)|\bno (t-?)?shirt\b', ' ', s, flags=re.I)
-    if age: s = re.sub(r"\(?\b(?:for )?(?:kids |children )?(?:ages? ?:? ?)?(?:\d{1,2} ?(?:-|–|to|through|and|&) ?(?:\d{1,2}|under|younger)|under \d{1,2})(?: ?(?:years?|yrs?)(?: olds?)?)?\b\)?", lambda m: ' ' if re.search(r'age|under|younger|year|yr|\(', m[0], re.I) else m[0], s, flags=re.I)
+    if age: s = re.sub(r"\(?\b(?:for )?(?:kids |children )?(?:ages? ?:? ?)?(?:\d{1,2} ?(?:-|–|to|through|and|&) ?(?:\d{1,2}|under|younger)|under \d{1,2})(?: ?(?:years?|yrs?)(?: olds?)?)?\b\)?", lambda m: ' ' if re.search(r'age|under|younger|year|yr|\(', m[0], re.I) or re.findall(r'\d+', m[0]) == re.findall(r'\d+', age) else m[0], s, flags=re.I)
     s = re.sub(r'\(\s*[-–,:]*\s*\)|\[\s*\]', ' ', s); s = re.sub(r'(\d+(?:\.\d+)?)\s?k\b', r'\1K', s, flags=re.I); s = re.sub(r'\b(kid|kids|youth|child|children|student|students)\s*/\s*', lambda m: m[1] + ' / ', s, flags=re.I)
     s = re.sub(r'\((youth|kids?|child|children|junior)\)', r'\1', s, flags=re.I); s = re.sub(r'\s*(powered|presented|sponsored) by .*$', '', s, flags=re.I); s = re.sub(r"\b(kid|child)['’]s\b", lambda m: 'Kids' if m[1][0].lower() == 'k' else "Children's", s, flags=re.I); s = re.sub(r'\s+', ' ', s).strip(' -–—|:,;/*.!')
     m = re.fullmatch(r'(.+?)\s*[-–—:]\s*(youth|kids|junior)', s, re.I); s = m[2] + ' ' + m[1] if m else s
@@ -46,14 +49,41 @@ def kid(n, race, age):
     return s if KIDS.search(s) or len(s) > 7 else ('Kids ' + s).strip() if s else 'Kids run'
 
 
+def join(A):
+    """Age groups that follow each other are one: 2 to 4 and 5 to 7 are 2 to 7. With a gap between them both stay."""
+    R = sorted((0 if 'under' in a else int(re.match(r'\d+', a)[0]), int(re.findall(r'\d+', a)[-1])) for a in set(A) if a); o = []
+    for a, b in R:
+        if o and a <= o[-1][1] + 1: o[-1][1] = max(b, o[-1][1])
+        else: o.append([a, b])
+    return ', '.join(f'{b} and under' if a == 0 else f'{a} to {b}' for a, b in o)
+
+
+def core(s):
+    """What race it is, without who it is for: the girls and the boys of one dash are one race."""
+    s = re.sub(r"\b(boys?|girls?|males?|females?|kids?'?|youth|children'?s?|juniors?|jr|grades?|race|run|event|and|the)\b|[^a-z0-9/.½¼ ]", ' ', s.lower()); return ' '.join(s.split())
+
+
 def tidy(L):
-    """One line for each event: the same one at the same time is there once, with its lowest price."""
-    best = {}
-    for x in L:
-        k = (x[0].lower(), x[1], x[3])
-        if k not in best or x[2] is not None and (best[k][2] is None or x[2] < best[k][2]): best[k] = x
+    """The children's races of one day, as [name, start, price, ages, kilometers]. The same race at the same start and the same price is one line with all its ages.
+    Another race, another start or another price is a line of its own."""
+    G = {}
+    for x in L: G.setdefault((core(x[0]), x[1], x[2], x[4]), []).append(x)
+    out = []
+    for g in G.values():
+        N = sorted({x[0] for x in g}, key=len); name = N[0]
+        if len(N) > 1 and re.search(r'\b(boys|girls)\b', ' '.join(N), re.I): name = re.sub(r'\s+', ' ', re.sub(r'\s*[-–]?\s*\b(boys|girls)\b\s*[-–]?', ' ', name, flags=re.I)).strip() or 'Kids race'; name = name if KIDS.search(name) else 'Kids ' + name
+        out.append([name, g[0][1], g[0][2], join([x[3] for x in g]) if all(x[3] for x in g) else '', g[0][4]])
+    far = {}
+    for x in out: far.setdefault(x[0].lower(), set()).add(x[4])
+    for x in out:   # Two with one name are told apart by their distance.
+        if len(far[x[0].lower()]) > 1 and x[4] and not re.search(r'\d', x[0]): x[0] += ', ' + label(x[4], '', '')
     first = lambda x: int(re.search(r'\d+', x[3])[0]) if x[3] and 'under' not in x[3] else 0
-    return sorted(best.values(), key=lambda x: (x[1] or '99', first(x), x[0]))[:10]
+    return [x[:4] for x in sorted(out, key=lambda x: (x[1] or '99', first(x), x[4] or 0, x[0], x[2] or 0))[:12]]
+
+
+def plainly(n, what, race):
+    """What makes one of two lines of the same distance different, such as Timed or Walk, from the name of the event."""
+    s = kid(n, race, ''); s = re.sub(r'^Kids (?=\d)', '', s); return '' if s.lower() in (what.lower(), what.lower() + ' run', what.lower() + ' race', 'run') else s[:44]
 
 
 def ask(page):
@@ -146,7 +176,7 @@ def one(r, places, now):
     for e in r.get('events') or []:
         t = when(e.get('start_time')); n = clean(e.get('name'))
         if not t or t.date() < now.date() or (t - now).days > 550 or e.get('event_type') not in RUN | {'other'} or e.get('volunteer') == 'T' or NOT.search(n): continue
-        if KIDS.search(n) and not GROWN.search(n): kids.setdefault(t.date(), []).append([kid(n, r.get('name'), ages(n, e.get('details'))), t.strftime('%H:%M') if (t.hour, t.minute) != (0, 0) else '', min((p for p in (money(x.get('race_fee')) for x in e.get('registration_periods') or [] if (when(x.get('registration_closes')) or now) >= now) if p is not None), default=None), ages(n, e.get('details'))])
+        if KIDS.search(n) and not GROWN.search(n): kids.setdefault(t.date(), []).append([kid(n, r.get('name'), ages(n, e.get('details'))), t.strftime('%H:%M') if (t.hour, t.minute) != (0, 0) else '', min((p for p in (money(x.get('race_fee')) for x in e.get('registration_periods') or [] if (when(x.get('registration_closes')) or now) >= now) if p is not None), default=None), ages(n, e.get('details')), round(kilo(e.get('distance'), n) or 0, 2)])
         if e.get('event_type') not in RUN: continue
         k = kilo(e.get('distance'), n); what = label(k, e.get('distance'), n)
         if re.search('relay', n, re.I) and 'relay' not in what.lower(): what += ' relay'
@@ -159,14 +189,25 @@ def one(r, places, now):
             if len(late) > 1 and late[1][2] > price: until = day(late[0][1])
         if by and by > t.date(): by = t.date()
         row = [what, t.strftime('%H:%M') if (t.hour, t.minute) != (0, 0) else '', round(k, 2) if k else 0, price, str(until) if until else '', str(by) if by else '']
-        days.setdefault(t.date(), []).append((bool(LESS.search(n)), row))
+        days.setdefault(t.date(), []).append((bool(LESS.search(n)), row + [n, bool(KIDS.search(n) and not GROWN.search(n))]))
     out = []
     for d, E in sorted(days.items())[:12]:
-        best = {}
-        for less, row in sorted(E, key=lambda x: x[0]): best.setdefault(row[0], row)
-        if any(x[2] >= 1.5 for x in best.values()): best = {k: x for k, x in best.items() if not 0 < x[2] < .5}
-        ev = sorted(best.values(), key=lambda x: (-x[2], x[1]))[:12]
-        only = bool(max(x[2] for x in ev) and max(x[2] for x in ev) < 1.5)  # Only a dash for children: in the list when someone looks for that.
+        # One line for each distance, and another one when it has another start or another price. What is only for some people (a team, a student) is there when nothing else is.
+        mine = all(x[1][7] for x in E)   # Every event is for children. Otherwise theirs stand in their own part, and not here.
+        if not mine: E = [x for x in E if not x[1][7]]
+        by = {}
+        for less, row in sorted(E, key=lambda x: (x[0], x[1][1] or '99', x[1][3] or 0)): by.setdefault(row[0], []).append((less, row))
+        rows = []
+        for what, G in by.items():
+            G = [x for x in G if x[0] == G[0][0]]; U = {}
+            for _, row in G: U.setdefault((row[1], row[3]), row)
+            U = list(U.values())
+            if len(U) > 4: U = U[:1]   # Waves and corrals: the first start stands for all.
+            T = [plainly(u[6], what, r.get('name')) for u in U]
+            for u, s in zip(U, T): rows.append(u[:6] + ([s] if len(U) > 1 and s and T.count(s) == 1 else []))
+        if any(x[2] >= 1.5 for x in rows): rows = [x for x in rows if not 0 < x[2] < .5]
+        ev = sorted(rows, key=lambda x: (-x[2], x[1], x[3] or 0))[:14]
+        only = mine or bool(max(x[2] for x in ev) and max(x[2] for x in ev) < 1.5)  # Only a dash for children: in the list when someone looks for that.
         if only and d not in kids: continue
         street = clean(a.get('street'))
         if re.search(r'^see |e-?mail|tbd|tba|virtual', street, re.I): street = re.sub(r'\s*\(.*?\)', '', street) if '(' in street else ''
