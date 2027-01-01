@@ -10,6 +10,20 @@ KNOWN = [(5, '5K'), (10, '10K'), (8, '8K'), (15, '15K'), (12, '12K'), (3, '3K'),
 NOT = re.compile(r"virtual|volunteer|donat|t-?shirt|merch|spectator|no shirt|\bseries\b|vip|sponsor|packet|parking|pasta|post.?race|anywhere|single day|week \d|challenge only", re.I)
 LESS = re.compile(r"youth|kid|child|student|under|toddler|teen|military|team|relay|senior|eco|group|and dog|buddy|tutu|stroller|early", re.I)
 
+# What a race has for children. RunSignup has no field for it, so the name of the event tells, and its text may give the ages.
+KIDS = re.compile(r"\bkid|kiddie|youth|\bchild|\bjunior|\bjr\b|toddler|\btots?\b|diaper|pee.?wee|elementary|middle school|\bk-[2-8]\b|\bboys\b|\bgirls\b(?! (on the run|run|race|weekend))|\bages? (?:[2-9]|1[0-4])\b(?! ?(?:\+|and (?:up|over|older)|& (?:up|over)))|\b(?:under|u) ?(?:[5-9]|1[0-8])\b|(?:[5-9]|1[0-8]) ?(?:and|&) under", re.I)
+GROWN = re.compile(r"\badults?\b(?!.*(kid|child|youth))|(no|without|for|benefit\w*) (the )?(kids|children)\b|masters|alumni|parents? only", re.I)
+AGES = re.compile(r"\bages? ?:? ?(\d{1,2}) ?(?:-|–|to|through) ?(\d{1,2})\b|\b(\d{1,2}) ?(?:-|–|to) ?(\d{1,2}) (?:years?|yrs?)\b|\b(\d{1,2}) ?(?:and|&) (under|younger)|\bunder (\d{1,2})\b", re.I)
+
+
+def ages(*texts):
+    for s in texts:
+        m = AGES.search(clean(s))
+        if not m: continue
+        a, b = (m[1], m[2]) if m[1] else (m[3], m[4]) if m[3] else (None, m[5] or str(int(m[7]) - 1))
+        if int(b) <= 18 and (not a or int(a) < int(b)): return f'{a} to {b}' if a else f'{b} and under'
+    return ''
+
 
 def ask(page):
     q = {'format': 'json', 'results_per_page': 1000, 'page': page, 'events': 'T', 'event_type': 'running_race', 'sort': 'date ASC', 'start_date': 'today'}
@@ -97,10 +111,12 @@ def one(r, places, now):
     if re.search(r"\btest(ing)?\b|eventtest|\bdemo$|volunteer|virtual|donation|healthy kids running|(?<!non )cancell?ed|postponed(?! to )", clean(r.get('name')), re.I) or not name: return
     at = places.get(z)
     if not at: return
-    days = {}
+    days, kids = {}, {}
     for e in r.get('events') or []:
         t = when(e.get('start_time')); n = clean(e.get('name'))
-        if not t or t.date() < now.date() or (t - now).days > 550 or e.get('event_type') not in RUN or e.get('volunteer') == 'T' or NOT.search(n): continue
+        if not t or t.date() < now.date() or (t - now).days > 550 or e.get('event_type') not in RUN | {'other'} or e.get('volunteer') == 'T' or NOT.search(n): continue
+        if KIDS.search(n) and not GROWN.search(n): kids.setdefault(t.date(), []).append([re.sub(r'\s*[-–|:]\s*(registration|sign.?up|entry)$', '', n, flags=re.I)[:60], t.strftime('%H:%M') if (t.hour, t.minute) != (0, 0) else '', min((p for p in (money(x.get('race_fee')) for x in e.get('registration_periods') or [] if (when(x.get('registration_closes')) or now) >= now) if p is not None), default=None), ages(n, e.get('details'))])
+        if e.get('event_type') not in RUN: continue
         k = kilo(e.get('distance'), n); what = label(k, e.get('distance'), n)
         if re.search('relay', n, re.I) and 'relay' not in what.lower(): what += ' relay'
         if e['event_type'] in ('walking_only', 'race_walk') and 'walk' not in what.lower(): what = what.replace(' miles', ' mile') + ' walk'
@@ -119,11 +135,12 @@ def one(r, places, now):
         for less, row in sorted(E, key=lambda x: x[0]): best.setdefault(row[0], row)
         if any(x[2] >= 1.5 for x in best.values()): best = {k: x for k, x in best.items() if not 0 < x[2] < .5}
         ev = sorted(best.values(), key=lambda x: (-x[2], x[1]))[:12]
-        if max(x[2] for x in ev) and max(x[2] for x in ev) < 1.5: continue  # Only a dash for children.
+        only = bool(max(x[2] for x in ev) and max(x[2] for x in ev) < 1.5)  # Only a dash for children: in the list when someone looks for that.
+        if only and d not in kids: continue
         street = clean(a.get('street'))
         if re.search(r'^see |e-?mail|tbd|tba|virtual', street, re.I): street = re.sub(r'\s*\(.*?\)', '', street) if '(' in street else ''
         url = r.get('url') or ''
-        out.append([r['race_id'], str(d), name, town(a.get('city')), st, z, street[:70], at[0], at[1], r.get('timezone') or '', url.replace('https://runsignup.com', ''), int(r.get('is_registration_open') == 'T'), ev, at[2], at[3]])
+        out.append([r['race_id'], str(d), name, town(a.get('city')), st, z, street[:70], at[0], at[1], r.get('timezone') or '', url.replace('https://runsignup.com', ''), int(r.get('is_registration_open') == 'T'), ev, at[2], at[3], *([sorted(kids[d], key=lambda x: x[1])[:8]] if d in kids else []), *([1] if only else [])])
     return out
 
 
@@ -148,6 +165,7 @@ def main(out, sample=None):
     # The next weeks alone are a tenth of it. The page shows them first, and then has time for the rest.
     last = str((now + D.timedelta(days=35)).date())
     open(os.path.join(os.path.dirname(os.path.abspath(out)), 'soon.json'), 'w', encoding='utf8').write(json.dumps({'day': str(now.date()), 'token': os.environ.get('RUNSIGNUP_TOKEN', '').strip(), 'zones': zones, 'races': [r for r in rows if r[1] <= last]}, ensure_ascii=False, separators=(',', ':')))
+    print(sum(len(r) > 15 for r in rows), 'with something for children,', sum(len(r) > 16 for r in rows), 'only for them')
     print(len(seen), 'races read,', len(rows), 'race days written,', len(text) // 1024, 'KB,', len(gzip.compress(text.encode())) // 1024, 'KB on the way')
 
 
