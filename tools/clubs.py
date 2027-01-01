@@ -5,7 +5,7 @@ The date is the newest one the page itself gives (its feed, its sitemap, its own
 import concurrent.futures as F, datetime as D, zoneinfo, email.utils, hashlib, html, json, os, re, sys, threading, time, urllib.parse as U, urllib.request as Q
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1]; MANY = int(sys.argv[2]) if len(sys.argv) > 2 else None
-VERSION = 4   # One more after a change in how the pages are read, so that the next sweep reads them all again.
+VERSION = 5   # One more after a change in how the pages are read, so that the next sweep reads them all again.
 UA = 'BraveTheWeather/1.0 (+https://bravetheweather.com)'; TODAY = D.date.today(); OLD = D.date(2012, 1, 1)
 CLOSED = re.compile(r'(^|\.)(facebook|instagram|strava|x|twitter|tiktok|linktr|threads|google|goo)\.(com|ee|net|gl)$')
 MON = {m: i + 1 for i, m in enumerate('jan feb mar apr may jun jul aug sep oct nov dec'.split())}
@@ -103,27 +103,42 @@ def person(s):
 
 def spot(s, sure=True):
     """A place, if the words look like one: short, with capitals, and nothing that belongs to a sentence."""
-    s = re.sub(r'^[\s\-–—:,.•|]+|^(?:in |the )(?=[A-Z])', '', s); s = LABEL.sub('', s); s = re.split(r'\s(?:for|and then|with|where|followed|rain|as|then|on|every|each|starting|beginning|until|to)\s|[.;|(!?]|,\s|\s[-–—]\s', s)[0].strip(' ,:-–—•')
+    s = re.sub(r'^[\s\-–—:,.•|]+|^(?:in |the )(?=[A-Z])', '', s); s = LABEL.sub('', s); s = re.split(r'\s(?:for|and then|with|where|followed|rain|as|then|on|every|each|starting|beginning|until|to|before|after|unless)\s|\sat\s(?=\d)|[.;|(!?]|,\s|\s[-–—]\s', s)[0].strip(' ,:-–—•')
     W = s.split()
     if not W or not sure and not SITE.search(s) or NOTHING.search(s) or person(s): return ''
     return s if 3 <= len(s) <= 46 and len(W) <= 7 and not NOPLACE.search(s) and not CLOCK.search(s) and not re.search(r'\b' + WEEK + r'\b', s, re.I) and (W[0][0].isupper() or W[0][0].isdigit()) and sum(w[0].isupper() for w in W) >= len(W) * .5 else ''
 
 
-def weekly(T, ours):
+OTHER = re.compile(r"\b(?:kids?|youth|child(?:ren)?|toddlers?|teens?|camp|clinic|program(?:me)?|practices?|lessons?|barre\d?|pilates|spin|swim\w*|strength|bike|cycling|registration|register|passcode|deadline|results|packet|expo|volunteer\w*|webinar|podcast|store|shop|office|dinner|lunch|brunch|concert|sale|next|starts? times? var\w+|times? var\w+)\b", re.I)
+EVERY = re.compile(r'\b(?:every|each|weekly)\b|\b(?:mon|tues|wednes|thurs|fri|satur|sun)days\b', re.I)
+
+
+def start(s):
+    """From 5:30-7:30 pm only the 5:30 pm stays."""
+    def f(m):
+        b, e = int(m[1]), int(m[4]); half = m[3] or (m[6] if (b % 12) <= (e % 12) else {'a': 'p', 'p': 'a'}[m[6].lower()]); return f'{b}:{m[2] or "00"} {half}m'
+    return re.sub(r'\b(\d{1,2})(?::(\d\d))?\s?(?:([ap])\.?m\.?)?\s?(?:-|–|—|to|until|till)\s?(\d{1,2})(?::(\d\d))?\s?([ap])\.?m\b\.?', f, s, flags=re.I)
+
+
+def weekly(T, ours, strict=False):
     """[the day from 0 for Monday, the time, the place] of the runs of every week, as far as the lines say it without doubt."""
-    R = {}
-    for l in T:
-        S = [x.strip() for x in l.split(' | ')]; a = S[0]; d = [DAYS.index(m[1][:3].lower()) for m in re.finditer(r'\b(' + WEEK + r')\b', a, re.I)]
+    R = {}; Z = []
+    for l in T:   # A sentence that has both the day and the time speaks for itself.
+        a, _, more = l.partition(' | '); P = [x for x in re.split(r'(?<=[.!?])(?<![ap]\.m\.)(?<!\bSt\.)(?<!\bDr\.)\s+(?=[A-Z])', a) if re.search(r'\b' + WEEK + r'\b', x, re.I) and CLOCK.search(x)]
+        tail1 = a[a.index(P[0]) + len(P[0]):].strip() if len(P) == 1 else ''; Z += [x + ''.join(' | ' + y for y in (tail1 if re.match(r'(?:location|where|meet)', tail1, re.I) else '', more) if y) for x in P] if P else [l]
+    for l in Z:
+        S = [start(x.strip()) for x in l.split(' | ')]; a = S[0]; d = [DAYS.index(m[1][:3].lower()) for m in re.finditer(r'\b(' + WEEK + r')\b', a, re.I)]
         if not d or len(set(d)) > 3 or re.search(r'\b(first|second|third|fourth|last|1st|2nd|3rd|4th|every other|monthly|month|meeting|potluck|board|class|yoga|happy hour|trivia|music|hours|open|closed)\b', ' '.join(S[:2]), re.I): continue
         if re.search(WEEK + r'\s?(?:-|–|—|to|through|thru|/)\s?' + WEEK, a, re.I): continue
-        if re.search(r'\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}\b|\b\d{1,2} (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)', a, re.I): continue
+        if re.search(r'\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}(?:st|nd|rd|th)?\b|\b\d{1,2}(?:st|nd|rd|th)? (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)', a, re.I): continue
         near = ' '.join(S); long = 0
-        for x in S[:2]:   # From one time to another: a run is not longer than 3 hours, and a shop is open all day.
+        for x in l.split(' | ')[:2]:   # From one time to another: a run is not longer than 3 hours, and a shop is open all day.
             for m in re.finditer(r'(\d{1,2})(?::(\d\d))?\s?([ap])?\.?m?\.?\s?(?:-|–|—|to|until)\s?(\d{1,2})(?::(\d\d))?\s?([ap])\.?m', x, re.I):
                 b = int(m[4]) % 12 + (12 if m[6].lower() == 'p' else 0) + int(m[5] or 0) / 60; a0 = int(m[1]) % 12 + int(m[2] or 0) / 60; a0 += 12 if (m[3] or m[6]).lower() == 'p' else 0
                 long |= not 0 < b - a0 <= 3
         if long: continue
-        if not (RUNS.search(near) or ours): continue
+        said1 = S[0] + ' ' + (S[1] if len(S) > 1 and not CLOCK.search(S[0]) else '')   # The line with the day, and the next one when the time stands there.
+        if OTHER.search(said1) or not (RUNS.search(said1) or ours and EVERY.search(a)) or strict and not (EVERY.search(said1) and RUNS.search(said1)): continue
         for m in re.finditer(r'\b(' + WEEK + r')\b', a, re.I):
             day, rest = DAYS.index(m[1][:3].lower()), a[m.end():]; nxt = re.search(r'\b' + WEEK + r'\b', rest, re.I); tail = rest
             c = CLOCK.search(rest) or CLOCK.search(a[:m.start()]); seg = a
@@ -132,12 +147,16 @@ def weekly(T, ours):
             if not c: continue
             h = 12 if c[4] else int(c[1]) % 12 + (12 if c[3].lower() == 'p' else 0); mi = int(c[2] or 0)
             if c[4] is None and not 1 <= int(c[1]) <= 12 or mi > 59 or not 4 <= h <= 21: continue
-            after = seg[c.end():]; k = re.match(r'[\s,:\-–—]*(?:sharp|start|central|eastern|et|ct)?[\s,:\-–—]*(?:at|@|from|in|meet(?:ing)? at|meets? at|leaving from)\s+(.*)', after, re.I) or re.match(r'\s*([-–—@])\s*(.*)', after)
+            after = seg[c.end():]; k = re.match(r'[\s,:\-–—]*(?:sharp|start|central|eastern|et|ct)?[\s,:\-–—]*(?:at|@|from|in|meet(?:ing)? at|meets? at|leaving from)\s+(.*)', after, re.I) or re.match(r'\s*([-–—@·/])\s*(.*)', after)
             p = (spot(k[1]) if k.lastindex == 1 else spot(k[2], k[1] == '@')) if k else ''
             if not p:
                 k = re.search(r'\b(?:at|@|from)\s+(?:the )?([A-Z].*)', rest if seg is a else ''); p = spot(k[1]) if k else ''
+            if not p:   # Location: the place, in the same line or in one of the next two.
+                k = next((z for z in (re.search(r'\b(?:locations?|where|meeting (?:spot|point|place))\s*:\s*(?:the )?(.+)', x, re.I) for x in [seg[c.end():], *S[1:3]]) if z), None); p = spot(k[1]) if k and not re.search(r'\b' + WEEK + r'\b', k[1].split('.')[0], re.I) else ''
+            if not p:   # Or in front of the day.
+                k = re.search(r'\b(?:meets? at|runs? from|starts? at|leaves? from|run at|runs at) (?:the )?([A-Z].*)', a[:m.start()]); p = spot(k[1], False) if k else ''
             if not p and len(a) < 60:
-                i = S.index(seg); p = next((spot(x, False) for x in (S[i + 1:i + 2] + (S[1:i] if i > 1 else [])) if spot(x, False)), '')
+                i = S.index(seg); p = next((spot(x, False) for x in (S[i + 1:i + 2] + (S[1:i] if i > 1 else [])) if spot(x, False)), '') or next((spot(x[1:] if x[0] == '@' else x[3:]) for x in S[i + 1:i + 3] if re.match(r'@|at [A-Z]', x)), '')
             key2 = (day, f'{h:02d}:{mi:02d}')
             if not R.get(key2): R[key2] = p
     o = sorted([d, h, p] for (d, h), p in R.items())
@@ -350,7 +369,7 @@ def one(name, url, was, st='', alone=True):
             n += 1
             if not (seen >= 4 and n >= seen * .7): best = (TODAY, 'change')   # A page that is never the same twice tells nothing.
         elif was['w'] == 'change' and (not best[0] or was['d'] > str(best[0])): best = (D.date.fromisoformat(was['d']), 'change')
-    R = both(weekly(list(dict.fromkeys(T)), ours) or weekly(list(dict.fromkeys(T2)), ours), C) or kept.get('r', [])
+    R = both(weekly(list(dict.fromkeys(T)), ours) or weekly(list(dict.fromkeys(T2)), ours, True), C) or kept.get('r', [])
     return {'deep': str(TODAY) if deep else kept.get('deep', ''), 'd': str(best[0]) if best[0] else '', 'w': best[1], 'm': mark, 'n': n, 's': seen, 'e': coming(E, ours, st), 'r': R, 't': len(set(T)), 'a': kept.get('a') or (address(' '.join(raw), name, host) if mine and alone else ''), 'p': {**(nets(t, name, host) if mine and alone else {}), **kept.get('p', {})}, 'j': kept.get('j') or join, 'h': kept.get('h') or (how(' '.join(said)) if mine else ''), 'u': at}
 
 

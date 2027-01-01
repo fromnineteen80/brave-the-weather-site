@@ -244,7 +244,7 @@ def one(r, places, now):
     a = r.get('address') or {}; z = (a.get('zipcode') or '')[:5]; st = (a.get('state') or '').upper()
     if r.get('is_draft_race') == 'T' or r.get('is_private_race') == 'T' or a.get('country_code') not in ('US', None) or st not in STATES: return
     name = title(r.get('name'))
-    if re.search(r"\b(?:season|race|series|annual|multi-?race) pass(?:es)?\b|coupon|gift (?:card|certificate)|\bmemberships?\b|\btest(ing)?\b|eventtest|\bdemo$|volunteer|virtual|donation|healthy kids running|(?<!non )cancell?ed|postponed(?! to )", clean(r.get('name')), re.I) or not name: return
+    if re.search(r"\b(?:season|race|series|annual|multi-?race) pass(?:es)?\b|coupon|gift (?:card|certificate)|sponsorships?\b|\bmemberships?\b|\btest(ing)?\b|eventtest|\bdemo$|volunteer|virtual|donation|healthy kids running|(?<!non )cancell?ed|postponed(?! to )", clean(r.get('name')), re.I) or not name: return
     at = places.get(z)
     if not at: return
     days, kids, trail = {}, {}, set(); ends, words = [], said(r.get('description'))
@@ -315,6 +315,12 @@ def main(out, sample=None):
                 seen.add(r['race_id']); rows += one(r, places, now) or []
             if sample or len(R) < 1000: break
             time.sleep(1)
+    # Some organizers open a new page each year or two at once. The same name on the same day in the same town is one race: the page with more in it stays, and then the newer one.
+    best = {}
+    for r in rows:
+        k = (re.sub(r'[^a-z0-9]', '', r[2].lower()), r[1], r[4], r[3].lower()); o = best.get(k)
+        if not o or (len(r[12]), r[11], int(r[0])) > (len(o[12]), o[11], int(o[0])): best[k] = r
+    double = len(rows) - len(best); rows = list(best.values()); print(double, 'pages of the same race left out')
     rows.sort(key=lambda r: (r[1], r[12][0][1], r[2]))
     if not sample and len(rows) < 2000: raise SystemExit(f'Only {len(rows)} races, so the old list stays.')
     zones = sorted({r[9] for r in rows})
