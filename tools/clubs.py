@@ -311,7 +311,7 @@ def one(name, url, was, st='', alone=True):
     if not may(url): return None
     kept = was if was and was.get('on', '').endswith(f' {VERSION}') else {}; C = []
     # What is found once stays: when the club runs, how to take part, where to join. Until then the whole site is read, once a week. Events and meeting places are read every day.
-    deep = not (kept.get('r') and kept.get('h')) and kept.get('deep', '') <= str(TODAY - D.timedelta(7))
+    deep = not (kept.get('r') and kept.get('h')) and kept.get('whole', '') <= str(TODAY - D.timedelta(7))
     at, t = get(url); h = U.urlsplit(at); host = h.hostname or ''
     if CLOSED.search(host): return None
     mine = any(w in host.replace('-', '') for w in re.findall(r'[a-z0-9]{4,}', name.lower()) if w not in ('club', 'running', 'runners', 'group')) or h.path.strip('/') == ''
@@ -320,7 +320,7 @@ def one(name, url, was, st='', alone=True):
     for m in re.finditer(r'(?:article:modified_time|article:published_time|og:updated_time)["\'][^>]*content=["\']([^"\']+)|"date(?:Modified|Published)"\s*:\s*"([^"]+)|<time[^>]*datetime=["\']([^"\']+)', t, re.I): got.append((iso(next(filter(None, m.groups()))), 'page'))
     L = visible(t); text = ' '.join(L)
     if mine: got += [(x, 'text') for x in words(text) if x < TODAY]   # Many pages only print the day it is.
-    E, T, join, said, T2, raw = events(t, at), told(L), '', [text], [], [t]; ours = bool(re.search(r'run|track|stride|pace|harrier|trail|mile|marathon|athletic', host + (h.path if not mine else ''), re.I)) and not re.search(r'brew|beer|tap|cafe|coffee', host, re.I)
+    E, T, join, said, T2, raw, miss = events(t, at), told(L), '', [text], [], [t], 0; ours = bool(re.search(r'run|track|stride|pace|harrier|trail|mile|marathon|athletic', host + (h.path if not mine else ''), re.I)) and not re.search(r'brew|beer|tap|cafe|coffee', host, re.I)
     if mine:
         feed = re.search(r'<link[^>]*type=["\']application/(?:rss|atom)\+xml["\'][^>]*>', t, re.I); href = feed and re.search(r'href=["\']([^"\']+)', feed[0])
         if href:
@@ -360,7 +360,7 @@ def one(name, url, was, st='', alone=True):
                 (T if more[u] < 3 else T2).extend(told(K))
                 for m in re.finditer(r'calendar\.google\.com/calendar/(?:u/\d/)?(?:embed|r)?\?[^"\']*?src=([^&"\']+)', html.unescape(x)): cal.append('https://calendar.google.com/calendar/ical/' + m[1] + '/public/basic.ics')
                 cal += [re.sub('^webcal:', 'https:', U.urljoin(a, html.unescape(c))) for c in re.findall(r'href=["\']((?:webcal:|https?:|/)[^"\']*\.ics[^"\']*)', x)[:1]]
-            except Exception: pass
+            except Exception: miss += 1   # A page that did not answer: the whole site is tried again tomorrow, and what is known stays.
         for c in list(dict.fromkeys(cal))[:3]:
             try:
                 if may(c): x = get(c, 3000000)[1]; E += ics(x, at); C += rounds(x, st, ours)
@@ -374,7 +374,7 @@ def one(name, url, was, st='', alone=True):
             if not (seen >= 4 and n >= seen * .7): best = (TODAY, 'change')   # A page that is never the same twice tells nothing.
         elif was['w'] == 'change' and (not best[0] or was['d'] > str(best[0])): best = (D.date.fromisoformat(was['d']), 'change')
     R = both(weekly(list(dict.fromkeys(T)), ours) or weekly(list(dict.fromkeys(T2)), ours, True), C) or kept.get('r', [])
-    return {'deep': str(TODAY) if deep else kept.get('deep', ''), 'd': str(best[0]) if best[0] else '', 'w': best[1], 'm': mark, 'n': n, 's': seen, 'e': coming(E, ours, st), 'r': R, 't': len(set(T)), 'a': kept.get('a') or (address(' '.join(raw), name, host) if mine and alone else ''), 'p': {**(nets(t, name, host) if mine and alone else {}), **kept.get('p', {})}, 'j': kept.get('j') or join, 'h': kept.get('h') or (how(' '.join(said)) if mine else ''), 'u': at}
+    return {'whole': (str(TODAY) if not miss else '') if deep else kept.get('whole', ''), 'd': str(best[0]) if best[0] else '', 'w': best[1], 'm': mark, 'n': n, 's': seen, 'e': coming(E, ours, st), 'r': R, 't': len(set(T)), 'a': kept.get('a') or (address(' '.join(raw), name, host) if mine and alone else ''), 'p': {**(nets(t, name, host) if mine and alone else {}), **kept.get('p', {})}, 'j': kept.get('j') or join, 'h': kept.get('h') or (how(' '.join(said)) if mine else ''), 'u': at}
 
 
 def main():
