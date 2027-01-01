@@ -123,12 +123,13 @@ def one(r, places, now):
         street = clean(a.get('street'))
         if re.search(r'^see |e-?mail|tbd|tba|virtual', street, re.I): street = re.sub(r'\s*\(.*?\)', '', street) if '(' in street else ''
         url = r.get('url') or ''
-        out.append([r['race_id'], str(d), name, town(a.get('city')), st, z, street[:70], at[0], at[1], r.get('timezone') or '', url.replace('https://runsignup.com', ''), int(r.get('is_registration_open') == 'T'), ev])
+        out.append([r['race_id'], str(d), name, town(a.get('city')), st, z, street[:70], at[0], at[1], r.get('timezone') or '', url.replace('https://runsignup.com', ''), int(r.get('is_registration_open') == 'T'), ev, at[2], at[3]])
     return out
 
 
 def main(out, sample=None):
-    places = {z: (round(float(a), 3), round(float(b), 3)) for z, a, b in (l.split('|')[:3] for l in open(os.path.join(HERE, 'zips.txt'), encoding='utf8'))}
+    # A ZIP code with its place, its metro (the CBSA) and its county (the line in counties.txt).
+    places = {z: (round(float(a), 3), round(float(b), 3), m, int(c) if c else -1) for z, a, b, m, c in (l.rstrip('\n').split('|') for l in open(os.path.join(HERE, 'zips.txt'), encoding='utf8'))}
     now = D.datetime.now(); rows, seen, page = [], set(), 1
     while True:
         R = json.load(open(sample))['races'] if sample else ask(page)
@@ -144,6 +145,9 @@ def main(out, sample=None):
     for r in rows: r[9] = zones.index(r[9])
     text = json.dumps({'day': str(now.date()), 'token': os.environ.get('RUNSIGNUP_TOKEN', '').strip(), 'zones': zones, 'races': rows}, ensure_ascii=False, separators=(',', ':'))
     open(out, 'w', encoding='utf8').write(text)
+    # The next weeks alone are a tenth of it. The page shows them first, and then has time for the rest.
+    last = str((now + D.timedelta(days=35)).date())
+    open(os.path.join(os.path.dirname(os.path.abspath(out)), 'soon.json'), 'w', encoding='utf8').write(json.dumps({'day': str(now.date()), 'token': os.environ.get('RUNSIGNUP_TOKEN', '').strip(), 'zones': zones, 'races': [r for r in rows if r[1] <= last]}, ensure_ascii=False, separators=(',', ':')))
     print(len(seen), 'races read,', len(rows), 'race days written,', len(text) // 1024, 'KB,', len(gzip.compress(text.encode())) // 1024, 'KB on the way')
 
 

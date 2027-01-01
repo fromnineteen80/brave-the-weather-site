@@ -23,7 +23,7 @@ jobs:
       - name: Save them on their own branch, with one version only
         if: steps.read.outputs.done == 'yes'
         run: |
-          cd "$RUNNER_TEMP/out" && git init -q -b races-data && git add races.json
+          cd "$RUNNER_TEMP/out" && git init -q -b races-data && git add races.json soon.json
           git -c user.name=races -c user.email=hello@bravetheweather.com commit -qm "Races of $(date +%F)"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" races-data
       - name: Keep the daily run on
