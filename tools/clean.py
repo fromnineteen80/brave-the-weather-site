@@ -1,0 +1,128 @@
+"""The cleanup after each sweep. Nothing new is looked up here: it only takes out what is wrong, double or said twice, before the pages get it.
+Usage: clean.py clubs <folder with seen.json> [seen.json of the last time]   or   clean.py races <folder with races.json> [races.json of the last time]
+It writes what it did into report.json: numbers, and under "look" what needs a judgement. The scheduled search reads that list."""
+import collections, datetime as D, json, os, re, sys, urllib.parse as U
+
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); TODAY = str(D.date.today())
+DONE, LOOK = collections.Counter(), []
+RACE = re.compile(r'\b(race|marathon|half|\d+k|challenge|party|social|festival|new year|resolution)\b', re.I)
+mins = lambda t: int(t[:2]) * 60 + int(t[3:])
+plain = lambda s: re.sub(r'[^a-z0-9]', '', s.lower())
+# A name without the words that half of all clubs have.
+core = lambda s: ' '.join(re.sub(r"\b(?:the|run|running|runners?|club|group|crew|of|and)\b|[^a-z0-9 ]", ' ', s.lower().replace("'", '')).split())
+
+
+def page():
+    s = open(os.path.join(HERE, '..', 'run-clubs.html'), encoding='utf8').read(); return json.loads(re.search(r'const D=(\{.*?\});\nconst I', s, re.S)[1])
+
+
+def place(p):
+    """A meeting place, or nothing when it is a label, half a sentence or the name of a person."""
+    from clubs import LABEL, NOTHING, person
+    q = re.sub(r'\s+', ' ', LABEL.sub('', p or '')).strip(' ,.:;-–—·|'); q = '' if not 3 <= len(q) <= 60 or NOTHING.search(q) or person(q) or re.search(r'https?:|@|\b\d{3}[-. ]\d{4}\b', q) else q
+    DONE['places made right or taken out'] += q != (p or ''); return q
+
+
+def runs(L):
+    """Each run of the week once, in order, with a day and a time that can be."""
+    o = []
+    for d, t, p in sorted(L, key=lambda x: (x[0], x[1], not x[2])):
+        if not (isinstance(d, int) and 0 <= d <= 6 and re.fullmatch(r'\d\d:\d\d', t) and 240 <= mins(t) <= 1320): DONE['runs at an impossible time'] += 1; continue
+        p = place(p); near = next((x for x in o if x[0] == d and abs(mins(x[1]) - mins(t)) <= 15 and (not x[2] or not p or plain(x[2]) == plain(p))), None)
+        if near: near[2] = near[2] or p; DONE['runs that stood there twice'] += 1
+        else: o.append([d, t, p])
+    return o if len(o) <= 12 else []
+
+
+def events(L, R):
+    """What comes up, without what is over, what is there twice, and the run of every week, which stands above it already."""
+    o, seen = [], set()
+    for day, t, name, p, url in sorted(L):
+        try: d = D.date.fromisoformat(day)
+        except ValueError: continue
+        k = (day, plain(name)[:24])
+        if day < TODAY or k in seen: DONE['events that are over or double'] += 1; continue
+        seen.add(k); p = place(p); w = next((x for x in R if x[0] == d.weekday() and (not t or abs(mins(x[1]) - mins(t)) <= 15)), None)
+        if w and not RACE.search(name): w[2] = w[2] or p; DONE['weekly runs that were also an event'] += 1; continue
+        o.append([day, t, re.sub(r'\s*[|–-]\s*$', '', name), '' if plain(p) in plain(name) else p, url if url.startswith('http') else ''])
+    return o
+
+
+def clubs(folder, old):
+    from clubs import key, private
+    f = os.path.join(folder, 'seen.json'); X = json.load(open(f, encoding='utf8')); P = page(); C = {key(c[2], c[0]): c for c in P['clubs']}
+    for part in ('clubs', 'events', 'runs', 'join', 'mail', 'social', 'how'):
+        L = X.setdefault(part, {}); gone = [k for k in L if k not in C]; DONE['entries of clubs that are no longer there'] += len(gone); [L.pop(k) for k in gone]
+    for k in list(X['runs']):
+        X['runs'][k] = runs(X['runs'][k])
+    for k in list(X['events']): X['events'][k] = events(X['events'][k], X['runs'].get(k, []))
+    # An address or a page that the sweep found for several clubs belongs to a chain, and not to one of them.
+    many = collections.Counter(X['mail'].values()); H = collections.Counter((n, h.lower()) for s in X['social'].values() for n, h in s.items())
+    for i, n in ((6, 'i'), (7, 'f'), (8, 's'), (9, 'x')):
+        for k, c in C.items():
+            if c[i] and X['social'].get(k, {}).get(n, '').lower() != c[i].lower(): H[n, c[i].lower()] += 1
+    for k, m in list(X['mail'].items()):
+        if many[m] > 1 or private(m): del X['mail'][k]; DONE['addresses taken out'] += 1
+    for k, s in X['social'].items():
+        for n in [n for n, h in s.items() if H[n, h.lower()] > 1]: del s[n]; DONE['platform links of several clubs'] += 1
+    for k, u in list(X['join'].items()):
+        if not u.startswith('http') or u.rstrip('/') == C[k][4].rstrip('/'): del X['join'][k]; DONE['join links that only repeat the website'] += 1
+    for part in ('runs', 'events', 'social'): X[part] = {k: v for k, v in X[part].items() if v}
+    # The same club twice: the same name but for the common words, in the same metro, with the same page. The one with less on it is hidden.
+    G, hide = collections.defaultdict(list), {}
+    for k, c in C.items(): G[core(c[0]), c[3]].append(k)
+    links = lambda c: {(i, c[i].lower().rstrip('/')) for i in (4, 6, 7, 8, 9) if c[i]}
+    for (name, _), L in G.items():
+        L.sort(key=lambda k: -len(links(C[k])))
+        for i, k in enumerate(L):
+            for other in L[:i]:
+                if other in hide or k in hide: continue
+                if links(C[k]) & links(C[other]): hide[k] = other; DONE['clubs that are there twice'] += 1
+                elif name and C[k][1] == C[other][1] and not links(C[k]): LOOK.append(f'Maybe the same club: {C[k][0]} and {C[other][0]}, {C[k][1]} {C[k][2]}')
+    X['hide'] = sorted(hide); LOOK.extend(f'The same club twice in the list: {C[a][0]} and {C[b][0]}, {C[a][1]} {C[a][2]}' for a, b in hide.items())
+    # A bad day of the sweep must not empty the page: a part that lost more than 40% keeps what it had.
+    try: O = json.load(open(old, encoding='utf8'))
+    except Exception: O = {}
+    for part in ('runs', 'join', 'mail', 'social', 'how'):
+        a, b = len(O.get(part, {})), len(X[part])
+        if O.get('clean') and a > 50 and b < a * .6: X[part] = {k: v for k, v in O[part].items() if k in C}; LOOK.append(f'The sweep found only {b} instead of {a} for "{part}", so the last ones stay')
+    X['clean'] = 1; json.dump(X, open(f, 'w', encoding='utf8'), separators=(',', ':'), ensure_ascii=False)
+    return {k: len(X[k]) for k in ('runs', 'events', 'join', 'mail', 'social', 'how')}
+
+
+JUNK = re.compile(r'\b(vendor|booth|sponsor\w*|coupon|gift card|season pass|race pass|t-?shirt only|donat\w+|volunteer\w*|parking|test event)\b', re.I)
+
+
+def races(folder, old):
+    names = [f for f in os.listdir(folder) if re.fullmatch(r'(?:races|soon|in-[A-Z]{2})\.json', f)]; full = json.load(open(os.path.join(folder, 'races.json'), encoding='utf8')); bad = set(); B = {}
+    def one(r, count):
+        """False for what is no race. Else the race, with its wrong parts taken out."""
+        if r[1] < TODAY or not r[2] or JUNK.search(r[2]): DONE['entries that are no race or over'] += count; return False
+        E, seen = [], set()
+        for e in r[12]:
+            k = (e[0], e[1], e[3], *e[6:7])
+            if JUNK.search(e[0]) or k in seen: DONE['lines in a race that are junk or double'] += count; continue
+            seen.add(k)
+            if e[3] is not None and not 0 <= e[3] <= 2500: e[3] = None; e[4] = ''; DONE['impossible prices'] += count
+            E.append(e)
+        r[12] = E; return bool(E)
+    for f in sorted(names, key=lambda f: f != 'races.json'):
+        p = os.path.join(folder, f); d = full if f == 'races.json' else json.load(open(p, encoding='utf8')); first = f == 'races.json'
+        d['races'] = [r for r in d['races'] if one(r, first)]
+        if first:
+            for r in d['races']: B.setdefault((plain(r[2])[:40], r[1], r[5]), []).append(r)
+            for L in B.values():
+                L.sort(key=lambda r: (-len(r[12]), -r[11], -int(r[0])))
+                for r in L[1:]:
+                    if plain(r[6])[:8] == plain(L[0][6])[:8] or not r[6]: bad.add((r[0], r[1])); DONE['races that are there twice'] += 1
+        d['races'] = [r for r in d['races'] if (r[0], r[1]) not in bad]; json.dump(d, open(p, 'w', encoding='utf8'), separators=(',', ':'), ensure_ascii=False)
+    try: was = len(json.load(open(old, encoding='utf8'))['races'])
+    except Exception: was = 0
+    if len(full['races']) < was * .6: raise SystemExit(f"Only {len(full['races'])} races instead of {was}, so the last list stays.")
+    return {'races': len(full['races'])}
+
+
+if __name__ == '__main__':
+    what, folder = sys.argv[1:3]; old = sys.argv[3] if len(sys.argv) > 3 else ''; sys.argv = sys.argv[:1]
+    n = {'clubs': clubs, 'races': races}[what](folder, old); R = {'day': TODAY, 'now': n, 'cleaned': {k: v for k, v in DONE.items() if v}, 'look': LOOK[:200]}
+    json.dump(R, open(os.path.join(folder, 'report.json'), 'w', encoding='utf8'), indent=1, ensure_ascii=False); print(json.dumps(R, indent=1, ensure_ascii=False)[:6000])

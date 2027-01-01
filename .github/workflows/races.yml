@@ -2,7 +2,7 @@ name: Races
 on:
   schedule: [{ cron: "23 9 * * *" }]
   workflow_dispatch:
-  push: { branches: [main], paths: [tools/races.py, .github/workflows/races.yml] }
+  push: { branches: [main], paths: [tools/races.py, tools/clean.py, .github/workflows/races.yml] }
 permissions: { contents: write, actions: write }
 concurrency: races
 jobs:
@@ -19,11 +19,14 @@ jobs:
         id: read
         run: |
           if [ -z "$RUNSIGNUP_KEY" ] || [ -z "$RUNSIGNUP_SECRET" ]; then echo "No RunSignup key yet, so nothing to read."; exit 0; fi
-          mkdir -p "$RUNNER_TEMP/out" && python3 tools/races.py "$RUNNER_TEMP/out/races.json" && echo "done=yes" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/out" && python3 tools/races.py "$RUNNER_TEMP/out/races.json"
+          # Then the cleanup. The list of the last time shows whether too many are missing.
+          git fetch -q origin races-data 2>/dev/null && git show FETCH_HEAD:races.json > "$RUNNER_TEMP/last.json" || true
+          python3 tools/clean.py races "$RUNNER_TEMP/out" "$RUNNER_TEMP/last.json" && echo "done=yes" >> "$GITHUB_OUTPUT"
       - name: Save them on their own branch, with one version only
         if: steps.read.outputs.done == 'yes'
         run: |
-          cd "$RUNNER_TEMP/out" && git init -q -b races-data && git add races.json soon.json in-*.json
+          cd "$RUNNER_TEMP/out" && git init -q -b races-data && git add races.json soon.json in-*.json report.json
           git -c user.name=races -c user.email=hello@bravetheweather.com commit -qm "Races of $(date +%F)"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" races-data
       - name: Keep the daily run on

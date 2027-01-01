@@ -335,4 +335,4 @@ def main(out, sample=None):
     print(len(seen), 'races read,', len(rows), 'race days written,', len(text) // 1024, 'KB,', len(gzip.compress(text.encode())) // 1024, 'KB on the way')
 
 
-main(*sys.argv[1:])
+if __name__ == '__main__': main(*sys.argv[1:])

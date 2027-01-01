@@ -4,7 +4,7 @@ It reads only the clubs' own pages, as robots.txt allows, and no Facebook, Insta
 The date is the newest one the page itself gives (its feed, its sitemap, its own marks, the dates in its text) or, later on, the day on which we saw it change."""
 import concurrent.futures as F, datetime as D, zoneinfo, email.utils, hashlib, html, json, os, re, sys, threading, time, urllib.parse as U, urllib.request as Q
 
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1]; MANY = int(sys.argv[2]) if len(sys.argv) > 2 else None
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1] if len(sys.argv) > 1 else '.'; MANY = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else None
 VERSION = 5   # One more after a change in how the pages are read, so that the next sweep reads them all again.
 UA = 'BraveTheWeather/1.0 (+https://bravetheweather.com)'; TODAY = D.date.today(); OLD = D.date(2012, 1, 1)
 CLOSED = re.compile(r'(^|\.)(facebook|instagram|strava|x|twitter|tiktok|linktr|threads|google|goo)\.(com|ee|net|gl)$')
@@ -403,4 +403,4 @@ def main():
     print('with coming events:', sum(bool(v['e']) for v in new.values()), '| with lines about run times:', sum(bool(v['t']) for v in new.values()), '| with clear run times:', sum(bool(v.get('r')) for v in new.values()), '| with a page to join:', sum(bool(v['j']) for v in new.values()), '| just show up:', sum(v.get('h') == 'up' for v in new.values()), '| emails:', sum(bool(v.get('a')) for v in new.values()), '| platforms:', sum(len(v.get('p') or {}) for v in new.values()), '| join first:', sum(v.get('h') == 'first' for v in new.values()))
 
 
-main()
+if __name__ == '__main__': main()
