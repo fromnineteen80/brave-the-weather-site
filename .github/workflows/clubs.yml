@@ -1,0 +1,27 @@
+name: Run clubs
+on:
+  schedule: [{ cron: "41 10 * * *" }]
+  workflow_dispatch:
+  push: { branches: [main], paths: [tools/clubs.py, .github/workflows/clubs.yml] }
+permissions: { contents: write, actions: write }
+concurrency: clubs
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: The dates of the last time
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          for f in seen.json state.json; do git fetch -q origin clubs-data 2>/dev/null && git show FETCH_HEAD:$f > "$RUNNER_TEMP/out/$f" || rm -f "$RUNNER_TEMP/out/$f"; done
+      - name: Look at the website of every club
+        run: python3 tools/clubs.py "$RUNNER_TEMP/out"
+      - name: Save them on their own branch, with one version only
+        run: |
+          cd "$RUNNER_TEMP/out" && git init -q -b clubs-data && git add seen.json state.json
+          git -c user.name=clubs -c user.email=hello@bravetheweather.com commit -qm "Run clubs of $(date +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" clubs-data
+      - name: Keep the daily run on
+        run: gh workflow enable clubs.yml || true
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
