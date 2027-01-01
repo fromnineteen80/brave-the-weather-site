@@ -86,6 +86,75 @@ def plainly(n, what, race):
     s = kid(n, race, ''); s = re.sub(r'^Kids (?=\d)', '', s); return '' if s.lower() in (what.lower(), what.lower() + ' run', what.lower() + ' race', 'run') else s[:44]
 
 
+ONSITE = re.compile(r"\b(?:race|event|same|walk)[- ]?(?:day|up)[- ](?:online |on-?site |in-?person )?(?:registration|sign-? ?ups?|entr(?:y|ies))\b|\bday[- ]of(?:[- ](?:race|event|the race|the event))?[- ](?:registration|sign-? ?ups?|entry)\b|\b(?:on-? ?site|in-? ?person|race morning|morning of) (?:registration|sign-? ?ups?)\b|\b(?:registration|register|sign-? ?ups?)\b[^.]{0,70}\b(?:race day|day of (?:the )?(?:race|event)|on-? ?site|in[- ]person|race morning|morning of the (?:race|event))\b", re.I)
+NONE = re.compile(r"\b(?:no|not|without|won['’]t|isn['’]t|unavailable|cannot|can['’]t|online only|only online)\b", re.I)
+ABOUT = re.compile(r"refund|volunteer|sponsor|guarantee|t-?shirt|waiver|team captain|fundrais|donat|virtual|transfer|shuttle|parking|discount code|check[- ]in only|in[- ]person (?:events?|races?|5k|10k|and|participants?|runners?)|races in person|until the day|^contact\b|% off", re.I)
+PACKET = re.compile(r"\b(?:packet|bib|race kit)s?[- ]?pick-? ?up\b|\bpick-? ?up (?:your )?(?:race )?(?:packet|bib)s?\b", re.I)
+MONTHS = 'jan feb mar apr may jun jul aug sep oct nov dec'.split()
+TIME = r"\d{1,2}(?::\d\d)?\s?(?:[ap]\.?m\b|noon)|\bnoon\b"
+
+
+def fits(s, d):
+    """Whether the dates in a sentence belong to the race of this day. Many pages still have the text of last year."""
+    for y in re.findall(r'\b(20\d\d)\b', s):
+        if int(y) not in (d.year, (d - D.timedelta(75)).year): return False
+    L = [(MONTHS.index(m[1].lower()[:3]) + 1, int(m[2])) for m in re.finditer(r'\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? (\d{1,2})(?!\d|:)', s, re.I)] + [(int(m[1]), int(m[2])) for m in re.finditer(r'\b(\d{1,2})/(\d{1,2})(?:/\d{2,4})?\b', s)]
+    for m, n in L:
+        try: x = D.date(d.year, m, n)
+        except ValueError: return False
+        if x > d + D.timedelta(3): x = x.replace(year=d.year - 1, day=min(n, 28))
+        if not d - D.timedelta(75) <= x <= d + D.timedelta(3): return False
+    # The day of the week has to be right too: Friday, March 6 was last year.
+    for m in re.finditer(r'\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?,? (?:the )?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? (\d{1,2})(?!\d|:)', s, re.I):
+        k, n, y = MONTHS.index(m[2].lower()) + 1, int(m[3]), d.year
+        if (k, n) > (d.month, d.day + 3): y -= 1
+        try:
+            if 'mon tue wed thu fri sat sun'.split()[D.date(y, k, n).weekday()] != m[1].lower(): return False
+        except ValueError: return False
+    return not re.search(r'/(\d\d)\b(?<=\d/\d\d)', s) or all(int(y) in (d.year % 100, (d - D.timedelta(75)).year % 100) for y in re.findall(r'\d{1,2}/\d{1,2}/(\d\d)\b', s))
+
+
+def said(text):
+    """The lines and sentences of the description, without addresses of mail and phone numbers."""
+    t = re.sub(r'<(?:br|/p|/li|/h\d|/div|/tr)[^>]*>', '\n', text or '', flags=re.I); t = html.unescape(re.sub(r'<[^>]+>', ' ', t))
+    o = []
+    for l in t.split('\n'):
+        for x in re.split(r'(?<=[.!?])(?<!\bSt\.)(?<!\bDr\.)(?<!\bMt\.)(?<!\bRd\.)(?<!\bFt\.)(?<!\bAve\.)(?<!\b[ap]\.m\.)\s+(?=[A-Z*])', l):
+            x = re.sub(r'\s+', ' ', x).strip(' *•·-–—~_|#'); x = re.sub(r'[^\x20-\x7e\u00a0-\u024f\u2010-\u2027]', '', x).strip(' *')
+            if x: o.append(x)
+    return o
+
+
+def short(s, most=190):
+    if re.search(r'@|\(?\b\d{3}\)?[-. ]\d{3}[-. ]\d{4}\b|https?:|www\.', s): return ''
+    if s.isupper() or sum(c.isupper() for c in s) > len(s) * .5: s = re.sub(r'\b(Am|Pm)\b', lambda m: m[0].upper(), s.capitalize())
+    return s if len(s) <= most else ''
+
+
+def signup(S, d):
+    """What the organizer says about signing up on the race day or in person, and about the packets: {"d": words, or "no"; "p": words}"""
+    yes, no, pack = [], False, []
+    for i, x in enumerate(S):
+        head = len(x.split()) <= 8 and not re.search(r'\d', x); more = ''
+        if head and i + 1 < len(S) and re.search(TIME, S[i + 1], re.I): more = S[i + 1]
+        if ONSITE.search(x) and not ABOUT.search(x):
+            m = ONSITE.search(x)
+            if NONE.search(x[max(0, m.start() - 45):m.end() + 45]): no = True
+            elif fits(x + ' ' + more, d) and '?' not in x:
+                s = short(x.rstrip(':') + (': ' + more if more else ''))
+                if s and (re.search(r'\d', s) or len(s.split()) >= 5): yes.append(s)
+        if PACKET.search(x) and not re.search(r'volunteer|refund|results', x, re.I):
+            s = x if re.search(TIME, x, re.I) else (x.rstrip(':?') + ': ' + more if more else '')
+            s = short(s) if s and fits(s, d) else ''
+            if s and s not in yes: pack.append(s)
+    o = {}
+    if no and not yes: o['d'] = 'no'
+    elif yes and not no: o['d'] = min(yes, key=lambda s: (not re.search(r'\$', s), not re.search(TIME, s, re.I)))
+    pack = [re.sub(r'^(?:race )?packet pick-? ?up\s*[:–—-]+\s*', '', s, flags=re.I) for s in pack]; pack = [s[0].upper() + s[1:] for s in pack if s]
+    if pack: o['p'] = list(dict.fromkeys(pack))[:2]
+    return o
+
+
 def ask(page):
     q = {'format': 'json', 'results_per_page': 1000, 'page': page, 'events': 'T', 'event_type': 'running_race', 'sort': 'date ASC', 'start_date': 'today'}
     head = {'User-Agent': 'BraveTheWeather/1.0 (+https://bravetheweather.com)'}
@@ -172,7 +241,7 @@ def one(r, places, now):
     if re.search(r"\btest(ing)?\b|eventtest|\bdemo$|volunteer|virtual|donation|healthy kids running|(?<!non )cancell?ed|postponed(?! to )", clean(r.get('name')), re.I) or not name: return
     at = places.get(z)
     if not at: return
-    days, kids = {}, {}
+    days, kids = {}, {}; ends, words = [], said(r.get('description'))
     for e in r.get('events') or []:
         t = when(e.get('start_time')); n = clean(e.get('name'))
         if not t or t.date() < now.date() or (t - now).days > 550 or e.get('event_type') not in RUN | {'other'} or e.get('volunteer') == 'T' or NOT.search(n): continue
@@ -183,13 +252,13 @@ def one(r, places, now):
         if e['event_type'] in ('walking_only', 'race_walk') and 'walk' not in what.lower(): what = what.replace(' miles', ' mile') + ' walk'
         if e['event_type'] == 'ruck' and 'ruck' not in what.lower(): what = what.replace(' miles', ' mile') + ' ruck'
         P = sorted((p for p in ((when(x.get('registration_opens')), when(x.get('registration_closes')), money(x.get('race_fee'))) for x in e.get('registration_periods') or []) if p[1] and p[2] is not None), key=lambda p: p[1])
-        late = [p for p in P if p[1] > now]; price = until = by = None
+        late = [p for p in P if p[1] > now]; price = until = by = then = None
         if late:
-            price = late[0][2]; by = day(late[-1][1])
-            if len(late) > 1 and late[1][2] > price: until = day(late[0][1])
+            price = late[0][2]; by = day(late[-1][1]); ends.append(late[-1][1])
+            if len(late) > 1 and late[1][2] > price: until = day(late[0][1]); then = late[1][2]
         if by and by > t.date(): by = t.date()
         row = [what, t.strftime('%H:%M') if (t.hour, t.minute) != (0, 0) else '', round(k, 2) if k else 0, price, str(until) if until else '', str(by) if by else '']
-        days.setdefault(t.date(), []).append((bool(LESS.search(n)), row + [n, bool(KIDS.search(n) and not GROWN.search(n))]))
+        days.setdefault(t.date(), []).append((bool(LESS.search(n)), row + [n, bool(KIDS.search(n) and not GROWN.search(n)), then]))
     out = []
     for d, E in sorted(days.items())[:12]:
         # One line for each distance, and another one when it has another start or another price. What is only for some people (a team, a student) is there when nothing else is.
@@ -204,7 +273,7 @@ def one(r, places, now):
             U = list(U.values())
             if len(U) > 4: U = U[:1]   # Waves and corrals: the first start stands for all.
             T = [plainly(u[6], what, r.get('name')) for u in U]
-            for u, s in zip(U, T): rows.append(u[:6] + ([s] if len(U) > 1 and s and T.count(s) == 1 else []))
+            for u, s in zip(U, T): s = s if len(U) > 1 and s and T.count(s) == 1 else ''; rows.append(u[:6] + ([s, u[8]] if u[8] is not None else [s] if s else []))
         if any(x[2] >= 1.5 for x in rows): rows = [x for x in rows if not 0 < x[2] < .5]
         ev = sorted(rows, key=lambda x: (-x[2], x[1], x[3] or 0))[:14]
         only = mine or bool(max(x[2] for x in ev) and max(x[2] for x in ev) < 1.5)  # Only a dash for children: in the list when someone looks for that.
@@ -212,7 +281,13 @@ def one(r, places, now):
         street = clean(a.get('street'))
         if re.search(r'^see |e-?mail|tbd|tba|virtual', street, re.I): street = re.sub(r'\s*\(.*?\)', '', street) if '(' in street else ''
         url = r.get('url') or ''
-        out.append([r['race_id'], str(d), name, town(a.get('city')), st, z, street[:70], at[0], at[1], r.get('timezone') or '', url.replace('https://runsignup.com', ''), int(r.get('is_registration_open') == 'T'), ev, at[2], at[3], *([tidy(kids[d])] if d in kids else []), *([1] if only else [])])
+        web = (r.get('external_race_url') or '').strip(); web = web if re.match(r'https?://[\w-]+(\.[\w-]+)+(/\S*)?$', web) and 'runsignup.com' not in web and len(web) < 200 else ''
+        fb = str(r.get('fb_page_id') or '').strip(); fb = fb if re.fullmatch(r'[\w.-]{4,80}', fb) and '.php' not in fb and not re.fullmatch(r'1(?=\w*[A-Z])[A-Za-z0-9]{9}', fb) and fb.lower() not in ('groups', 'events', 'people', 'pages', 'share') else ''
+        reg = signup(words, d)
+        if ends: reg['c'] = max(ends).strftime('%Y-%m-%d %H:%M')
+        tail = [tidy(kids[d]) if d in kids else 0, int(bool(only)), web, fb, reg or 0]
+        while tail and not tail[-1]: tail.pop()
+        out.append([r['race_id'], str(d), name, town(a.get('city')), st, z, street[:70], at[0], at[1], r.get('timezone') or '', url.replace('https://runsignup.com', ''), int(r.get('is_registration_open') == 'T'), ev, at[2], at[3], *tail])
     return out
 
 
@@ -238,7 +313,7 @@ def main(out, sample=None):
     def write(name, L): open(os.path.join(os.path.dirname(os.path.abspath(out)), name), 'w', encoding='utf8').write(json.dumps({'day': str(now.date()), 'token': os.environ.get('RUNSIGNUP_TOKEN', '').strip(), 'zones': zones, 'races': L}, ensure_ascii=False, separators=(',', ':')))
     last = str((now + D.timedelta(days=35)).date()); write('soon.json', [r for r in rows if r[1] <= last])
     for st in sorted(STATES): write(f'in-{st}.json', [r for r in rows if r[4] == st])
-    print(sum(len(r) > 15 for r in rows), 'with something for children,', sum(len(r) > 16 for r in rows), 'only for them')
+    print(sum(len(r) > 15 and bool(r[15]) for r in rows), 'with something for children,', sum(len(r) > 16 and bool(r[16]) for r in rows), 'only for them,', sum(len(r) > 17 and bool(r[17]) for r in rows), 'with a website,', sum(len(r) > 18 and bool(r[18]) for r in rows), 'with Facebook,', sum(len(r) > 19 and bool({'d', 'p'} & set(r[19] or {})) for r in rows), 'with words about race day or packets')
     print(len(seen), 'races read,', len(rows), 'race days written,', len(text) // 1024, 'KB,', len(gzip.compress(text.encode())) // 1024, 'KB on the way')
 
 

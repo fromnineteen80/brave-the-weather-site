@@ -5,7 +5,7 @@ The date is the newest one the page itself gives (its feed, its sitemap, its own
 import concurrent.futures as F, datetime as D, zoneinfo, email.utils, hashlib, html, json, os, re, sys, threading, time, urllib.parse as U, urllib.request as Q
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1]; MANY = int(sys.argv[2]) if len(sys.argv) > 2 else None
-VERSION = 3   # One more after a change in how the pages are read, so that the next sweep reads them all again.
+VERSION = 4   # One more after a change in how the pages are read, so that the next sweep reads them all again.
 UA = 'BraveTheWeather/1.0 (+https://bravetheweather.com)'; TODAY = D.date.today(); OLD = D.date(2012, 1, 1)
 CLOSED = re.compile(r'(^|\.)(facebook|instagram|strava|x|twitter|tiktok|linktr|threads|google|goo)\.(com|ee|net|gl)$')
 MON = {m: i + 1 for i, m in enumerate('jan feb mar apr may jun jul aug sep oct nov dec'.split())}
@@ -237,7 +237,47 @@ def how(t):
     a, b = bool(UP.search(t)), bool(BEFORE.search(t)); return '' if a == b else 'up' if a else 'first'
 
 
-def one(name, url, was, st=''):
+ROLE = re.compile(r'^(?:info|contact(?:us)?|hello|hi|hey|runs?|running|run(?:ning)?club|club|admin|membership|members?|join|president|secretary|board|team|general|mail|e?mail|office|support|events?|community|social|races?|coach(?:es)?|training|customerservice|store|shop)\d*$', re.I)
+PLAIN = {'club', 'clubs', 'running', 'runner', 'runners', 'group', 'crew', 'track', 'road', 'social', 'team', 'with', 'from', 'city', 'company', 'store', 'sports', 'community', 'brewing', 'brewery', 'fleet', 'feet'} | set('alabama alaska arizona arkansas california colorado connecticut delaware florida georgia hawaii idaho illinois indiana iowa kansas kentucky louisiana maine maryland massachusetts michigan minnesota mississippi missouri montana nebraska nevada hampshire jersey mexico york carolina dakota ohio oklahoma oregon pennsylvania rhode tennessee texas utah vermont virginia washington wisconsin wyoming north south east west'.split())
+FREE = re.compile(r'^(?:gmail|googlemail|yahoo|outlook|hotmail|aol|icloud|comcast|protonmail|proton|msn|live)\.(?:com|net|me)$')
+
+
+def like(x, name):
+    """Whether a handle or the front of an address is the one of the club: a word of its name that is its own, or its first letters."""
+    x = re.sub(r'[^a-z0-9]', '', x.lower()); W = re.findall(r'[a-z0-9]+', name.lower()); first = ''.join(w[0] for w in W)
+    return any(len(w) >= 4 and w not in PLAIN and w in x for w in W) or len(first) >= 3 and x.startswith(first) or re.sub(r'[^a-z0-9]', '', name.lower()) == x
+
+
+def address(t, name, host):
+    """The address that the club gives as its contact, never the one of a person."""
+    t = html.unescape(U.unquote(t)); o = []
+    for m in re.finditer(r'(?<![\w.+-])([\w.+-]{2,40})@((?:[\w-]+\.)+[a-z]{2,10})\b', t, re.I):
+        a, d = m[1].lower(), m[2].lower(); own = host.replace('www.', '').endswith(d)
+        if re.search(r'\.(?:png|jpe?g|gif|svg|webp|js|css)$', d) or re.search(r'example|domain\.com|sentry|wix|squarespace|godaddy|email\.com', d): continue
+        if FIRST.match(re.split(r'[._\d-]', a)[0]) or not (own or FREE.match(d)): continue
+        if ROLE.match(a) and own or like(a, name): o.append((0 if ROLE.match(a) else 1, a + '@' + d))
+    return min(o)[1] if o else ''
+
+
+NET = {'i': r'instagram\.com/([\w.]{2,30})', 'f': r'facebook\.com/((?:groups/)?[\w.-]{3,80})', 's': r'strava\.com/clubs/([\w-]{2,80})', 'x': r'(?://|\.)(?:twitter|x)\.com/@?(\w{2,15})'}
+
+
+def nets(t, name, host):
+    """The pages of the club on the platforms, as its own website links them. Two different ones of the same platform: nothing is said."""
+    o = {}
+    L = [html.unescape(x) for x in re.findall(r"""href=["']([^"']+)""", t)]
+    for k, r in NET.items():
+        S = {}
+        for u in L:
+            m = re.search(r, u, re.I)
+            if m and not re.match(r'(?:p|reel|reels|explore|stories|accounts|share|sharer|sharer\.php|intent|home|i|search|hashtag|tr|plugins|dialog|events?|photos?|photo\.php|profile\.php|people|pages?|watch|login|groups|wix|squarespace|godaddy|wordpress\w*|facebook|instagram|twitter)$', m[1].rstrip('/'), re.I): S[m[1].lower()] = m[1].rstrip('/.')
+        if len(S) == 1:
+            h = next(iter(S.values())); w = h.replace('groups/', '')
+            if k == 's' or like(w, name) or k == 'f' and h.startswith('groups/'): o[k] = h
+    return o
+
+
+def one(name, url, was, st='', alone=True):
     """d: the day it changed, w: how we know, m: the print of the page, n and s: how often it was different, e: events, t: how many lines are about run times, j: the page to join"""
     if not may(url): return None
     kept = was if was and was.get('on', '').endswith(f' {VERSION}') else {}; C = []
@@ -251,7 +291,7 @@ def one(name, url, was, st=''):
     for m in re.finditer(r'(?:article:modified_time|article:published_time|og:updated_time)["\'][^>]*content=["\']([^"\']+)|"date(?:Modified|Published)"\s*:\s*"([^"]+)|<time[^>]*datetime=["\']([^"\']+)', t, re.I): got.append((iso(next(filter(None, m.groups()))), 'page'))
     L = visible(t); text = ' '.join(L)
     if mine: got += [(x, 'text') for x in words(text) if x < TODAY]   # Many pages only print the day it is.
-    E, T, join, said, T2 = events(t, at), told(L), '', [text], []; ours = bool(re.search(r'run|track|stride|pace|harrier|trail|mile|marathon|athletic', host + (h.path if not mine else ''), re.I)) and not re.search(r'brew|beer|tap|cafe|coffee', host, re.I)
+    E, T, join, said, T2, raw = events(t, at), told(L), '', [text], [], [t]; ours = bool(re.search(r'run|track|stride|pace|harrier|trail|mile|marathon|athletic', host + (h.path if not mine else ''), re.I)) and not re.search(r'brew|beer|tap|cafe|coffee', host, re.I)
     if mine:
         feed = re.search(r'<link[^>]*type=["\']application/(?:rss|atom)\+xml["\'][^>]*>', t, re.I); href = feed and re.search(r'href=["\']([^"\']+)', feed[0])
         if href:
@@ -287,7 +327,7 @@ def one(name, url, was, st=''):
             try:
                 if not may(u): continue
                 a, x = get(u); E += events(x, a); K = visible(x)
-                said.append(' '.join(K))
+                said.append(' '.join(K)); raw.append(x)
                 (T if more[u] < 3 else T2).extend(told(K))
                 for m in re.finditer(r'calendar\.google\.com/calendar/(?:u/\d/)?(?:embed|r)?\?[^"\']*?src=([^&"\']+)', html.unescape(x)): cal.append('https://calendar.google.com/calendar/ical/' + m[1] + '/public/basic.ics')
                 cal += [re.sub('^webcal:', 'https:', U.urljoin(a, html.unescape(c))) for c in re.findall(r'href=["\']((?:webcal:|https?:|/)[^"\']*\.ics[^"\']*)', x)[:1]]
@@ -305,7 +345,7 @@ def one(name, url, was, st=''):
             if not (seen >= 4 and n >= seen * .7): best = (TODAY, 'change')   # A page that is never the same twice tells nothing.
         elif was['w'] == 'change' and (not best[0] or was['d'] > str(best[0])): best = (D.date.fromisoformat(was['d']), 'change')
     R = both(weekly(list(dict.fromkeys(T)), ours) or weekly(list(dict.fromkeys(T2)), ours), C) or kept.get('r', [])
-    return {'deep': str(TODAY) if deep else kept.get('deep', ''), 'd': str(best[0]) if best[0] else '', 'w': best[1], 'm': mark, 'n': n, 's': seen, 'e': coming(E, ours, st), 'r': R, 't': len(set(T)), 'j': kept.get('j') or join, 'h': kept.get('h') or (how(' '.join(said)) if mine else ''), 'u': at}
+    return {'deep': str(TODAY) if deep else kept.get('deep', ''), 'd': str(best[0]) if best[0] else '', 'w': best[1], 'm': mark, 'n': n, 's': seen, 'e': coming(E, ours, st), 'r': R, 't': len(set(T)), 'a': kept.get('a') or (address(' '.join(raw), name, host) if mine and alone else ''), 'p': {**(nets(t, name, host) if mine and alone else {}), **kept.get('p', {})}, 'j': kept.get('j') or join, 'h': kept.get('h') or (how(' '.join(said)) if mine else ''), 'u': at}
 
 
 def main():
@@ -313,6 +353,9 @@ def main():
     by = {}
     for c in C:
         if c[4] and not CLOSED.search((U.urlsplit(c[4]).hostname or '')): by.setdefault(c[4].rstrip('/'), []).append(c)
+    # A site with the clubs of several towns gives the address and the pages of all of them, and not the ones of this club.
+    site = lambda u: (U.urlsplit(u).hostname or '').replace('www.', ''); hosts1 = {}
+    for c in C: hosts1[site(c[4])] = hosts1.get(site(c[4]), 0) + 1
     todo = [(key(L[0][2], L[0][0]), L[0][0], u) for u, L in by.items() if len(L) == 1]   # A page that stands for several clubs says nothing about one.
     if MANY: todo = todo[::max(1, len(todo) // MANY)][:MANY]
     try: state = json.load(open(os.path.join(OUT, 'state.json')))
@@ -321,18 +364,18 @@ def main():
     def go(x):
         w = state.get(x[0])
         if w and w.get('on') == f'{TODAY} {VERSION}' and w.get('v') == x[2]: return x[0], w   # Read today already. So a new club is read at once, and the others rest until tomorrow.
-        try: r = one(x[1], x[2], w if w and w.get('v') == x[2] else None, x[0][:2]); return x[0], r and {**r, 'on': f'{TODAY} {VERSION}', 'v': x[2]}
+        try: r = one(x[1], x[2], w if w and w.get('v') == x[2] else None, x[0][:2], hosts1[site(x[2])] == 1); return x[0], r and {**r, 'on': f'{TODAY} {VERSION}', 'v': x[2]}
         except Exception as e: fail[type(e).__name__ + str(getattr(e, 'code', ''))] = fail.get(type(e).__name__ + str(getattr(e, 'code', '')), 0) + 1; return x[0], state.get(x[0])
     with F.ThreadPoolExecutor(24) as P: new = {k: v for k, v in P.map(go, todo) if isinstance(v, dict)}
     if not MANY and len(new) < len(todo) * .3: raise SystemExit(f'Only {len(new)} of {len(todo)} pages answered, so the old dates stay.')
     dated = {k: v['d'] for k, v in new.items() if v['d']}
     json.dump(new, open(os.path.join(OUT, 'state.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
-    json.dump({'day': str(TODAY), 'clubs': dated, 'events': {k: v['e'] for k, v in new.items() if v['e']}, 'runs': {k: v['r'] for k, v in new.items() if v.get('r')}, 'join': {k: v['j'] for k, v in new.items() if v['j']}, 'how': {k: v['h'] for k, v in new.items() if v.get('h')}}, open(os.path.join(OUT, 'seen.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
+    json.dump({'day': str(TODAY), 'clubs': dated, 'events': {k: v['e'] for k, v in new.items() if v['e']}, 'runs': {k: v['r'] for k, v in new.items() if v.get('r')}, 'join': {k: v['j'] for k, v in new.items() if v['j']}, 'mail': {k: v['a'] for k, v in new.items() if v.get('a')}, 'social': {k: v['p'] for k, v in new.items() if v.get('p')}, 'how': {k: v['h'] for k, v in new.items() if v.get('h')}}, open(os.path.join(OUT, 'seen.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
     how = {}
     for v in new.values(): how[v['w']] = how.get(v['w'], 0) + 1
     print(len(C), 'clubs,', len(todo), 'with a page of their own,', len(new), 'read,', len(dated), 'with a date', how, '| no answer:', fail)
     print('in the last 90 days:', sum(D.date.fromisoformat(d) > TODAY - D.timedelta(90) for d in dated.values()), '| older than a year:', sum(D.date.fromisoformat(d) < TODAY - D.timedelta(365) for d in dated.values()))
-    print('with coming events:', sum(bool(v['e']) for v in new.values()), '| with lines about run times:', sum(bool(v['t']) for v in new.values()), '| with clear run times:', sum(bool(v.get('r')) for v in new.values()), '| with a page to join:', sum(bool(v['j']) for v in new.values()), '| just show up:', sum(v.get('h') == 'up' for v in new.values()), '| join first:', sum(v.get('h') == 'first' for v in new.values()))
+    print('with coming events:', sum(bool(v['e']) for v in new.values()), '| with lines about run times:', sum(bool(v['t']) for v in new.values()), '| with clear run times:', sum(bool(v.get('r')) for v in new.values()), '| with a page to join:', sum(bool(v['j']) for v in new.values()), '| just show up:', sum(v.get('h') == 'up' for v in new.values()), '| emails:', sum(bool(v.get('a')) for v in new.values()), '| platforms:', sum(len(v.get('p') or {}) for v in new.values()), '| join first:', sum(v.get('h') == 'first' for v in new.values()))
 
 
 main()
