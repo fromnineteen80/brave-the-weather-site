@@ -1,15 +1,28 @@
 name: Races
 on:
-  schedule: [{ cron: "23 9 * * *" }]
+  schedule: [{ cron: "1 5 * * *" }, { cron: "1 6 * * *" }, { cron: "31 7 * * *" }, { cron: "31 9 * * *" }]
   workflow_dispatch:
   push: { branches: [main], paths: [tools/races.py, tools/clean.py, .github/workflows/races.yml] }
 permissions: { contents: write, actions: write }
 concurrency: races
 jobs:
+  # 12:01 AM in St. Louis, in winter and in summer. GitHub counts in UTC and sometimes starts late or not at all, so there are more starts, and the first one of a day does the work.
+  due:
+    runs-on: ubuntu-latest
+    outputs: { go: "${{ steps.look.outputs.go }}" }
+    steps:
+      - id: look
+        env: { TZ: America/Chicago }
+        run: |
+          last=$(curl -sf "https://raw.githubusercontent.com/${{ github.repository }}/races-data/report.json" | grep -o '"day": "[0-9-]*"' | head -1 | cut -d'"' -f4 || true)
+          if [ "${{ github.event_name }}" = schedule ] && [ "$last" = "$(date +%F)" ]; then echo "Done today."; else echo "go=yes" >> "$GITHUB_OUTPUT"; fi
   read:
+    needs: due
+    if: needs.due.outputs.go == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
+      TZ: America/Chicago
       RUNSIGNUP_KEY: ${{ secrets.RUNSIGNUP_KEY }}
       RUNSIGNUP_SECRET: ${{ secrets.RUNSIGNUP_SECRET }}
       RUNSIGNUP_TOKEN: ${{ secrets.RUNSIGNUP_TOKEN }}
