@@ -96,7 +96,9 @@ main,header{max-width:1320px}@media (max-width:460px){.race-row em{white-space:n
 @media (min-width:1100px) and (min-height:600px){.panes{grid-template-columns:340px minmax(0,1.25fr) minmax(300px,1fr)!important}@media (min-width:1280px){.panes{grid-template-columns:380px minmax(0,1.25fr) minmax(330px,1fr)!important}}#one .top button{display:none}#one{container-type:inline-size;scrollbar-gutter:auto}#one .fm .acts{grid-template-columns:1fr 1fr}}
 @container (max-width:370px){#one .fm .acts{grid-template-columns:1fr!important}}
 @container (max-width:560px){.race-row{display:grid;grid-template-columns:1.7em 1fr 9px;column-gap:.8em;row-gap:1px}.race-row svg,.race-row .go{grid-row:1/3}.race-row svg{grid-column:1}.race-row div{grid-column:2;grid-row:1;align-self:end}.race-row em{grid-column:2;grid-row:2;margin:0;text-align:left;white-space:normal;align-self:start}.race-row em br{display:none}.race-row s{display:inline;text-decoration:none}.race-row .go{grid-column:3}}
-[hidden]{display:none!important}.ln a{color:var(--link);text-decoration:none}.fbi{display:inline-grid;vertical-align:middle;color:var(--ink)!important}.fbi svg{width:22px;height:22px;fill:currentColor}#one .row span{min-width:0;overflow-wrap:anywhere}html:not(.loc) .way{display:none!important}</style><script>{const d=document.documentElement,m=matchMedia("(prefers-color-scheme:dark)"),f=()=>{const n=new Date,t=n.getHours()*60+n.getMinutes(),l=t>=1260||t<390;d.classList.toggle("dark",m.matches);d.classList.toggle("late",l);document.querySelector("meta[name=theme-color]").content=m.matches?l?"#18263B":"#163555":"#E9EDF2"};try{localStorage.removeItem("look")}catch{}m.addEventListener("change",f);setInterval(f,60000);f()}</script><style>/* The look of the app: light gray with white sections by day, and dark blue on a darker one at night. Three corners: 18 for a section, 12 for a wide button, 9 for what is small. Only titles are semibold. */
+[hidden]{display:none!important}.ln a{color:var(--link);text-decoration:none}.fbi{display:inline-grid;vertical-align:middle;color:var(--ink)!important}.fbi svg{width:22px;height:22px;fill:currentColor}#one .row span{min-width:0;overflow-wrap:anywhere}html:not(.loc) .way{display:none!important}</style><script>/* The day and the minute where the visitor is: in the time zone of their location when they shared it, else in the one of the browser. */
+window.btwNow=()=>{const f=z=>Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:z,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}).formatToParts(new Date).map(x=>[x.type,x.value]));let z,p;try{z=localStorage.getItem("btw-zone")||undefined;p=f(z)}catch{z=undefined;p=f()}return{day:`${p.year}-${p.month}-${p.day}`,min:p.hour*60+ +p.minute,zone:z||Intl.DateTimeFormat().resolvedOptions().timeZone}};
+{const d=document.documentElement,m=matchMedia("(prefers-color-scheme:dark)"),f=()=>{const t=btwNow().min,l=t>=1260||t<390;d.classList.toggle("dark",m.matches);d.classList.toggle("late",l);document.querySelector("meta[name=theme-color]").content=m.matches?l?"#18263B":"#163555":"#E9EDF2"};try{localStorage.removeItem("look")}catch{}m.addEventListener("change",f);setInterval(f,60000);f()}</script><style>/* The look of the app: light gray with white sections by day, and dark blue on a darker one at night. Three corners: 18 for a section, 12 for a wide button, 9 for what is small. Only titles are semibold. */
 :root{color-scheme:light;--bg:#E9EDF2;--sec:#fff;--ink:#0E1A2E;--mut:#465267;--soft:#465267;--ln:#0E1A2E1c;--rule:#0E1A2E1c;--tl:#0B776B;--teal:#0B776B;--act:#2463A8;--link:#2463A8;--glass:#1B3A601a;--btn:#2463A8;--land:#DCE4EE;--rim:0 0 0 .5px #0E1A2E12,0 6px 20px #0E1A2E0d;--key:#fff;--keyrim:0 0 0 .5px #0E1A2E40,0 1px 3px #0E1A2E0f;--pop:#fffffff0}
 /* Two darks, as in the app: matte blue in the evening, and matte navy from 9 PM to the morning. */
 html.dark{color-scheme:dark;--bg:#163555;--sec:#1F4468;--ink:#fff;--mut:#B9C9DB;--soft:#B9C9DB;--ln:#ffffff26;--rule:#ffffff26;--tl:#63D6C6;--teal:#63D6C6;--act:#2463A8;--link:#9CC4F5;--glass:#C5DDF51f;--land:#33608A;--rim:none;--key:linear-gradient(#7F9FC47a,#7F9FC47a),linear-gradient(#C5DDF51f,#C5DDF51f);--keyrim:none;--pop:#284F75f2}
@@ -280,7 +282,8 @@ const usd = n => n == null ? "" : `<i class="usd">${cost(n)}</i>`;
 const cost = n => n == null ? "" : n === 0 ? "Free" : "$" + (n % 1 ? n.toFixed(2) : n);
 let full = false, moved = false, all = [], zones = [], place = keep.get("race-place", null), miles = keep.get("race-miles", 100), kinds = keep.get("race-dist", []).filter(i => i >= 0 && i < DIST.length), types = keep.get("race-type", []).filter(i => i == 0 || i == 1), kid = [0, 1, 2].includes(keep.get("race-kid", 1)) ? keep.get("race-kid", 1) : 1, month = null, day = null, many = 10, hits = [], pick = 0, picked = 0;
 if (!MILES.includes(miles)) miles = 100;
-const today = iso(new Date());
+let today = btwNow().day;
+function newDay() { const d = btwNow().day; if (d == today) return; today = d; all = all.filter(r => r.date >= today); if (month && month < today.slice(0, 7)) month = today.slice(0, 7); if (day && day < today) day = null; if (ready) draw() }
 /* 1: a phone, one thing at a time. 2: two panes. 3: three panes. */
 const wide2 = matchMedia("(min-width:700px) and (min-height:600px)"), wide3 = matchMedia("(min-width:1100px) and (min-height:600px)"), panes = () => wide3.matches ? 3 : wide2.matches ? 2 : 1;
 let shown = null, fixed = false;
@@ -431,7 +434,7 @@ let world = null, C = [], Y = [], MM = [], MC = {};
 const load = f => fetch(f).then(r => { if (!r.ok) throw 0; return r.text() }).then(t => t.trim().split("\n").map(l => l.split("|")));
 const towns = () => world ??= Promise.all(["places.txt", "counties.txt", "metros.txt"].map(load)).then(([a, b, c]) => {
   MM = c.map(([name, lat, lon, m]) => MC[m] = { k: "metro", name, lat: +lat, lon: +lon, m, s: name.match(/, ([A-Z]{2})/)[1], key: plain(name) });
-  Y = b.map(([name, lat, lon, m], c) => ({ k: "county", name, lat: +lat, lon: +lon, m, c, s: name.slice(-2), key: plain(name) }));
+  Y = b.map(([name, lat, lon, m, z], c) => ({ k: "county", z, name, lat: +lat, lon: +lon, m, c, s: name.slice(-2), key: plain(name) }));
   C = a.map(([name, lat, lon, z, m, c, t]) => ({ k: "city", name, lat: +lat, lon: +lon, z: z && z.split(" ").map(x => [x.slice(0, 5), x[5] ? x.slice(0, 3) + x.slice(6) : x]), m, c: +c, s: name.slice(-2), key: plain(name), t }));
   if (place && !place.k) { const o = closest(place); if (o) { settle(pin({ ...o, k: /^\d/.test(place.name) ? "zip" : "city", name: place.auto ? o.name : place.name, lat: place.lat, lon: place.lon }, place.auto)); bar() } }
   return C }).catch(() => (world = null, []));
@@ -466,6 +469,16 @@ async function here(h, now) {
   if (!now && place?.auto && place.k && place.name == o.name) return;
   const was = place?.in; settle(pin({ ...o, lat: h.lat, lon: h.lon }, 1)); if (was && !now) place.in = was; moveTo(now);
 }
+/* The time zone of a county, by its letter in counties.txt. */
+const TZ = { E: "America/New_York", C: "America/Chicago", M: "America/Denver", Z: "America/Phoenix", P: "America/Los_Angeles", A: "America/Anchorage", D: "America/Adak", H: "Pacific/Honolulu" };
+/* The location of the visitor gives their time zone. Without one the zone of the browser counts again. */
+addEventListener("btw-here", async e => { await towns(); const o = closest(e.detail), z = o && TZ[Y[o.c].z]; if (z) { keepZone(z) } });
+navigator.permissions?.query({ name: "geolocation" }).then(p => { const f = () => { if (p.state == "denied") keepZone(null) }; f(); p.onchange = f }).catch(() => {});
+function keepZone(z) { try { if ((localStorage.getItem("btw-zone") || null) == z) return; z ? localStorage.setItem("btw-zone", z) : localStorage.removeItem("btw-zone") } catch { return } newDay() }
+/* The name of a zone, such as MT, when its clock is not the one of the visitor that day. */
+const zoneName = (z, day) => { try { const t = new Date(day + "T12:00:00Z"), c = (z, n) => new Intl.DateTimeFormat("en-US", { timeZone: z, hour: "numeric", minute: "numeric", ...(n ? { timeZoneName: "shortGeneric" } : {}) }).formatToParts(t), h = z => c(z).filter(x => x.type != "literal").map(x => x.value).join(); return z && h(z) != h(btwNow().zone) ? c(z, 1).find(x => x.type == "timeZoneName").value : "" } catch { return "" } };
+/* At midnight, and when somebody comes back to an open page, the day moves on. */
+setInterval(newDay, 60000); document.addEventListener("visibilitychange", () => { if (!document.hidden) newDay() });
 addEventListener("btw-here", e => here(e.detail));
 $("me").onclick = async e => { e.preventDefault(); const h = await btwAsk(); if (h) return here(h, true); $("hits").innerHTML = '<li class="none">Your location is off in this browser</li>'; $("hits").hidden = false };
 window.requestIdleCallback ? requestIdleCallback(towns, { timeout: 600 }) : setTimeout(towns, 200);
@@ -541,7 +554,9 @@ const signs = r => {
   if (!g.d) L.push(line("In person", `Not listed. Check the <a href="${esc(link(r))}" target="_blank" rel="noopener">race page</a>`));
   return L;
 };
-const parts = r => part(r.ev.length > 1 ? "Distances" : "Distance", r.only ? [] : r.ev.map((e, i) => line(e[6] || e[0], clock(e[1]), r.open ? e[3] : null, r.open ? e[4] : "", r.ev.length > 1 ? i : null, e[7]))) + part("Registration", signs(r)) + part("For kids", (kid && r.kids || []).map(k => line(k[0], [k[3] && (/^\d+ to/.test(k[3]) ? "Ages " : "") + k[3], clock(k[1])].filter(Boolean).join(" · "), k[2])));
+/* Every time is the one on the clock where the race is. When the visitor has another clock, its name stands behind. */
+const when = (t, r) => t ? clock(t) + (z => z && " " + z)(zoneName(r.zone, r.date)) : "";
+const parts = r => part(r.ev.length > 1 ? "Distances" : "Distance", r.only ? [] : r.ev.map((e, i) => line(e[6] || e[0], when(e[1], r), r.open ? e[3] : null, r.open ? e[4] : "", r.ev.length > 1 ? i : null, e[7]))) + part("Registration", signs(r)) + part("For kids", (kid && r.kids || []).map(k => line(k[0], [k[3] && (/^\d+ to/.test(k[3]) ? "Ages " : "") + k[3], when(k[1], r)].filter(Boolean).join(" · "), k[2])));
 /* A place opens in the map: the one of Apple on its own devices, else Google Maps. Directions start where the visitor is, so they show only after the visitor shared the location. */
 const apple=/iPhone|iPad|Macintosh/.test(navigator.userAgent),mapTo=q=>(apple?"https://maps.apple.com/search?query=":"https://www.google.com/maps/search/?api=1&query=")+encodeURIComponent(q),wayTo=q=>(apple?"https://maps.apple.com/directions?destination=":"https://www.google.com/maps/dir/?api=1&destination=")+encodeURIComponent(q);
 {const loc=on=>document.documentElement.classList.toggle("loc",on);let h=null;try{h=localStorage.getItem("btw-here")}catch{}loc(!!h);addEventListener("btw-here",()=>loc(true));navigator.permissions?.query({name:"geolocation"}).then(p=>{const f=()=>{if(p.state=="denied")loc(false);if(p.state=="granted")loc(true)};f();p.onchange=f}).catch(()=>{})}
@@ -590,7 +605,7 @@ function take(d, whole) {
 bar(); if (!location.hash) { month = today.slice(0, 7); draw(); if (panes() == 3) { $("one").innerHTML = WAIT; $("one").hidden = false } }
 (async () => {
   const json = r => { if (!r.ok) throw 0; return r.json() }, box = await (window.caches?.open("btw-races") ?? Promise.reject()).catch(() => null), old = await box?.match(DATA).then(r => r && r.json()).catch(() => null);
-  if (old && at(old.day) > Date.now() - 10 * 864e5) { take(old, true); if (old.day == new Date().toISOString().slice(0, 10)) return }
+  if (old && at(old.day) > Date.now() - 10 * 864e5) { take(old, true); if (old.day == new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" })) return }
   else if (place) { const S = around(); Promise.all(S.map(s => fetch(DATA.replace("races.json", `in-${s}.json`)).then(json))).then(L => { if (!full) { take({ ...L[0], races: L.flatMap(d => d.races).sort((a, b) => a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0) }, false); local = true; if (!mine().length) draw() } }).catch(soon) }
   else soon();
   try { const r = await fetch(DATA); if (!r.ok) throw 0; const copy = r.clone(); take(await r.json(), true); box?.put(DATA, copy).catch(() => {}) }

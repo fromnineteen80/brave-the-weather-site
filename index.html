@@ -18,7 +18,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://bravetheweather.com/">
 <link rel="icon" href="img/icon.png"><link rel="apple-touch-icon" href="img/icon.png">
-<script>{const d=document.documentElement,m=matchMedia("(prefers-color-scheme:dark)"),f=()=>{const n=new Date,t=n.getHours()*60+n.getMinutes(),l=t>=1260||t<390;d.classList.toggle("dark",m.matches);d.classList.toggle("late",l);document.querySelector("meta[name=theme-color]").content=m.matches?l?"#1C2C43":"#1B3F63":"#1B5C9E"};try{localStorage.removeItem("look")}catch{}m.addEventListener("change",f);setInterval(f,60000);f()}</script>
+<script>/* The day and the minute where the visitor is: in the time zone of their location when they shared it, else in the one of the browser. */
+window.btwNow=()=>{const f=z=>Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:z,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}).formatToParts(new Date).map(x=>[x.type,x.value]));let z,p;try{z=localStorage.getItem("btw-zone")||undefined;p=f(z)}catch{z=undefined;p=f()}return{day:`${p.year}-${p.month}-${p.day}`,min:p.hour*60+ +p.minute,zone:z||Intl.DateTimeFormat().resolvedOptions().timeZone}};
+{const d=document.documentElement,m=matchMedia("(prefers-color-scheme:dark)"),f=()=>{const t=btwNow().min,l=t>=1260||t<390;d.classList.toggle("dark",m.matches);d.classList.toggle("late",l);document.querySelector("meta[name=theme-color]").content=m.matches?l?"#1C2C43":"#1B3F63":"#1B5C9E"};try{localStorage.removeItem("look")}catch{}m.addEventListener("change",f);setInterval(f,60000);f()}</script>
 <style>
 :root{color-scheme:dark;--teal:#63D6C6;--ink:#fff;--soft:#D3E3F1;--deep:#0F3A6B;--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0;margin:0}

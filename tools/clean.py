@@ -54,7 +54,9 @@ def clubs(folder, old):
     for part in ('clubs', 'events', 'runs', 'join', 'mail', 'social', 'how'):
         L = X.setdefault(part, {}); gone = [k for k in L if k not in C]; DONE['entries of clubs that are no longer there'] += len(gone); [L.pop(k) for k in gone]
     for k in list(X['runs']):
-        X['runs'][k] = runs(X['runs'][k])
+        X['runs'][k] = runs(X['runs'][k]); town = plain(C[k][1])
+        for x in X['runs'][k]:
+            if plain(x[2]) in (town, town + C[k][2].lower()): x[2] = ''   # The town alone is no meeting place.
     for k in list(X['events']): X['events'][k] = events(X['events'][k], X['runs'].get(k, []))
     # An address or a page that the sweep found for several clubs belongs to a chain, and not to one of them.
     many = collections.Counter(X['mail'].values()); H = collections.Counter((n, h.lower()) for s in X['social'].values() for n, h in s.items())

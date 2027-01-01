@@ -5,7 +5,7 @@ The date is the newest one the page itself gives (its feed, its sitemap, its own
 import concurrent.futures as F, datetime as D, zoneinfo, email.utils, hashlib, html, json, os, re, sys, threading, time, urllib.parse as U, urllib.request as Q
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1] if len(sys.argv) > 1 else '.'; MANY = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else None
-VERSION = 5   # One more after a change in how the pages are read, so that the next sweep reads them all again.
+VERSION = 6   # One more after a change in how the pages are read, so that the next sweep reads them all again.
 UA = 'BraveTheWeather/1.0 (+https://bravetheweather.com)'; TODAY = D.date.today(); OLD = D.date(2012, 1, 1)
 CLOSED = re.compile(r'(^|\.)(facebook|instagram|strava|x|twitter|tiktok|linktr|threads|google|goo)\.(com|ee|net|gl)$')
 MON = {m: i + 1 for i, m in enumerate('jan feb mar apr may jun jul aug sep oct nov dec'.split())}
@@ -94,7 +94,7 @@ SITE = re.compile(r"\b(park|brew\w*|trail\w*|school|store|shop|cent(?:er|re)|str
 FIRST = re.compile(r"^(?:aaron|adam|alan|alex|alice|allison|amanda|amy|andrea|andrew|andy|angela|ann|anna|anne|anthony|ashley|barbara|becky|ben|beth|bill|bob|bobby|brad|brandon|brenda|brian|bruce|carl|carol|caroline|catherine|chad|charles|charlie|cheryl|chris|christina|christine|cindy|craig|dan|daniel|danny|dave|david|dawn|deb|debbie|deborah|dennis|derek|diana|diane|don|donald|donna|doug|ed|eddie|elizabeth|ellen|emily|emma|eric|erica|erin|frank|fred|gary|george|greg|hannah|heather|heidi|henry|holly|jack|jackie|jacob|jake|james|jamie|jan|jane|janet|jason|jay|jeff|jen|jenna|jennifer|jenny|jeremy|jerry|jess|jessica|jill|jim|jimmy|joan|joe|joel|john|johnny|jon|jonathan|jose|joseph|josh|joshua|joy|juan|judy|julia|julie|justin|karen|kate|katherine|kathleen|kathy|katie|keith|kelly|ken|kevin|kim|kristen|kyle|larry|laura|lauren|leah|lee|linda|lisa|liz|lori|lynn|marc|marcus|margaret|maria|marie|mark|martha|martin|mary|matt|matthew|megan|melissa|michael|michelle|mike|molly|nancy|natalie|nate|nathan|nick|nicole|pam|pat|patricia|patrick|paul|peter|phil|rachel|ray|rebecca|rich|richard|rick|rob|robert|robin|roger|ron|ross|ruth|ryan|sam|samantha|sandra|sandy|sara|sarah|scott|sean|shannon|sharon|shawn|stacy|stephanie|stephen|steve|steven|sue|susan|tammy|tara|ted|teresa|terry|thomas|tim|tina|todd|tom|tony|tracy|travis|tyler|vicki|victoria|wendy|will|william|zach)(?:['’]s)?$", re.I)
 PUBLIC = re.compile(r"\b(brew\w*|trail\w*|school|store|shop|cent(?:er|re)|street|st|ave(?:nue)?|road|rd|blvd|plaza|ymca|track|stadium|coffee|cafe|café|library|church|park|tap\w*|pub|bar|grill|restaurant|lot|pavilion|university|college|boathouse|marina|gym|hotel|bakery|bagels?|winery|distillery|pizza|sports|running|elementary|airport)\b", re.I)
 LABEL = re.compile(r'^(?:(?:meeting |start(?:ing)? |run )?(?:where|locations?|place|address|venue|point|the station)|start)\s*[:\-–—]+\s*', re.I)
-NOTHING = re.compile(r"^(?:parking lot|bowl|track or hills|labor day|memorial day|born|bridge club|the store|the shop|store|shop|track|park|downtown|location|st|street)$|^(?:come|explore|enjoy|bring|note|starting)\b|\bfacebook\b|\binstagram\b|\bevents?$|^swim\b|warriors$|rotating|locations$|…|same times|change|\*|\d(?:am|pm)\b|^[A-Z][a-z]{2}[–-][A-Z][a-z]{2}\b|[()]$", re.I)
+NOTHING = re.compile(r"^(?:parking lot|bowl|track or hills|labor day|memorial day|born|bridge club|the store|the shop|store|shop|track|park|downtown|location|st|street|costs?|schedule|home|menu|contact|details|distances?|rsvp|various|about|news|gallery|calendar|faqs?)$|^(?:come|explore|enjoy|bring|note|starting)\b|\bfacebook\b|\binstagram\b|\bevents?$|^swim\b|warriors$|rotating|locations$|…|same times|change|\*|\d(?:am|pm)\b|^[A-Z][a-z]{2}[–-][A-Z][a-z]{2}\b|[()]$", re.I)
 
 
 def person(s):
@@ -103,7 +103,7 @@ def person(s):
 
 def spot(s, sure=True):
     """A place, if the words look like one: short, with capitals, and nothing that belongs to a sentence."""
-    s = re.sub(r'^[\s\-–—:,.•|]+|^(?:in |the )(?=[A-Z])', '', s); s = LABEL.sub('', s); s = re.split(r'\s(?:for|and then|with|where|followed|rain|as|then|on|every|each|starting|beginning|until|to|before|after|unless)\s|\sat\s(?=\d)|[.;|(!?]|,\s|\s[-–—]\s', s)[0].strip(' ,:-–—•')
+    s = re.sub(r'^[\s\-–—:,.•|]+|^(?:in |the )(?=[A-Z])', '', s); s = LABEL.sub('', s); s = re.split(r'\s(?:for|and then|with|where|followed|rain|as|then|on|every|each|starting|beginning|until|to|before|after|unless)\s|\sat\s(?=\d)|\s·\s|[.;|(!?]|,\s|\s[-–—]\s', s)[0].strip(' ,:-–—•')
     W = s.split()
     if not W or not sure and not SITE.search(s) or NOTHING.search(s) or person(s): return ''
     return s if 3 <= len(s) <= 46 and len(W) <= 7 and not NOPLACE.search(s) and not CLOCK.search(s) and not re.search(r'\b' + WEEK + r'\b', s, re.I) and (W[0][0].isupper() or W[0][0].isdigit()) and sum(w[0].isupper() for w in W) >= len(W) * .5 else ''
@@ -138,7 +138,10 @@ def weekly(T, ours, strict=False):
                 long |= not 0 < b - a0 <= 3
         if long: continue
         said1 = S[0] + ' ' + (S[1] if len(S) > 1 and not CLOCK.search(S[0]) else '')   # The line with the day, and the next one when the time stands there.
-        if OTHER.search(said1) or not (RUNS.search(said1) or ours and EVERY.search(a)) or strict and not (EVERY.search(said1) and RUNS.search(said1)): continue
+        # A schedule of a running club often has only the day and the time on a line, with the place or the miles under it.
+        bare = ours and CLOCK.search(a) and not re.sub(r'\b(?:every|mornings?|evenings?|nights?|at|and|[cemp][sd]?t|sharp)\b|[^a-z]', '', re.sub(r'\b' + WEEK + r'\b', '', CLOCK.sub('', a), flags=re.I).lower())
+        under = next((p for p in (spot(x) for x in S[1:3] if not RUNS.search(x) or SITE.search(x)) if p), '') if bare else ''
+        if OTHER.search(said1) or not (RUNS.search(said1) or ours and EVERY.search(a) or bare and (under or RUNS.search(' '.join(S[1:2])))) or strict and not (EVERY.search(said1) and RUNS.search(said1)): continue
         for m in re.finditer(r'\b(' + WEEK + r')\b', a, re.I):
             day, rest = DAYS.index(m[1][:3].lower()), a[m.end():]; nxt = re.search(r'\b' + WEEK + r'\b', rest, re.I); tail = rest
             c = CLOCK.search(rest) or CLOCK.search(a[:m.start()]); seg = a
@@ -157,6 +160,7 @@ def weekly(T, ours, strict=False):
                 k = re.search(r'\b(?:meets? at|runs? from|starts? at|leaves? from|run at|runs at) (?:the )?([A-Z].*)', a[:m.start()]); p = spot(k[1], False) if k else ''
             if not p and len(a) < 60:
                 i = S.index(seg); p = next((spot(x, False) for x in (S[i + 1:i + 2] + (S[1:i] if i > 1 else [])) if spot(x, False)), '') or next((spot(x[1:] if x[0] == '@' else x[3:]) for x in S[i + 1:i + 3] if re.match(r'@|at [A-Z]', x)), '')
+            p = p or under
             key2 = (day, f'{h:02d}:{mi:02d}')
             if not R.get(key2): R[key2] = p
     o = sorted([d, h, p] for (d, h), p in R.items())

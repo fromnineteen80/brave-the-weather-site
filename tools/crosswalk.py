@@ -100,7 +100,12 @@ def span(z):
     return ' '.join(a if a == b else a + '-' + b[-2:] if a[:3] == b[:3] else a + ' ' + ' '.join(f'{i:05d}' for i in range(int(a) + 1, int(b) + 1)) for a, b in o)
 w = lambda n, L: open(os.path.join(OUT, n), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
 w('places.txt', [f'{n}, {s}|{at[0]:.2f}|{at[1]:.2f}|{span(z)}|{m}|{line[c]}' + ('|' + k[0] if k else '') for n, s, at, c, z, k, m in rows])
-w('counties.txt', [f'{county[c][0]}, {county[c][1]}|{county[c][2]:.2f}|{county[c][3]:.2f}|{CM[c]}' for c in order])
+# The letter of the time zone: two zones with the same clock in January and in July are one.  pip install timezonefinder
+import datetime as D, zoneinfo; from timezonefinder import TimezoneFinder; TF = TimezoneFinder()
+ZONES = {'E': 'America/New_York', 'C': 'America/Chicago', 'M': 'America/Denver', 'Z': 'America/Phoenix', 'P': 'America/Los_Angeles', 'A': 'America/Anchorage', 'D': 'America/Adak', 'H': 'Pacific/Honolulu'}
+offs = lambda z: [D.datetime(2027, m, 15, 12, tzinfo=D.timezone.utc).astimezone(zoneinfo.ZoneInfo(z)).utcoffset() for m in (1, 7)]
+clock = lambda lat, lon: next(k for k, z in ZONES.items() if offs(z) == offs(TF.timezone_at(lat=lat, lng=lon)))
+w('counties.txt', [f'{county[c][0]}, {county[c][1]}|{county[c][2]:.2f}|{county[c][3]:.2f}|{CM[c]}|{clock(*county[c][2:4])}' for c in order])
 at = {(s, plain(n)): p for n, s, p, *_ in reversed(rows)}; M = []
 for m, t in title.items():
     n, ss = t.rsplit(', ', 1); ss = ss.split('-'); q = re.sub(r'^(Urban|Town of) ', '', re.split(r'--|-|/', n)[0]); q = {'Winston': 'Winston-Salem', 'Boise City': 'Boise', 'Barnstable Town': 'Barnstable', 'Amherst Town': 'Amherst'}.get(q, q)
