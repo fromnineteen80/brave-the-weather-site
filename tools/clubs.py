@@ -248,13 +248,19 @@ def like(x, name):
     return any(len(w) >= 4 and w not in PLAIN and w in x for w in W) or len(first) >= 3 and x.startswith(first) or re.sub(r'[^a-z0-9]', '', name.lower()) == x
 
 
+def private(a):
+    """An address with the first name of somebody in it, at its start, as a part or at its end, or one that a calendar made up."""
+    w = a.split('@')[0].lower(); names = FIRST.pattern[4:FIRST.pattern.index(')(?')].split('|')
+    return any(FIRST.match(x) for x in re.split(r'[._\d-]+', w) if x) or bool(re.search(r'\d{8}', w)) or any(len(n) > 2 and w.endswith(n) and len(w) - len(n) <= 5 for n in names) or a == 'cowgill.trail@gmail.com'
+
+
 def address(t, name, host):
     """The address that the club gives as its contact, never the one of a person."""
     t = html.unescape(U.unquote(t)); o = []
     for m in re.finditer(r'(?<![\w.+-])([\w.+-]{2,40})@((?:[\w-]+\.)+[a-z]{2,10})\b', t, re.I):
         a, d = m[1].lower(), m[2].lower(); own = host.replace('www.', '').endswith(d)
         if re.search(r'\.(?:png|jpe?g|gif|svg|webp|js|css)$', d) or re.search(r'example|domain\.com|sentry|wix|squarespace|godaddy|email\.com', d): continue
-        if FIRST.match(re.split(r'[._\d-]', a)[0]) or not (own or FREE.match(d)): continue
+        if private(a + '@' + d) or not (own or FREE.match(d)): continue
         if ROLE.match(a) and own or like(a, name): o.append((0 if ROLE.match(a) else 1, a + '@' + d))
     return min(o)[1] if o else ''
 
@@ -370,7 +376,7 @@ def main():
     if not MANY and len(new) < len(todo) * .3: raise SystemExit(f'Only {len(new)} of {len(todo)} pages answered, so the old dates stay.')
     dated = {k: v['d'] for k, v in new.items() if v['d']}
     json.dump(new, open(os.path.join(OUT, 'state.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
-    json.dump({'day': str(TODAY), 'clubs': dated, 'events': {k: v['e'] for k, v in new.items() if v['e']}, 'runs': {k: v['r'] for k, v in new.items() if v.get('r')}, 'join': {k: v['j'] for k, v in new.items() if v['j']}, 'mail': {k: v['a'] for k, v in new.items() if v.get('a')}, 'social': {k: v['p'] for k, v in new.items() if v.get('p')}, 'how': {k: v['h'] for k, v in new.items() if v.get('h')}}, open(os.path.join(OUT, 'seen.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
+    json.dump({'day': str(TODAY), 'clubs': dated, 'events': {k: v['e'] for k, v in new.items() if v['e']}, 'runs': {k: v['r'] for k, v in new.items() if v.get('r')}, 'join': {k: v['j'] for k, v in new.items() if v['j']}, 'mail': {k: v['a'] for k, v in new.items() if v.get('a') and not private(v['a'])}, 'social': {k: v['p'] for k, v in new.items() if v.get('p')}, 'how': {k: v['h'] for k, v in new.items() if v.get('h')}}, open(os.path.join(OUT, 'seen.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
     how = {}
     for v in new.values(): how[v['w']] = how.get(v['w'], 0) + 1
     print(len(C), 'clubs,', len(todo), 'with a page of their own,', len(new), 'read,', len(dated), 'with a date', how, '| no answer:', fail)
