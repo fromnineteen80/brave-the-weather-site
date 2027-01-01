@@ -67,19 +67,25 @@ for r in tab('2023_Gaz_place_national.txt'):
     if r[0] in FIPS.values(): gaz[(r[0], plain(bare(r[3])[0]))].append((r[1], (float(r[-2]), float(r[-1])), bare(r[3])[0]))
 def add(name, st, at, c, zl, kind=''):
     rows.append([name, st, at, c, zl, kind, metro(c, zl[0] if zl else (close(at, st) or [0, None])[1])]); seen[(st, plain(name))].append((at, c))
+USED = set()
 for l in open(os.path.join(H, 'post.txt'), encoding='utf-8'):
     if not l.strip(): continue
     n, a, b, z = l.rstrip('\n').split('|')[:4]; n, st = n.rsplit(', ', 1); at = (float(a), float(b)); zl = z.split()
     v = collections.Counter(ZC[x] for x in zl if x in ZC and county[ZC[x]][1] == st); g = [x for x in gaz.get((st, plain(n)), []) if miles(at, x[1]) < 25]
     have = of.get(g[0][0], []) if g else []
-    if g: n = g[0][2]   # The name as the city writes it: O'Fallon, St. Louis.
+    if g: USED.add(g[0][0])
+    if g: n, at = g[0][2], g[0][1]   # The name as the city writes it, O'Fallon or St. Louis, and its middle.
     c = v.most_common(1)[0][0] if v else None
     if have and c not in have: c = have[0]
-    add(n, st, at, c or close(at, st)[2], zl)
+    q = [zips[x] for x in zl if x in land and x in zips]; m = q and (sum(x[0] for x in q) / len(q), sum(x[1] for x in q) / len(q))
+    if not g and m and miles(at, m) > 8: at = m
+    v = [(sum((lived.get(x) or {}).values()), zips[x]) for x in zl if x in zips]; v = [x for x in v if x[0] > 300]; t = sum(x[0] for x in v)   # A city with several ZIP codes is where its people live, and not the middle of its map, which may be a lake or a bay.
+    if len(v) >= 3: at = (sum(w * x[0] for w, x in v) / t, sum(w * x[1] for w, x in v) / t)
+    add(n, st, at, c or close(at, st)[2], zl, '' if g or any(x in land for x in zl) else 'X')   # X: a bank or an office with a ZIP code of its own, or a few boxes. Nobody lives there.
 posts = len(rows)
 known = lambda st, n, at, c, d=12: any(x[1] == c or miles(at, x[0]) < d for x in seen.get((st, plain(n)), []))
 for r in tab('2023_Gaz_place_national.txt'):
-    if r[0] not in FIPS.values(): continue
+    if r[0] not in FIPS.values() or r[1] in USED: continue
     n, _ = bare(r[3]); at = (float(r[-2]), float(r[-1])); q = [c for c in of.get(r[1], []) if c in county]; c = q[0] if q else close(at, r[0])[2]
     if not known(r[0], n, at, c): add(n, r[0], at, c, [])
 cities = len(rows)
@@ -101,11 +107,12 @@ def span(z):
 w = lambda n, L: open(os.path.join(OUT, n), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
 w('places.txt', [f'{n}, {s}|{at[0]:.2f}|{at[1]:.2f}|{span(z)}|{m}|{line[c]}' + ('|' + k[0] if k else '') for n, s, at, c, z, k, m in rows])
 # The letter of the time zone: two zones with the same clock in January and in July are one.  pip install timezonefinder
-import datetime as D, zoneinfo; from timezonefinder import TimezoneFinder; TF = TimezoneFinder()
+import datetime, zoneinfo; from timezonefinder import TimezoneFinder; TF = TimezoneFinder()
 ZONES = {'E': 'America/New_York', 'C': 'America/Chicago', 'M': 'America/Denver', 'Z': 'America/Phoenix', 'P': 'America/Los_Angeles', 'A': 'America/Anchorage', 'D': 'America/Adak', 'H': 'Pacific/Honolulu'}
-offs = lambda z: [D.datetime(2027, m, 15, 12, tzinfo=D.timezone.utc).astimezone(zoneinfo.ZoneInfo(z)).utcoffset() for m in (1, 7)]
+offs = lambda z: [datetime.datetime(2027, m, 15, 12, tzinfo=datetime.timezone.utc).astimezone(zoneinfo.ZoneInfo(z)).utcoffset() for m in (1, 7)]
+FORCE = {('Navajo County', 'AZ'): 'Z', ('Coconino County', 'AZ'): 'Z'}   # Most people there live where the clock stays.
 clock = lambda lat, lon: next(k for k, z in ZONES.items() if offs(z) == offs(TF.timezone_at(lat=lat, lng=lon)))
-w('counties.txt', [f'{county[c][0]}, {county[c][1]}|{county[c][2]:.2f}|{county[c][3]:.2f}|{CM[c]}|{clock(*county[c][2:4])}' for c in order])
+w('counties.txt', [f'{county[c][0]}, {county[c][1]}|{county[c][2]:.2f}|{county[c][3]:.2f}|{CM[c]}|{FORCE.get(county[c][:2]) or clock(*county[c][2:4])}' for c in order])
 at = {(s, plain(n)): p for n, s, p, *_ in reversed(rows)}; M = []
 for m, t in title.items():
     n, ss = t.rsplit(', ', 1); ss = ss.split('-'); q = re.sub(r'^(Urban|Town of) ', '', re.split(r'--|-|/', n)[0]); q = {'Winston': 'Winston-Salem', 'Boise City': 'Boise', 'Barnstable Town': 'Barnstable', 'Amherst Town': 'Amherst'}.get(q, q)
@@ -113,6 +120,8 @@ for m, t in title.items():
     if not p: v = [county[c][2:] for c in county if CM[c] == m]; p = (sum(x[0] for x in v) / len(v), sum(x[1] for x in v) / len(v))
     if any(CM[c] == m for c in county) or any(r[6] == m for r in rows): M.append((sum(len(r[4]) + 1 for r in rows if r[6] == m), f'{t}|{p[0]:.2f}|{p[1]:.2f}|{m}'))
 w('metros.txt', [x[1] for x in sorted(M, key=lambda x: -x[0])])
+os.makedirs(os.path.join(OUT, 'zip'), exist_ok=True)   # The same by the first digit, for the search of the pages.
+for d in '0123456789': w(f'zip/{d}.txt', [f'{z}|{zips[z][0]:.2f}|{zips[z][1]:.2f}|' + (lambda c: f'{metro(c, z)}|{line[c]}')(ZC.get(z) or close(zips[z])[2]) for z in sorted(zips) if z[0] == d])
 w('tools/zips.txt', [f'{z}|{zips[z][0]}|{zips[z][1]}|' + (lambda c: f'{metro(c, z)}|{line[c]}')(ZC.get(z) or close(zips[z])[2]) for z in sorted(zips) ])
 same = [z for z in ZC if app(z) and not CT(ZC[z])]
 print(len(rows), 'towns:', posts, 'with a post office,', cities - posts, 'more cities, towns and villages,', len(rows) - cities, 'more townships;', len(county), 'counties,', len(M), 'metros,', len({r[1] for r in rows}), 'states with DC;', len(zips), 'ZIP codes')

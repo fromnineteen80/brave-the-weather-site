@@ -277,7 +277,7 @@ const by={},near={};for(const c of D.clubs){(by[c[3]]??=[]).push(c);(near[c[2]]?
 const order=s=>[...near[s]||[]].sort((a,b)=>by[b].length-by[a].length||(D.metros[a]<D.metros[b]?-1:1)),sum=s=>order(s).reduce((n,k)=>n+by[k].length,0),names=Object.entries(D.states).sort((a,b)=>a[1]<b[1]?-1:1);
 const n=(x,one)=>x+' '+one+(x==1?'':'s');
 const map=(s,k=1)=>`<svg class="map" viewBox="0 0 160 104" aria-hidden="true"><path d="${D.maps[s].d}"/>${order(s).filter(m=>D.maps[s].p[m]).map(m=>{const p=D.maps[s].p[m];return`<circle data-m="${m}" cx="${p[0]}" cy="${p[1]}" r="${(Math.min(9,2.1+Math.sqrt(by[m].length)*.95)*k).toFixed(1)}"/>`}).join('')}</svg>`;
-$('states').innerHTML=names.map(([s,t])=>{const m=order(s).length,c=sum(s);return`<button class="state white" id="${s}" data-s="${s}"><b>${t}<i class="go"></i></b>${map(s)}${m?`<span class="nums"><span><i>${c}</i>${c==1?'run club':'run clubs'}</span><span><i>${m}</i>${m==1?'metro':'metros'}</span></span>`:'<span class="none">No clubs yet. Send us yours.</span>'}</button>`}).join('');
+const tiles=()=>$('states').innerHTML=names.map(([s,t])=>{const m=order(s).length,c=sum(s);return`<button class="state white" id="${s}" data-s="${s}"><b>${t}<i class="go"></i></b>${map(s)}${m?`<span class="nums"><span><i>${c}</i>${c==1?'run club':'run clubs'}</span><span><i>${m}</i>${m==1?'metro':'metros'}</span></span>`:'<span class="none">No clubs yet. Send us yours.</span>'}</button>`}).join('');tiles();
 const a=(u,i,t,n)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(t+', '+n)}" title="${t}">${i}</a>`:'';
 D.clubs.forEach((c,i)=>{c[13]??='';c[14]=i});
 /* A place opens in the map: the one of Apple on its own devices, else Google Maps. Directions start where the visitor is, so they show only after the visitor shared the location. */
@@ -305,7 +305,7 @@ function club(c){
   const info=line("To take part",w=="up"?"Just show up":w=="first"?"Join first":"")+line("Email",c[5]&&`<a href="mailto:${esc(c[5])}">${esc(c[5])}</a>`)+line("Website",c[4]&&link(c[4],esc(bare(c[4])),"Website of "+c[0]))+line("Follow",soc.length&&`<span class="so">${soc.map(x=>a(...x,c[0])).join("")}</span>`)+line("Last updated",when),acts=(u?link(u,"Join the Club").replace("<a ",'<a class="act" '):"")||(c[4]?link(c[4],"Visit Website").replace("<a ",'<a class="act" '):"");
   $("club").innerHTML=`<div class="top"><button id="out" aria-label="Back"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M164.24,203.76a6,6,0,1,1-8.48,8.48l-80-80a6,6,0,0,1,0-8.48l80-80a6,6,0,0,1,8.48,8.48L88.49,128Z"/></svg></button><h1>${esc(c[0])}</h1></div><p class="d">${esc(c[1])}, ${US[c[2]]||c[2]}${spot()?" · "+away(far(all[c[14]],place)):""}</p><div class="cg"><div>${runs}${ev}</div><section class="white"><h2>About the club</h2>${info||'<p class="no">We have no links for this club yet.</p>'}${acts?`<div class="acts">${acts}</div>`:""}</section></div>`;
   if(!Y.length){const h=location.hash;towns().then(()=>{if(Y.length&&location.hash==h)club(c)})}
-  $("out").onclick=()=>from?history.back():location.hash="";
+  $("out").onclick=()=>{if(from)return history.back();history.replaceState(null,"",location.pathname);go()};
 }
 // The address says where we are: #AZ is a state and #46060 a metro. #AZ-46060 also knows the way back.
 let last=0,from=null,was0={};const CK=new Map(D.clubs.map(c=>[ck(c),c]));
@@ -314,9 +314,9 @@ document.addEventListener('click',e=>{const k=e.target.closest('.cr')?.dataset.c
 function open1(k){was0={h:location.hash,y:scrollY,t:$('cl').querySelector('.scroll')?.scrollTop||0};if(!location.hash)last=scrollY;from=1;location.hash='club/'+k}
 const main=k=>Object.keys(near).filter(s=>D.states[s]&&near[s].has(k)).sort((a,b)=>by[k].filter(c=>c[2]==b).length-by[k].filter(c=>c[2]==a).length)[0];
 const wide=matchMedia('(min-width:700px) and (min-height:600px)'),search=document.querySelector('.find'),home=search.parentNode;
-$('names').innerHTML=names.map(([s,t])=>`<button data-s="${s}">${t}<span>${sum(s)||''}</span></button>`).join('');
+const side=()=>$('names').innerHTML=names.map(([s,t])=>`<button data-s="${s}">${t}<span>${sum(s)||''}</span></button>`).join('');side();
 $('names').onclick=e=>{const k=e.target.closest('button')?.dataset.s;if(k)location.hash=k};
-function go(){const one=location.hash.startsWith('#club/')&&CK.get(decodeURIComponent(location.hash.slice(6)));$('club').hidden=!one;document.title=(one?one[0]:'Run Clubs')+' | Brave The Weather';
+function go(){const one=location.hash.startsWith('#club/')&&CK.get(decodeURIComponent(location.hash.slice(6)));$('club').hidden=!one;if(!one)from=null;document.title=(one?one[0]:'Run Clubs')+' | Brave The Weather';
 if(one){const new1=$('club').dataset.k!=ck(one)||$('home').hidden==false||$('page').hidden==false;$('club').dataset.k=ck(one);$('home').hidden=$('page').hidden=true;document.body.classList.add('flow');club(one);if(new1)scrollTo(0,0);return}
 const h=location.hash.slice(1),[s,m]=/^\d/.test(h)?[main(h),h]:h.split('-'),ok=D.states[s],was=!$('home').hidden;$('home').hidden=!!ok;$('page').hidden=!ok;document.body.classList.toggle('flow',!ok);
 ok&&wide.matches?$('slot').append(search):home.prepend(search);
@@ -335,7 +335,7 @@ wide.addEventListener('change',go);
 $('states').onclick=e=>{const b=e.target.closest('.state');if(b){last=scrollY;location.hash=b.dataset.s}};onhashchange=go;
 /* The search works as on Races: a ZIP code, city, county, metro or state moves the place, and both pages keep the same one. A run club opens. */
 const MILES=[10,25,50,100,150,200],keep={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const plain=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f'’.]/g,"").replace(/\bst\b|\bsaint\b/g,"saint").replace(/[^a-z0-9]+/g," ").trim();
+const plain=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f'’.]/g,"").replace(/\bst\b|\bsaint\b/g,"saint").replace(/\bft\b/g,"fort").replace(/\bmt\b/g,"mount").replace(/[^a-z0-9]+/g," ").trim();
 let place=keep.get("race-place",null),miles=keep.get("race-miles",100),many=12,hits=[],at=0;if(!MILES.includes(miles))miles=100;
 const far=(r,p)=>{const t=Math.PI/180,a=(r.lat-p.lat)*t,b=(r.lon-p.lon)*t,x=Math.sin(a/2)**2+Math.cos(r.lat*t)*Math.cos(p.lat*t)*Math.sin(b/2)**2;return 3958.8*2*Math.asin(Math.sqrt(x))};
 const away=d=>{const m=Math.round(d);return m<1?"Under 1 mile away":m+(m==1?" mile away":" miles away")};
@@ -348,7 +348,9 @@ function menu(box,face,name,items,now,go,cls="",face2=""){
 const shut=()=>document.querySelectorAll("main .menu").forEach(m=>{m.hidden=true;m.previousElementSibling.setAttribute("aria-expanded",false)});
 document.addEventListener("click",e=>{shut();if(!e.target.closest(".find"))list(false)});
 document.addEventListener("keydown",e=>{if(e.key=="Escape"){shut();list(false)}});
-const all=D.clubs.map((c,i)=>({name:c[0],city:c[1],st:c[2],m:c[3],lat:c[10],lon:c[11],c:c[12],i,row:c,key:plain(c[0]),find:" "+plain(c[0]+" "+c[1]+" "+c[2])}));
+const entry=(c,i)=>({name:c[0],city:c[1],st:c[2],m:c[3],lat:c[10],lon:c[11],c:c[12],i,row:c,key:plain(c[0]),find:" "+plain(c[0]+" "+c[1]+" "+c[2]+" "+(D.states[c[2]]||""))}),all=D.clubs.map(entry);
+/* The clubs that the nightly sweep found. They are like all others, and the page counts them too. */
+function found(L,M){for(const c of L){const k=ck(c);if(CK.has(k)||!D.states[c[2]]&&c[2]!="DC")continue;const i=D.clubs.push(c)-1;c[13]??="";c[14]=i;CK.set(k,c);(by[c[3]]??=[]).push(c);(near[c[2]]??=new Set).add(c[3]);D.metros[c[3]]??=M[c[3]]||c[1];all.push(entry(c,i))}$('st').dataset.s='';tiles();side()}
 function around(){
   $("near").hidden=$("close").hidden=!place;if(!place)return;
   chipMenu($("near"),`<svg viewBox='0 0 256 256' aria-hidden='true'><path d='M128,66a38,38,0,1,0,38,38A38,38,0,0,0,128,66Zm0,64a26,26,0,1,1,26-26A26,26,0,0,1,128,130Zm0-112a86.1,86.1,0,0,0-86,86c0,30.91,14.34,63.74,41.47,94.94a252.32,252.32,0,0,0,41.09,38,6,6,0,0,0,6.88,0,252.32,252.32,0,0,0,41.09-38c27.13-31.2,41.47-64,41.47-94.94A86.1,86.1,0,0,0,128,18Zm0,206.51C113,212.93,54,163.62,54,104a74,74,0,0,1,148,0C202,163.62,143,212.93,128,224.51Z'/></svg><span>${esc(chipText())}</span><svg class='ud' viewBox='0 0 20 20' aria-hidden='true'><path d='M6 7.5L10 3.5l4 4M6 12.5l4 4 4-4'/></svg>`,()=>{many=12;around()});
@@ -364,11 +366,12 @@ const how=()=>sort==0&&!spot()?1:sort;
 function sorted(L){const h=how(),d=new Map(h==0?L.map(c=>[c,Math.round(far(all[c[14]],place))]):[]);return[...L].sort((a,b)=>(h==0?d.get(a)-d.get(b)||(b[13]>a[13])-(b[13]<a[13]):h==2?(b[13]>a[13])-(b[13]<a[13]):0)||a[14]-b[14])}
 function sortMenu(box,done){const O=ORDER.map((t,i)=>i).filter(i=>i||spot());if(O.length<2){box.innerHTML='';return}menu(box,`<span>${ORDER[how()]}</span><svg class="ud" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 7.5L10 3.5l4 4M6 12.5l4 4 4-4"/></svg>`,"Sort by",O.map(i=>ORDER[i]),O.indexOf(how()),i=>{sort=O[i];keep.set("club-sort",sort);many=12;done()},"r")}
 /* What the daily sweep found (tools/clubs.py). The list is there without it, and it comes in place. When a club last changed its website is on the page of the club, and a list can go by it. */
-fetch(window.SEEN||"https://raw.githubusercontent.com/fromnineteen80/brave-the-weather-site/clubs-data/seen.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{for(const c of D.clubs){const x=d.clubs[c[2]+"/"+c[0].toLowerCase().replaceAll("&","and").replaceAll("saint","st").replace(/[^a-z0-9]/g,"")];if(x&&x>c[13])c[13]=x}Object.assign(X,{runs:d.runs||{},events:d.events||{},join:d.join||{},how:d.how||{},ok:1});for(const k of d.dead||[]){const c=CK.get(k);if(c)c[4]=""}for(const k of d.hide||[]){const c=CK.get(k),L=c&&by[c[3]];if(L?.includes(c)){L.splice(L.indexOf(c),1);all.splice(all.findIndex(x=>x.row==c),1,{...all[c[14]],find:"",m:"",c:-1,st:"",lat:0,lon:0})}}for(const c of D.clubs){const k=ck(c),o=d.social?.[k]||{};c[5]||=d.mail?.[k]||"";["i","f","s","x"].forEach((p,i)=>c[6+i]||=o[p]||"")}0;around();if(location.hash){const e=$("cl").querySelector(".scroll"),t=e?.scrollTop,y=scrollY;go();if(e)$("cl").querySelector(".scroll").scrollTop=t;scrollTo(0,y)}}).catch(()=>{});
+fetch(window.SEEN||"https://raw.githubusercontent.com/fromnineteen80/brave-the-weather-site/clubs-data/seen.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{found(d.new||[],d.metros||{});for(const c of D.clubs){const x=d.clubs[c[2]+"/"+c[0].toLowerCase().replaceAll("&","and").replaceAll("saint","st").replace(/[^a-z0-9]/g,"")];if(x&&x>c[13])c[13]=x}Object.assign(X,{runs:d.runs||{},events:d.events||{},join:d.join||{},how:d.how||{},ok:1});for(const k of d.dead||[]){const c=CK.get(k);if(c)c[4]=""}for(const k of d.hide||[]){const c=CK.get(k),L=c&&by[c[3]];if(L?.includes(c)){L.splice(L.indexOf(c),1);all.splice(all.findIndex(x=>x.row==c),1,{...all[c[14]],find:"",m:"",c:-1,st:"",lat:0,lon:0})}}for(const c of D.clubs){const k=ck(c),o=d.social?.[k]||{};c[5]||=d.mail?.[k]||"";["i","f","s","x"].forEach((p,i)=>c[6+i]||=o[p]||"")}0;around();if(location.hash){const e=$("cl").querySelector(".scroll"),t=e?.scrollTop,y=scrollY;go();if(e)$("cl").querySelector(".scroll").scrollTop=t;scrollTo(0,y)}}).catch(()=>{});
 /* Places. The same lines stand on Races and on Run Clubs, and both pages keep the same place, miles and area.
    Every city, town, township and ZIP code knows its county, its metro (the full name of its CBSA, which may cross state lines) and its state. */
 const US = "AL,Alabama,AK,Alaska,AZ,Arizona,AR,Arkansas,CA,California,CO,Colorado,CT,Connecticut,DE,Delaware,DC,District of Columbia,FL,Florida,GA,Georgia,HI,Hawaii,ID,Idaho,IL,Illinois,IN,Indiana,IA,Iowa,KS,Kansas,KY,Kentucky,LA,Louisiana,ME,Maine,MD,Maryland,MA,Massachusetts,MI,Michigan,MN,Minnesota,MS,Mississippi,MO,Missouri,MT,Montana,NE,Nebraska,NV,Nevada,NH,New Hampshire,NJ,New Jersey,NM,New Mexico,NY,New York,NC,North Carolina,ND,North Dakota,OH,Ohio,OK,Oklahoma,OR,Oregon,PA,Pennsylvania,RI,Rhode Island,SC,South Carolina,SD,South Dakota,TN,Tennessee,TX,Texas,UT,Utah,VT,Vermont,VA,Virginia,WA,Washington,WV,West Virginia,WI,Wisconsin,WY,Wyoming".split(",").reduce((o, x, i, a) => (i % 2 || (o[x] = a[i + 1]), o), {});
 const SL = Object.entries(US).map(([s, name]) => ({ k: "state", name, s, key: plain(name) }));
+const LONGEST = [...SL].sort((a, b) => b.key.length - a.key.length);   // West Virginia before Virginia.
 let world = null, C = [], Y = [], MM = [], MC = {};
 const load = f => fetch(f).then(r => { if (!r.ok) throw 0; return r.text() }).then(t => t.trim().split("\n").map(l => l.split("|")));
 const towns = () => world ??= Promise.all(["places.txt", "counties.txt", "metros.txt"].map(load)).then(([a, b, c]) => {
@@ -377,7 +380,10 @@ const towns = () => world ??= Promise.all(["places.txt", "counties.txt", "metros
   C = a.map(([name, lat, lon, z, m, c, t]) => ({ k: "city", name, lat: +lat, lon: +lon, z: z && z.split(" ").map(x => [x.slice(0, 5), x[5] ? x.slice(0, 3) + x.slice(6) : x]), m, c: +c, s: name.slice(-2), key: plain(name), t }));
   if (place && !place.k) { const o = closest(place); if (o) { settle(pin({ ...o, k: /^\d/.test(place.name) ? "zip" : "city", name: place.auto ? o.name : place.name, lat: place.lat, lon: place.lon }, place.auto)); bar() } }
   return C }).catch(() => (world = null, []));
-const closest = p => C.reduce((a, b) => { if (!b.z || Math.abs(b.lat - p.lat) > 2 || Math.abs(b.lon - p.lon) > 3) return a; const d = far(b, p); return d < a[0] ? [d, b] : a }, [1e9, null])[1];
+/* An X marks a ZIP code of a bank or an office, where nobody lives. */
+const closest = p => C.reduce((a, b) => { if (!b.z || b.t == "X" || Math.abs(b.lat - p.lat) > 2 || Math.abs(b.lon - p.lon) > 3) return a; const d = far(b, p); return d < a[0] ? [d, b] : a }, [1e9, null])[1];
+/* A ZIP code has a middle, a county and a metro of its own, which are not always the ones of its city. */
+const exact = async p => { if (p.k != "zip") return p; try { const l = (await load(`zip/${p.name[0]}.txt`)).find(x => x[0] == p.name); return l ? { ...p, lat: +l[1], lon: +l[2], m: l[3], c: +l[4] } : p } catch { return p } };
 /* What a place keeps, so that the next visit shows it at once. */
 const pin = (o, auto) => ({ k: o.k, name: o.name, lat: o.lat, lon: o.lon, s: o.s, ...(o.k != "state" && MC[o.m] ? { m: o.m, mn: MC[o.m].name } : {}), ...((o.k == "city" || o.k == "zip" || o.k == "county") && Y[o.c] ? { c: o.c, cn: Y[o.c].name } : {}), ...(/^(county|metro|state)$/.test(o.k) ? { in: o.k } : {}), ...(auto ? { auto: 1 } : {}) });
 const settle = p => { place = p; keep.set("race-place", p); keep.set("race-any", null) };
@@ -395,16 +401,17 @@ function chipMenu(box, face, done) {
 function spots(v) {
   if (/^\d{2,5}(-\d*)?$/.test(v)) { const z = v.replace(/\D/g, "").slice(0, 5), P = []; const lo = z.padEnd(5, "0"), hi = z.padEnd(5, "9"); for (const c of C) if (c.z) for (const [a, b] of c.z) if (a <= hi && b >= lo) for (let n = +(a < lo ? lo : a); n <= +(b > hi ? hi : b) && P.length < 400; n++) P.push({ ...c, k: "zip", name: String(n).padStart(5, "0"), side: c.name }); return P.sort((a, b) => a.name - b.name).slice(0, 6) }
   let q = plain(v).replace(/ (metro|metro area|metropolitan area)$/, ""); if (!q) return []; const metro = q != plain(v), county = / (county|parish|borough)\b/.test(q);
-  for (const s of SL) if (q.endsWith(" " + s.key)) { const b = q.slice(0, -s.key.length - 1); if (b) q = b + " " + s.s.toLowerCase(); break }
-  const top = (L, k, side) => { const ex = [], on = []; for (const c of L) if (c.key.startsWith(q)) (c.key == q || c.key[q.length] == " " && c.key.length <= q.length + 3 ? ex : on).push(c); on.sort((a, b) => !!a.t - !!b.t); return [...ex, ...on].slice(0, k).map(c => ({ ...c, side: side || (c.t ? "Township" : "City") + " · " + Y[c.c].name.slice(0, -4) })) };
+  if (!SL.some(s => s.key == q)) for (const s of LONGEST) if (q.endsWith(" " + s.key)) { const b = q.slice(0, -s.key.length - 1); if (b) q = b + " " + s.s.toLowerCase(); break }
+  const top = (L, k, side) => { const ex = [], on = []; for (const c of L) if (c.key.startsWith(q)) (c.key == q || c.key[q.length] == " " && c.key.length <= q.length + 3 ? ex : on).push(c); on.sort((a, b) => !!a.t - !!b.t); ex.sort((a, b) => !!a.t - !!b.t); return [...ex, ...on].slice(0, k).map(c => ({ ...c, side: side || (c.t == "T" ? "Township" : "City") + " · " + Y[c.c].name.slice(0, -4) })) };
   const M = MM.filter(m => (" " + m.key).includes(" " + q)).sort((a, b) => b.key.startsWith(q) - a.key.startsWith(q)).slice(0, metro ? 8 : county ? 0 : 3).map(m => ({ ...m, side: "Metro" }));
   if (metro) return M;
-  return [...top(SL, 2, "State"), ...top(C, county ? 2 : 4), ...top(Y, county ? 7 : 2, "County"), ...M];
+  const two = q.length == 2 ? SL.filter(s => s.s.toLowerCase() == q).map(s => ({ ...s, side: "State" })) : [];
+  return [...two, ...top(SL, 2, "State").filter(s => !two.some(t => t.s == s.s)), ...top(C, county ? 2 : 4), ...top(Y, county ? 7 : 2, "County"), ...M];
 }
 /* The place of the visitor, if the browser may tell it: the closest city, with its county, metro and state ready in the menu. What they picked themselves stays. */
 async function here(h, now) {
   if (!now && (place && !place.auto || keep.get("race-any", null))) return;
-  await towns(); const o = closest(h); if (!o) return;
+  await towns(); const o = closest(h); if (!o) { if (place?.auto) { place = null; keep.set("race-place", null); moveTo(now) } return }
   if (!now && place?.auto && place.k && place.name == o.name) return;
   const was = place?.in; settle(pin({ ...o, lat: h.lat, lon: h.lon }, 1)); if (was && !now) place.in = was; moveTo(now);
 }
@@ -412,7 +419,7 @@ let dayNow = btwNow().day; function newDay() { dayNow = btwNow().day; if (locati
 /* The time zone of a county, by its letter in counties.txt. */
 const TZ = { E: "America/New_York", C: "America/Chicago", M: "America/Denver", Z: "America/Phoenix", P: "America/Los_Angeles", A: "America/Anchorage", D: "America/Adak", H: "Pacific/Honolulu" };
 /* The location of the visitor gives their time zone. Without one the zone of the browser counts again. */
-addEventListener("btw-here", async e => { await towns(); const o = closest(e.detail), z = o && TZ[Y[o.c].z]; if (z) { keepZone(z) } });
+addEventListener("btw-here", async e => { await towns(); const o = closest(e.detail), z = o && TZ[Y[o.c].z]; keepZone(z || null) });
 navigator.permissions?.query({ name: "geolocation" }).then(p => { const f = () => { if (p.state == "denied") keepZone(null) }; f(); p.onchange = f }).catch(() => {});
 function keepZone(z) { try { if ((localStorage.getItem("btw-zone") || null) == z) return; z ? localStorage.setItem("btw-zone", z) : localStorage.removeItem("btw-zone") } catch { return } newDay() }
 /* The name of a zone, such as MT, when its clock is not the one of the visitor that day. */
@@ -436,14 +443,14 @@ function list(open){
   if(open)u.innerHTML=hits.map((h,i)=>`<li role="option" id="hit${i}" aria-selected="${i==at}" data-i="${i}"><b>${esc(h.p?h.p.name:h.r.name)}</b><span>${esc(h.p?h.p.side:h.r.city+", "+h.r.st)}</span></li>`).join("")||`<li class="none">${C.length?"Nothing found":"Looking for places"}</li>`;
   open&&hits.length?q.setAttribute("aria-activedescendant","hit"+at):q.removeAttribute("aria-activedescendant");
 }
-function choose(h){
+async function choose(h){
   if(!h)return;list(false);q.value="";q.blur();
   if(h.r)return open1(ck(h.r.row));
-  settle(pin(h.p));many=12;around();top0();
+  settle(pin(await exact(h.p)));many=12;around();top0();
 }
 /* Back to the first page, at its top. */
 function top0(){last=0;if(location.hash)location.hash="";scrollTo(0,0)}
-q.oninput=look;
+q.oninput=look;q.onfocus=()=>{if(q.value.trim())look()};q.closest(".find").addEventListener("focusout",e=>{if(e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget))list(false)});
 q.onkeydown=e=>{if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();if(hits.length&&!$("hits").hidden){at=(at+(e.key=="ArrowDown"?1:hits.length-1))%hits.length;list(true);$("hit"+at).scrollIntoView({block:"nearest"})}}else if(e.key=="Enter"&&!$("hits").hidden){e.preventDefault();choose(hits[at])}};
 $("hits").onclick=e=>choose(hits[e.target.closest("li")?.dataset.i]);
 around();
@@ -463,7 +470,7 @@ const got=h=>{streets(h);dispatchEvent(new CustomEvent("btw-here",{detail:h}))};
 /* The browser itself asks. After a no the page never asks by itself again, only when the visitor taps the arrow in the search. */
 const ask=()=>new Promise(done=>{if(!navigator.geolocation)return done(null);navigator.geolocation.getCurrentPosition(p=>{const h={lat:+p.coords.latitude.toFixed(2),lon:+p.coords.longitude.toFixed(2)};write(KEY,h);got(h);done(h)},()=>{write(ASKED,1);done(null)},{maximumAge:36e5,timeout:15e3})});
 const h=read(KEY);window.btwHere=h;window.btwAsk=ask;
-if(h){got(h);navigator.permissions?.query({name:"geolocation"}).then(s=>{if(s.state=="granted")ask()}).catch(()=>{})}
+if(h){/* After a no the old place is forgotten. */const go=s=>{if(s=="denied"){window.btwHere=null;try{localStorage.removeItem(KEY)}catch{}return}got(h);if(s=="granted")ask()};navigator.permissions?navigator.permissions.query({name:"geolocation"}).then(s=>go(s.state),()=>go("")):go("")}
 else if(!read(ASKED)){const f=document.getElementById("features");
  if(document.getElementById("mon")||document.getElementById("states"))ask();
  else if(f)new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();ask()}},{rootMargin:"0px 0px -45% 0px"}).observe(f)}

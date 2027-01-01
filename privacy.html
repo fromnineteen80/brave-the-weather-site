@@ -209,7 +209,7 @@ const got=h=>{streets(h);dispatchEvent(new CustomEvent("btw-here",{detail:h}))};
 /* The browser itself asks. After a no the page never asks by itself again, only when the visitor taps the arrow on Races. */
 const ask=()=>new Promise(done=>{if(!navigator.geolocation)return done(null);navigator.geolocation.getCurrentPosition(p=>{const h={lat:+p.coords.latitude.toFixed(2),lon:+p.coords.longitude.toFixed(2)};write(KEY,h);got(h);done(h)},()=>{write(ASKED,1);done(null)},{maximumAge:36e5,timeout:15e3})});
 const h=read(KEY);window.btwHere=h;window.btwAsk=ask;
-if(h){got(h);navigator.permissions?.query({name:"geolocation"}).then(s=>{if(s.state=="granted")ask()}).catch(()=>{})}
+if(h){/* After a no the old place is forgotten. */const go=s=>{if(s=="denied"){window.btwHere=null;try{localStorage.removeItem(KEY)}catch{}return}got(h);if(s=="granted")ask()};navigator.permissions?navigator.permissions.query({name:"geolocation"}).then(s=>go(s.state),()=>go("")):go("")}
 else if(!read(ASKED)){const f=document.getElementById("features");
  if(document.getElementById("mon"))ask();
  else if(f)new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();ask()}},{rootMargin:"0px 0px -45% 0px"}).observe(f)}

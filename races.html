@@ -287,14 +287,14 @@ const keep = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d
 const pad = n => String(n).padStart(2, "0"), iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()), at = s => new Date(+s.slice(0, 4), s.slice(5, 7) - 1, +s.slice(8, 10));
 const say = (s, o) => at(s).toLocaleDateString("en-US", o), short = s => say(s, { weekday: "short", month: "short", day: "numeric" }), brief = s => say(s, { month: "short", day: "numeric" });
 const clock = t => { if (!t) return ""; const [h, m] = t.split(":"); return (h % 12 || 12) + (m == "00" ? "" : ":" + m) + (h < 12 ? " AM" : " PM") };
-const plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f'’.]/g, "").replace(/\bst\b|\bsaint\b/g, "saint").replace(/[^a-z0-9]+/g, " ").trim();
+const plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f'’.]/g, "").replace(/\bst\b|\bsaint\b/g, "saint").replace(/\bft\b/g, "fort").replace(/\bmt\b/g, "mount").replace(/[^a-z0-9]+/g, " ").trim();
 /* A price in the green of the app. */
 const usd = n => n == null ? "" : `<i class="usd">${cost(n)}</i>`;
 const cost = n => n == null ? "" : n === 0 ? "Free" : "$" + (n % 1 ? n.toFixed(2) : n);
-let full = false, moved = false, all = [], zones = [], place = keep.get("race-place", null), miles = keep.get("race-miles", 100), kinds = keep.get("race-dist", []).filter(i => i >= 0 && i < DIST.length), types = keep.get("race-type", []).filter(i => i == 0 || i == 1), kid = [0, 1, 2].includes(keep.get("race-kid", 1)) ? keep.get("race-kid", 1) : 1, month = null, day = null, many = 10, hits = [], pick = 0, picked = 0;
+let full = false, moved = false, every = [], all = [], zones = [], place = keep.get("race-place", null), miles = keep.get("race-miles", 100), kinds = keep.get("race-dist", []).filter(i => i >= 0 && i < DIST.length), types = keep.get("race-type", []).filter(i => i == 0 || i == 1), kid = [0, 1, 2].includes(keep.get("race-kid", 1)) ? keep.get("race-kid", 1) : 1, month = null, day = null, many = 10, hits = [], pick = 0, picked = 0;
 if (!MILES.includes(miles)) miles = 100;
 let today = btwNow().day;
-function newDay() { const d = btwNow().day; if (d == today) return; today = d; all = all.filter(r => r.date >= today); if (month && month < today.slice(0, 7)) month = today.slice(0, 7); if (day && day < today) day = null; if (ready) draw() }
+function newDay() { const d = btwNow().day; if (d == today) return; today = d; all = every.filter(r => r.date >= today); if (month && month < today.slice(0, 7)) month = today.slice(0, 7); if (day && day < today) day = null; if (ready) draw() }
 /* 1: a phone, one thing at a time. 2: two panes. 3: three panes. */
 const wide2 = matchMedia("(min-width:700px) and (min-height:600px)"), wide3 = matchMedia("(min-width:1100px) and (min-height:600px)"), panes = () => wide3.matches ? 3 : wide2.matches ? 2 : 1;
 let shown = null, fixed = false;
@@ -310,8 +310,8 @@ const far = (r, p) => { const t = Math.PI / 180, a = (r.lat - p.lat) * t, b = (r
 const away = r => { if (!spot()) return ""; const m = Math.round(far(r, place)); return m < 1 ? "Under 1 mile away" : m + (m == 1 ? " mile away" : " miles away") };
 /* An event often has many races, and it counts as everything it has. Its color: red when any race is longer than a marathon; orange for any other trail run; then yellow with a marathon, teal with a half marathon or anything from there up to a marathon, purple with a team relay, and blue for the rest. In a relay nobody runs the whole way, so its distance does not count. A day has the highest color of its races. */
 const words = e => e[0] + " " + (e[6] || ""), relay = e => /relay/i.test(words(e)), trail = r => !!r.reg.t;
-const hours = e => !relay(e) && (/\b([6-9]|[1-9]\d) hours?\b|backyard|last \w+ standing/i.test(words(e)) || !e[2] && /\bultra\b/i.test(words(e)));
-const kind = (i, e) => i == 12 ? hours(e) : isDist(i, e[2]), runs = (r, i) => r.ev.some(e => !relay(e) && kind(i, e));
+const hours = (e, r) => !relay(e) && (/\b([6-9]|[1-9]\d) hours?\b|backyard|last \w+ standing/i.test(words(e)) || r && r.ev.length == 1 && /backyard|last \w+ standing/i.test(r.name) || !e[2] && /\bultra\b/i.test(words(e)));
+const kind = (i, e, r) => i == 12 ? hours(e, r) : isDist(i, e[2]), runs = (r, i) => r.ev.some(e => !relay(e) && kind(i, e, r));
 const rank = r => r.rank ??= [9, 10, 11, 12].some(i => runs(r, i)) ? 5 : trail(r) ? 2 : runs(r, 8) ? 4 : runs(r, 6) || runs(r, 7) ? 3 : r.ev.some(relay) ? 1 : 0;
 const TONE = ["", "relay", "trail", "half", "long", "ultra"], KEY = [["long", "26m only"], ["half", "13.1m included"], ["", "Under 13.1m"], ["trail", "Trail"], ["relay", "Relay"], ["ultra", "Ultra"]];
 /* The cup; for a trail run the trail shoe of the app, flat and from the side; and for a relay the team. */
@@ -394,9 +394,9 @@ function draw() {
   when = "in " + first.toLocaleDateString("en-US", { month: "long" }); }
   L = sorted(L); if (order() && fixed && shown) many = Math.max(many, L.indexOf(shown) + 1); byMenu();
   plot(day ? M.filter(r => r.date == day) : view == "month" ? here : M.filter(r => { const [a, b] = span(from || today); return r.date >= a && r.date <= b }));
-  if (panes() == 3 && !fixed && !L.includes(shown) && (shown || L.length)) { shown = L[0] || null; paint(); return draw() }
+  if (panes() == 3 && !fixed && !(view == "month" && !day && here.length ? here : L).includes(shown) && (shown || L.length)) { shown = (view == "month" && !day && here.length ? sorted(here) : L)[0] || null; paint(); return draw() }
   $("rows").innerHTML = L.slice(0, many).map(r => { const own = (kid > 1 || kid && r.only) && !kinds.length, E = own ? r.kids : picky() && r.ev.some(fits) ? r.ev.filter(fits) : r.ev, every = !own && picky() && (() => { const on = new Set(E.map(e => e[0])); return [...on].map(x => on.size < new Set(r.ev.map(e => e[0])).size ? `<strong>${esc(x)}</strong>` : esc(x)).concat([...new Set(r.ev.map(e => e[0]))].filter(x => !on.has(x)).map(esc)).join(", ") })(), w = own ? [E[0][0], E[0][3] && (/^\d+ to/.test(E[0][3]) ? "ages " : "") + E[0][3], E.length > 1 && (E.length - 1) + " more"].filter(Boolean).join(", ") : (N => N.slice(0, 2).join(", ") + (N.length > 2 ? " and more" : ""))([...new Set(E.map(e => e[0]))]), t = (own ? r.kids : E).map(e => e[1]).filter(Boolean).sort()[0];
-    return `<button class="race-row ${TONE[rank(r)]}${shown == r && panes() == 3 ? " at" : ""}" data-r="${r.key}">${icon(r)}<div><b>${esc(r.name)}</b>${[order() == 2 && fee(r) < 1e9 && usd(fee(r)), short(r.date), clock(t), every || esc(w), kid && !own && r.kids && !/kid|youth|child/i.test(w) && "Kids race"].filter(Boolean).join(" · ")}</div><em>${esc(r.city)}, ${r.st}${spot() ? `<br><s> · </s>${away(r)}` : ""}</em><i class="go"></i></button>` }).join("") + (L.length > many ? `<button class="more" id="more">Show more</button>` : "") || (full || local ? "" : WAIT) || `<p class="empty">${all.length ? (place ? "No races here " + when + (place.in ? ". Try another area or date." : ". Try more miles or another date.") : "No races " + when + ".") : "The races did not load. Try again in a minute."}</p>`;
+    return `<button class="race-row ${TONE[rank(r)]}${shown == r && panes() == 3 ? " at" : ""}" data-r="${r.key}">${icon(r)}<div><b>${esc(r.name)}</b>${[order() == 2 && fee(r) < 1e9 && usd(fee(r)), short(r.date), clock(t), every || esc(w), kid && !own && r.kids && !/kid|youth|child/i.test(w) && "Kids race"].filter(Boolean).join(" · ")}</div><em>${esc(r.city)}, ${r.st}${spot() ? `<br><s> · </s>${away(r)}` : ""}</em><i class="go"></i></button>` }).join("") + (L.length > many ? `<button class="more" id="more">Show more</button>` : "") || (full || local ? "" : WAIT) || `<p class="empty">${all.length ? (place ? !M.length ? "No races here yet. " + (picky() || kid > 1 ? "Try fewer filters" : place.in ? "Try another area" : "Try more miles") + "." : "No races here " + when + (place.in ? ". Try another area or date." : ". Try more miles or another date.") : "No races " + when + ".") : "The races did not load. Try again in a minute."}</p>`;
 }
 const WAIT = `<div class="race-row wait"><div><i></i><i></i></div></div>`.repeat(7);
 /* The map under the calendar: every race of the days in view, in the colors of the calendar. */
@@ -441,6 +441,7 @@ $("rows").addEventListener("scroll", () => { const e = $("rows"), b = $("more");
    Every city, town, township and ZIP code knows its county, its metro (the full name of its CBSA, which may cross state lines) and its state. */
 const US = "AL,Alabama,AK,Alaska,AZ,Arizona,AR,Arkansas,CA,California,CO,Colorado,CT,Connecticut,DE,Delaware,DC,District of Columbia,FL,Florida,GA,Georgia,HI,Hawaii,ID,Idaho,IL,Illinois,IN,Indiana,IA,Iowa,KS,Kansas,KY,Kentucky,LA,Louisiana,ME,Maine,MD,Maryland,MA,Massachusetts,MI,Michigan,MN,Minnesota,MS,Mississippi,MO,Missouri,MT,Montana,NE,Nebraska,NV,Nevada,NH,New Hampshire,NJ,New Jersey,NM,New Mexico,NY,New York,NC,North Carolina,ND,North Dakota,OH,Ohio,OK,Oklahoma,OR,Oregon,PA,Pennsylvania,RI,Rhode Island,SC,South Carolina,SD,South Dakota,TN,Tennessee,TX,Texas,UT,Utah,VT,Vermont,VA,Virginia,WA,Washington,WV,West Virginia,WI,Wisconsin,WY,Wyoming".split(",").reduce((o, x, i, a) => (i % 2 || (o[x] = a[i + 1]), o), {});
 const SL = Object.entries(US).map(([s, name]) => ({ k: "state", name, s, key: plain(name) }));
+const LONGEST = [...SL].sort((a, b) => b.key.length - a.key.length);   // West Virginia before Virginia.
 let world = null, C = [], Y = [], MM = [], MC = {};
 const load = f => fetch(f).then(r => { if (!r.ok) throw 0; return r.text() }).then(t => t.trim().split("\n").map(l => l.split("|")));
 const towns = () => world ??= Promise.all(["places.txt", "counties.txt", "metros.txt"].map(load)).then(([a, b, c]) => {
@@ -449,7 +450,10 @@ const towns = () => world ??= Promise.all(["places.txt", "counties.txt", "metros
   C = a.map(([name, lat, lon, z, m, c, t]) => ({ k: "city", name, lat: +lat, lon: +lon, z: z && z.split(" ").map(x => [x.slice(0, 5), x[5] ? x.slice(0, 3) + x.slice(6) : x]), m, c: +c, s: name.slice(-2), key: plain(name), t }));
   if (place && !place.k) { const o = closest(place); if (o) { settle(pin({ ...o, k: /^\d/.test(place.name) ? "zip" : "city", name: place.auto ? o.name : place.name, lat: place.lat, lon: place.lon }, place.auto)); bar() } }
   return C }).catch(() => (world = null, []));
-const closest = p => C.reduce((a, b) => { if (!b.z || Math.abs(b.lat - p.lat) > 2 || Math.abs(b.lon - p.lon) > 3) return a; const d = far(b, p); return d < a[0] ? [d, b] : a }, [1e9, null])[1];
+/* An X marks a ZIP code of a bank or an office, where nobody lives. */
+const closest = p => C.reduce((a, b) => { if (!b.z || b.t == "X" || Math.abs(b.lat - p.lat) > 2 || Math.abs(b.lon - p.lon) > 3) return a; const d = far(b, p); return d < a[0] ? [d, b] : a }, [1e9, null])[1];
+/* A ZIP code has a middle, a county and a metro of its own, which are not always the ones of its city. */
+const exact = async p => { if (p.k != "zip") return p; try { const l = (await load(`zip/${p.name[0]}.txt`)).find(x => x[0] == p.name); return l ? { ...p, lat: +l[1], lon: +l[2], m: l[3], c: +l[4] } : p } catch { return p } };
 /* What a place keeps, so that the next visit shows it at once. */
 const pin = (o, auto) => ({ k: o.k, name: o.name, lat: o.lat, lon: o.lon, s: o.s, ...(o.k != "state" && MC[o.m] ? { m: o.m, mn: MC[o.m].name } : {}), ...((o.k == "city" || o.k == "zip" || o.k == "county") && Y[o.c] ? { c: o.c, cn: Y[o.c].name } : {}), ...(/^(county|metro|state)$/.test(o.k) ? { in: o.k } : {}), ...(auto ? { auto: 1 } : {}) });
 const settle = p => { if (typeof local != "undefined") local = false; place = p; keep.set("race-place", p); keep.set("race-any", null) };
@@ -467,25 +471,26 @@ function chipMenu(box, face, done) {
 function spots(v) {
   if (/^\d{2,5}(-\d*)?$/.test(v)) { const z = v.replace(/\D/g, "").slice(0, 5), P = []; const lo = z.padEnd(5, "0"), hi = z.padEnd(5, "9"); for (const c of C) if (c.z) for (const [a, b] of c.z) if (a <= hi && b >= lo) for (let n = +(a < lo ? lo : a); n <= +(b > hi ? hi : b) && P.length < 400; n++) P.push({ ...c, k: "zip", name: String(n).padStart(5, "0"), side: c.name }); return P.sort((a, b) => a.name - b.name).slice(0, 6) }
   let q = plain(v).replace(/ (metro|metro area|metropolitan area)$/, ""); if (!q) return []; const metro = q != plain(v), county = / (county|parish|borough)\b/.test(q);
-  for (const s of SL) if (q.endsWith(" " + s.key)) { const b = q.slice(0, -s.key.length - 1); if (b) q = b + " " + s.s.toLowerCase(); break }
-  const top = (L, k, side) => { const ex = [], on = []; for (const c of L) if (c.key.startsWith(q)) (c.key == q || c.key[q.length] == " " && c.key.length <= q.length + 3 ? ex : on).push(c); on.sort((a, b) => !!a.t - !!b.t); return [...ex, ...on].slice(0, k).map(c => ({ ...c, side: side || (c.t ? "Township" : "City") + " · " + Y[c.c].name.slice(0, -4) })) };
+  if (!SL.some(s => s.key == q)) for (const s of LONGEST) if (q.endsWith(" " + s.key)) { const b = q.slice(0, -s.key.length - 1); if (b) q = b + " " + s.s.toLowerCase(); break }
+  const top = (L, k, side) => { const ex = [], on = []; for (const c of L) if (c.key.startsWith(q)) (c.key == q || c.key[q.length] == " " && c.key.length <= q.length + 3 ? ex : on).push(c); on.sort((a, b) => !!a.t - !!b.t); ex.sort((a, b) => !!a.t - !!b.t); return [...ex, ...on].slice(0, k).map(c => ({ ...c, side: side || (c.t == "T" ? "Township" : "City") + " · " + Y[c.c].name.slice(0, -4) })) };
   const M = MM.filter(m => (" " + m.key).includes(" " + q)).sort((a, b) => b.key.startsWith(q) - a.key.startsWith(q)).slice(0, metro ? 8 : county ? 0 : 3).map(m => ({ ...m, side: "Metro" }));
   if (metro) return M;
-  return [...top(SL, 2, "State"), ...top(C, county ? 2 : 4), ...top(Y, county ? 7 : 2, "County"), ...M];
+  const two = q.length == 2 ? SL.filter(s => s.s.toLowerCase() == q).map(s => ({ ...s, side: "State" })) : [];
+  return [...two, ...top(SL, 2, "State").filter(s => !two.some(t => t.s == s.s)), ...top(C, county ? 2 : 4), ...top(Y, county ? 7 : 2, "County"), ...M];
 }
 /* The place of the visitor, if the browser may tell it: the closest city, with its county, metro and state ready in the menu. What they picked themselves stays. */
 async function here(h, now) {
   if (!now && (place && !place.auto || keep.get("race-any", null))) return;
-  await towns(); const o = closest(h); if (!o) return;
+  await towns(); const o = closest(h); if (!o) { if (place?.auto) { place = null; keep.set("race-place", null); moveTo(now) } return }
   if (!now && place?.auto && place.k && place.name == o.name) return;
   const was = place?.in; settle(pin({ ...o, lat: h.lat, lon: h.lon }, 1)); if (was && !now) place.in = was; moveTo(now);
 }
 /* The time zone of a county, by its letter in counties.txt. */
 const TZ = { E: "America/New_York", C: "America/Chicago", M: "America/Denver", Z: "America/Phoenix", P: "America/Los_Angeles", A: "America/Anchorage", D: "America/Adak", H: "Pacific/Honolulu" };
 /* The location of the visitor gives their time zone. Without one the zone of the browser counts again. */
-addEventListener("btw-here", async e => { await towns(); const o = closest(e.detail), z = o && TZ[Y[o.c].z]; if (z) { keepZone(z) } });
+addEventListener("btw-here", async e => { await towns(); const o = closest(e.detail), z = o && TZ[Y[o.c].z]; keepZone(z || null) });
 navigator.permissions?.query({ name: "geolocation" }).then(p => { const f = () => { if (p.state == "denied") keepZone(null) }; f(); p.onchange = f }).catch(() => {});
-function keepZone(z) { try { if ((localStorage.getItem("btw-zone") || null) == z) return; z ? localStorage.setItem("btw-zone", z) : localStorage.removeItem("btw-zone") } catch { return } newDay() }
+function keepZone(z) { try { if ((localStorage.getItem("btw-zone") || null) == z) return; z ? localStorage.setItem("btw-zone", z) : localStorage.removeItem("btw-zone") } catch { return } newDay(); if (ready && shown && !$("one").hidden) { const t = $("one").scrollTop; detail(shown); $("one").scrollTop = t } }
 /* The name of a zone, such as MT, when its clock is not the one of the visitor that day. */
 const zoneName = (z, day) => { try { const t = new Date(day + "T12:00:00Z"), c = (z, n) => new Intl.DateTimeFormat("en-US", { timeZone: z, hour: "numeric", minute: "numeric", ...(n ? { timeZoneName: "shortGeneric" } : {}) }).formatToParts(t), h = z => c(z).filter(x => x.type != "literal").map(x => x.value).join(); return z && h(z) != h(btwNow().zone) ? c(z, 1).find(x => x.type == "timeZoneName").value : "" } catch { return "" } };
 /* At midnight, and when somebody comes back to an open page, the day moves on. */
@@ -499,8 +504,8 @@ let turn = 0;
 function look() { const n = ++turn; if (!$("q").value.trim()) return list(false); find(); if (!C.length) towns().then(() => { if (n == turn && C.length) find() }) }
 /* A distance in the words people use: 5k, half, 13.1, 26.2, 100 miles, 24 hours, ultra. */
 function asked(v, q) {
-  if (/^\d{5}/.test(v)) return []; const t = v.toLowerCase().trim(), m = t.match(/^(\d+(?:\.\d+)?)\s*(k|km|kilometers?|mi|miles?|m)?$/), hit = i => i < 0 ? [] : [{ d: i }];
-  if (/^ultra/.test(q)) return [{ d: 99 }]; if (/^\d+ ?-?(h|hr|hour)/.test(t)) return hit(12); if (/^(half|13\.1|21k)/.test(t)) return hit(6); if (/^(26\.2|42k|full mar|mara)/.test(t)) return hit(8);
+  if (/^\d{5}/.test(v)) return []; const t = v.toLowerCase().trim(), m = t.match(/^(\d+(?:\.\d+)?)\s*(k|km|kilometers?|mi|milers?|miles?|m)?$/), hit = i => i < 0 ? [] : [{ d: i }];
+  if (/^ultra/.test(q)) return [{ d: 99 }]; if (/^\d+ ?-?(h|hr|hour)/.test(t)) return hit(12); if (/^(half|13\.1|21k|13 ?mi)/.test(t)) return hit(6); if (/^(26\.2|26 ?mi|26$|42k|full mar|mara)/.test(t)) return hit(8);
   if (m && (m[2] || /^(50|100)$/.test(m[1]))) { const u = m[2] && /^m/.test(m[2]) ? 1.609344 : 1; return hit(DIST.findIndex((d, i) => i < 12 && isDist(i, m[1] * u))) }
   return DIST.map((d, i) => ({ d: i, key: plain(d[0]) })).filter(x => q.length > 1 && x.key.startsWith(q)).slice(0, 2);
 }
@@ -521,9 +526,9 @@ async function choose(h) {
   if (h.t != null) { types = [h.t]; kinds = []; taken(); return }
   if (h.d != null) { kinds = h.d == 99 ? [9, 10, 11, 12] : [h.d]; types = []; taken(); return }
   if (h.r) { location.hash = h.r.key; return }
-  settle(pin(h.p)); start();
+  settle(pin(await exact(h.p))); start();
 }
-$("q").oninput = look;
+$("q").oninput = look; $("q").onfocus = () => { if ($("q").value.trim()) look() }; $("q").closest(".find").addEventListener("focusout", e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) list(false) });
 $("q").onkeydown = e => { if (e.key == "ArrowDown" || e.key == "ArrowUp") { e.preventDefault(); if (hits.length && !$("hits").hidden) { pick = (pick + (e.key == "ArrowDown" ? 1 : hits.length - 1)) % hits.length; list(true); $("hit" + pick).scrollIntoView({ block: "nearest" }) } } else if (e.key == "Enter" && !$("hits").hidden) { e.preventDefault(); choose(hits[pick]) } };
 $("hits").onclick = e => choose(hits[e.target.closest("li")?.dataset.i]);
 
@@ -535,7 +540,7 @@ function utc(date, time, zone) {
 }
 const link = r => { const u = new URL(r.url, "https://runsignup.com"); if (u.hostname.endsWith("runsignup.com") && token) u.searchParams.set("aflt_token", token); return u.href };
 function plan(r, e) {
-  const long = e[2] > 43 ? 8 : e[2] > 40 ? 6 : e[2] > 16 ? 3 : e[2] > 6 ? 2 : 1, free = r.open ? [e[3] != null && cost(e[3]) + (e[4] ? " until " + brief(e[4]) : ""), e[5] && "Sign up by " + short(e[5])] : ["Sign up is not open yet"];
+  const h0 = (e[0] + " " + (e[6] || "")).match(/\b(\d{1,2}) hours?\b/), long = h0 ? +h0[1] : e[2] > 150 ? 30 : e[2] > 110 ? 24 : e[2] > 70 ? 14 : e[2] > 43 ? 8 : e[2] > 40 ? 6 : e[2] > 16 ? 3 : e[2] > 6 ? 2 : 1, free = r.open ? [e[3] != null && cost(e[3]) + (e[4] ? " until " + brief(e[4]) : ""), e[5] && "Sign up by " + short(e[5].slice(0, 10)) + (e[5].length > 10 ? ", " + clock(e[5].slice(11)) : "")] : ["Sign up is not open yet"];
   const a = e[1] && r.zone ? utc(r.date, e[1], r.zone) : null, next = at(r.date); next.setDate(next.getDate() + 1);
   const z = d => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
   return { title: r.name, from: a ? z(a) : r.date.replaceAll("-", ""), to: a ? z(new Date(+a + long * 36e5)) : iso(next).replaceAll("-", ""), timed: !!a, start: a, end: a && new Date(+a + long * 36e5), where: [r.street, r.city, r.st + " " + r.zip].filter(Boolean).join(", "), notes: [e[6] || e[0], ...free, link(r), "Saved from Brave The Weather"].filter(Boolean).join("\n") };
@@ -558,8 +563,8 @@ const part = (name, L) => L.length ? `<section class="part0"><h2>${name}</h2>${L
 const line = (name, small, price, until, pick, then) => { const t = pick == null ? "div" : "button"; return `<${t} class="ln"${pick == null ? "" : ` data-e="${pick}" aria-pressed="${pick === picked}"`}><div><b>${esc(name)}</b>${small ? `<small>${small}</small>` : ""}</div><span>${price == null ? "" : usd(price)}${until ? `<small>until ${brief(until)}${then ? ", then " + cost(then) : ""}</small>` : ""}</span></${t}>` };
 /* Signing up: online until when, on the race day or in person, and where the packets are. The words are the ones of the organizer. */
 const signs = r => {
-  const g = r.reg, e = r.ev[picked] || r.ev[0], by = r.open && e[5], t = by && g.c && g.c.slice(0, 10) == by ? clock(g.c.slice(11)) : "", L = [];
-  L.push(line("Online", by == r.date ? "Until race day" + (t && g.c.slice(11) < "12:00" ? ", " + t : "") : by ? "Until " + say(by, { weekday: "short", month: "short", day: "numeric" }) + (t ? ", " + t : "") : r.open ? "Open now" : "Not open now"));
+  const g = r.reg, e = r.ev[picked] || r.ev[0], by = r.open && e[5] && e[5].slice(0, 10), t = by && e[5].length > 10 ? clock(e[5].slice(11)) : "", L = [];
+  L.push(line("Online", by == r.date ? "Until race day" + (t ? ", " + t : "") : by ? "Until " + say(by, { weekday: "short", month: "short", day: "numeric" }) + (t ? ", " + t : "") : r.open ? "Open now" : "Not open now"));
   if (g.d) L.push(line("Race day", g.d == "no" ? "No sign up on race day" : esc(g.d)));
   if (g.p) L.push(line("Packet pickup", g.p.map(esc).join("<br>")));
   if (!g.d) L.push(line("In person", `Not listed. Check the <a href="${esc(link(r))}" target="_blank" rel="noopener">race page</a>`));
@@ -582,7 +587,7 @@ ${row("Day", say(r.date, { weekday: "short", month: "short", day: "numeric", yea
 <div class="acts"><div class="pop" id="add"></div><a class="act b" href="${esc(link(r))}" target="_blank" rel="noopener">${r.open ? "Sign Up" : "Race Page"}</a></div></div></div>`;
   $("one").querySelectorAll("[data-e]").forEach(b => b.onclick = () => { picked = +b.dataset.e; const t = $("one").scrollTop, y = scrollY; detail(r); $("one").scrollTop = t; scrollTo(0, y); $("one").querySelector(`[data-e="${picked}"]`).focus({ preventScroll: true }) });
   menu($("add"), "<svg viewBox='0 0 256 256' aria-hidden='true'><path d='M208,34H182V24a6,6,0,0,0-12,0V34H86V24a6,6,0,0,0-12,0V34H48A14,14,0,0,0,34,48V208a14,14,0,0,0,14,14H208a14,14,0,0,0,14-14V48A14,14,0,0,0,208,34ZM48,46H74V56a6,6,0,0,0,12,0V46h84V56a6,6,0,0,0,12,0V46h26a2,2,0,0,1,2,2V82H46V48A2,2,0,0,1,48,46ZM208,210H48a2,2,0,0,1-2-2V94H210V208A2,2,0,0,1,208,210Zm-50-58a6,6,0,0,1-6,6H134v18a6,6,0,0,1-12,0V158H104a6,6,0,0,1,0-12h18V128a6,6,0,0,1,12,0v18h18A6,6,0,0,1,158,152Z'/></svg>Add to Calendar", "Add to Calendar", ["Apple Calendar", "Google Calendar", "Outlook"], -1, i => save(r, e, i), "plain up acts-m", "act");
-  $("back").onclick = () => came ? history.back() : (location.hash = "");
+  $("back").onclick = () => { if (came) return history.back(); history.replaceState(null, "", location.pathname); route(); draw() };
 }
 try { history.scrollRestoration = "manual" } catch {}
 let came = false, high = 0;
@@ -606,7 +611,7 @@ let local = false; const soon = () => fetch(SOON).then(r => { if (!r.ok) throw 0
    The page is drawn at once and filled in place, and what the visitor chose meanwhile stays. */
 function take(d, whole) {
   zones = d.zones; token = d.token || ""; full = whole;
-  all = d.races.map(([id, date, name, city, st, zip, street, lat, lon, zone, url, open, ev, m, c, kids, only, web, fb, reg]) => ({ id, key: id + "-" + date, date, name, city, st, zip, street, lat, lon, zone: zones[zone], url, open, ev, m, c, kids: kids || undefined, only, web, fb, reg: reg || {}, plain: plain(name), find: plain(name + " " + city + " " + st) })).filter(r => r.date >= today);
+  every = d.races.map(([id, date, name, city, st, zip, street, lat, lon, zone, url, open, ev, m, c, kids, only, web, fb, reg]) => ({ id, key: id + "-" + date, date, name, city, st, zip, street, lat, lon, zone: zones[zone], url, open, ev, m, c, kids: kids || undefined, only, web, fb, reg: reg || {}, plain: plain(name), find: plain(name + " " + city + " " + st + " " + (US[st] || "")) })); all = every.filter(r => r.date >= today);
   if (!ready) { start(); ready = true; route(); return }
   const k = shown?.key, t = $("rows").scrollTop; if (k) shown = all.find(r => r.key == k) || null;
   if (location.hash) return route();
@@ -638,7 +643,7 @@ const got=h=>{streets(h);dispatchEvent(new CustomEvent("btw-here",{detail:h}))};
 /* The browser itself asks. After a no the page never asks by itself again, only when the visitor taps the arrow on Races. */
 const ask=()=>new Promise(done=>{if(!navigator.geolocation)return done(null);navigator.geolocation.getCurrentPosition(p=>{const h={lat:+p.coords.latitude.toFixed(2),lon:+p.coords.longitude.toFixed(2)};write(KEY,h);got(h);done(h)},()=>{write(ASKED,1);done(null)},{maximumAge:36e5,timeout:15e3})});
 const h=read(KEY);window.btwHere=h;window.btwAsk=ask;
-if(h){got(h);navigator.permissions?.query({name:"geolocation"}).then(s=>{if(s.state=="granted")ask()}).catch(()=>{})}
+if(h){/* After a no the old place is forgotten. */const go=s=>{if(s=="denied"){window.btwHere=null;try{localStorage.removeItem(KEY)}catch{}return}got(h);if(s=="granted")ask()};navigator.permissions?navigator.permissions.query({name:"geolocation"}).then(s=>go(s.state),()=>go("")):go("")}
 else if(!read(ASKED)){const f=document.getElementById("features");
  if(document.getElementById("mon"))ask();
  else if(f)new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();ask()}},{rootMargin:"0px 0px -45% 0px"}).observe(f)}

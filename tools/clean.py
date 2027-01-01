@@ -40,6 +40,8 @@ def events(L, R):
     for day, t, name, p, url in sorted(L):
         try: d = D.date.fromisoformat(day)
         except ValueError: continue
+        name = re.sub(r'^(?:sign up|register|join us) (?:for|at) (?:the |our )?', '', name, flags=re.I); name = name[:1].upper() + name[1:]
+        if re.search(r'^(?:price|cost|if|when|click|please|note|deadline|from)\b|\$\d|points will', name, re.I) or len(name) < 4: DONE['lines that are no event'] += 1; continue
         k = (day, plain(name)[:24])
         if day < TODAY or k in seen: DONE['events that are over or double'] += 1; continue
         seen.add(k); p = place(p); w = next((x for x in R if x[0] == d.weekday() and (not t or abs(mins(x[1]) - mins(t)) <= 15)), None)
@@ -50,7 +52,7 @@ def events(L, R):
 
 def clubs(folder, old):
     from clubs import key, private
-    f = os.path.join(folder, 'seen.json'); X = json.load(open(f, encoding='utf8')); P = page(); C = {key(c[2], c[0]): c for c in P['clubs']}
+    f = os.path.join(folder, 'seen.json'); X = json.load(open(f, encoding='utf8')); P = page(); C = {key(c[2], c[0]): c for c in P['clubs'] + X.get('new', [])}
     for part in ('clubs', 'events', 'runs', 'join', 'mail', 'social', 'how'):
         L = X.setdefault(part, {}); gone = [k for k in L if k not in C]; DONE['entries of clubs that are no longer there'] += len(gone); [L.pop(k) for k in gone]
     for k in list(X['runs']):

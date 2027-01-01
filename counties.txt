@@ -2045,7 +2045,7 @@ Nassau County, FL|30.61|-81.77|27260|E
 Nassau County, NY|40.73|-73.59|35620|E
 Natchitoches Parish, LA|31.73|-93.08|35060|C
 Natrona County, WY|42.98|-106.77|16220|M
-Navajo County, AZ|35.39|-110.32|43320|M
+Navajo County, AZ|35.39|-110.32|43320|Z
 Navarro County, TX|32.05|-96.48|18620|C
 Nelson County, KY|37.80|-85.47|31140|E
 Nelson County, ND|47.92|-98.20|24220|C
