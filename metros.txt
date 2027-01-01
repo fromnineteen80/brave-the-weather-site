@@ -1,0 +1,925 @@
+New York-Newark-Jersey City, NY-NJ|40.76|-73.98|35620
+Pittsburgh, PA|40.43|-80.03|38300
+Washington-Arlington-Alexandria, DC-VA-MD-WV|38.89|-77.02|47900
+Philadelphia-Camden-Wilmington, PA-NJ-DE-MD|40.00|-75.15|37980
+Chicago-Naperville-Elgin, IL-IN|41.85|-87.68|16980
+Los Angeles-Long Beach-Anaheim, CA|34.05|-118.25|31080
+St. Louis, MO-IL|38.64|-90.25|41180
+Minneapolis-St. Paul-Bloomington, MN-WI|44.98|-93.27|33460
+Boston-Cambridge-Newton, MA-NH|42.36|-71.06|14460
+Kansas City, MO-KS|39.10|-94.58|28140
+Grand Forks, ND-MN|47.92|-97.03|24220
+Dallas-Fort Worth-Arlington, TX|32.77|-96.78|19100
+Cincinnati, OH-KY-IN|39.17|-84.54|17140
+Detroit-Warren-Dearborn, MI|42.33|-83.08|19820
+Houston-Pasadena-The Woodlands, TX|29.83|-95.43|26420
+Atlanta-Sandy Springs-Roswell, GA|33.84|-84.39|12060
+Omaha, NE-IA|41.26|-95.96|36540
+Des Moines-West Des Moines, IA|41.67|-93.57|19780
+Bangor, ME|44.82|-68.78|12620
+Minot, ND|48.24|-101.30|33500
+Columbus, OH|39.97|-83.01|18140
+Louisville/Jefferson County, KY-IN|38.19|-85.68|31140
+Miami-Fort Lauderdale-West Palm Beach, FL|25.77|-80.21|33100
+Seattle-Tacoma-Bellevue, WA|47.61|-122.33|42660
+Duluth, MN-WI|46.78|-92.11|20260
+San Francisco-Oakland-Fremont, CA|37.77|-122.42|41860
+Baltimore-Columbia-Towson, MD|39.29|-76.62|12580
+Anchorage, AK|61.19|-149.89|11260
+Riverside-San Bernardino-Ontario, CA|33.95|-117.40|40140
+Indianapolis-Carmel-Greenwood, IN|39.78|-86.13|26900
+Pikeville, KY|37.52|-82.52|38210
+Lebanon-Claremont, NH-VT|43.65|-72.24|30150
+Scranton--Wilkes-Barre, PA|41.41|-75.66|42540
+Sacramento-Roseville-Folsom, CA|38.58|-121.49|40900
+Phoenix-Mesa-Chandler, AZ|33.45|-112.07|38060
+Cleveland, OH|41.50|-81.67|17410
+Albany-Schenectady-Troy, NY|42.65|-73.76|10580
+Charleston, WV|38.35|-81.63|16620
+Virginia Beach-Chesapeake-Norfolk, VA-NC|36.81|-76.02|47260
+Tampa-St. Petersburg-Clearwater, FL|27.94|-82.44|45300
+Aberdeen, SD|45.59|-98.35|10100
+Birmingham, AL|33.52|-86.83|13820
+Richmond, VA|37.52|-77.48|40060
+Portland-South Portland, ME|43.66|-70.25|38860
+Wichita, KS|37.69|-97.33|48620
+Rochester, NY|43.17|-77.63|40380
+Denver-Aurora-Centennial, CO|39.74|-104.98|19740
+Jamestown, ND|46.92|-98.75|27420
+Charlotte-Concord-Gastonia, NC-SC|35.23|-80.82|16740
+Portland-Vancouver-Hillsboro, OR-WA|45.52|-122.68|38900
+Beckley, WV|37.79|-81.21|13220
+Sioux Falls, SD-MN|43.60|-96.73|43620
+Allentown-Bethlehem-Easton, PA-NJ|40.60|-75.48|10900
+Nashville-Davidson--Murfreesboro--Franklin, TN|36.18|-86.78|34980
+San Antonio-New Braunfels, TX|29.44|-98.47|41700
+Waterloo-Cedar Falls, IA|42.48|-92.33|47940
+Grand Rapids-Wyoming-Kentwood, MI|42.98|-85.62|24340
+Huntington-Ashland, WV-KY-OH|38.41|-82.28|26580
+Oklahoma City, OK|35.50|-97.50|36420
+Williston, ND|48.17|-103.62|48780
+Austin-Round Rock-San Marcos, TX|30.33|-97.75|12420
+Orlando-Kissimmee-Sanford, FL|28.54|-81.33|36740
+Fargo, ND-MN|46.88|-96.79|22020
+Hartford-West Hartford-East Hartford, CT|41.79|-72.69|25540
+Providence-Warwick, RI-MA|41.82|-71.42|39300
+San Diego-Chula Vista-Carlsbad, CA|32.72|-117.16|41740
+Tulsa, OK|36.14|-95.99|46140
+Memphis, TN-MS-AR|35.18|-89.97|32820
+Cedar Rapids, IA|42.08|-91.60|16300
+Rapid City, SD|44.08|-103.20|39660
+Mitchell, SD|43.71|-98.03|33580
+Hastings, NE|40.59|-98.39|25580
+Syracuse, NY|43.04|-76.15|45060
+Madison, WI|43.07|-89.42|31540
+Peoria, IL|40.73|-89.63|37900
+Terre Haute, IN|39.47|-87.39|45460
+Wahpeton, ND-MN|46.27|-96.61|47420
+Harrisburg-Carlisle, PA|40.27|-76.88|25420
+Davenport-Moline-Rock Island, IA-IL|41.56|-90.61|19340
+Kiryas Joel-Poughkeepsie-Newburgh, NY|41.34|-74.17|28880
+Brainerd, MN|46.35|-94.10|14660
+Hays, KS|38.88|-99.33|25700
+Topeka, KS|39.04|-95.69|45820
+Mason City, IA|43.15|-93.19|32380
+Bismarck, ND|46.81|-100.78|13900
+Buffalo-Cheektowaga, NY|42.89|-78.87|15380
+Baton Rouge, LA|30.50|-91.08|12940
+Jackson, MS|32.30|-90.19|27140
+Evansville, IN|38.00|-87.58|21780
+Albuquerque, NM|35.05|-106.67|10740
+Fresno, CA|36.75|-119.64|23420
+New Orleans-Metairie, LA|29.95|-90.08|35380
+Salina, KS|38.84|-97.61|41460
+Watertown, SD|44.90|-97.12|47980
+Dickinson, ND|46.88|-102.76|19860
+Toledo, OH|41.68|-83.53|45780
+Bluefield, WV-VA|37.27|-81.22|14140
+Champaign-Urbana, IL|40.12|-88.24|16580
+Sioux City, IA-NE-SD|42.50|-96.38|43580
+Utica-Rome, NY|43.10|-75.23|46540
+Augusta-Waterville, ME|44.32|-69.78|12300
+Great Falls, MT|47.51|-111.27|24500
+Knoxville, TN|35.99|-83.96|28940
+Little Rock-North Little Rock-Conway, AR|34.75|-92.36|30780
+Springfield, MO|37.22|-93.30|44180
+Worcester, MA|42.26|-71.80|49340
+Burlington-South Burlington, VT|44.44|-73.08|15540
+Reading, PA|40.34|-75.94|39740
+Lancaster, PA|40.03|-76.30|29540
+Maryville, MO|40.34|-94.87|32340
+Ottawa, IL|41.35|-88.84|36837
+Bridgeport-Stamford-Danbury, CT|41.18|-73.20|14860
+St. Joseph, MO-KS|39.77|-94.84|41140
+Huron, SD|44.36|-98.21|26700
+Eau Claire, WI|44.81|-91.50|20740
+Rochester, MN|44.02|-92.47|40340
+Fayetteville-Springdale-Rogers, AR|36.09|-94.16|22220
+Billings, MT|45.78|-108.50|13740
+Manhattan, KS|39.25|-96.59|31740
+Wausau, WI|44.95|-89.71|48140
+Corbin, KY|36.94|-84.10|18340
+Milwaukee-Waukesha, WI|43.04|-87.94|33340
+Kingston, NY|41.97|-74.00|28740
+Platteville, WI|42.74|-90.48|38420
+Pottsville, PA|40.68|-76.21|39060
+Traverse City, MI|44.82|-85.58|45900
+El Paso, TX|31.70|-106.30|21340
+Dayton-Kettering-Beavercreek, OH|39.75|-84.19|19430
+St. Cloud, MN|45.56|-94.16|41060
+Marshall, MN|44.45|-95.78|32140
+Joplin, MO-KS|37.08|-94.51|27900
+Fort Smith, AR-OK|35.39|-94.40|22900
+Beatrice, NE|40.27|-96.74|13100
+Corning, NY|42.14|-77.05|18500
+Augusta-Richmond County, GA-SC|33.46|-82.08|12260
+Kirksville, MO|40.19|-92.59|28860
+Norfolk, NE|42.03|-97.42|35740
+Bemidji, MN|47.57|-94.80|13420
+Spokane-Spokane Valley, WA|47.65|-117.43|44060
+Youngstown-Warren, OH|41.10|-80.66|49660
+Bakersfield-Delano, CA|35.33|-118.99|12540
+La Crosse-Onalaska, WI-MN|43.85|-91.22|29100
+Las Vegas-Henderson-North Las Vegas, NV|36.17|-115.14|29820
+DuBois, PA|41.13|-78.75|20180
+Fairbanks-College, AK|64.85|-147.72|21820
+Monticello, NY|41.65|-74.70|33910
+Effingham, IL|39.12|-88.56|20820
+Fort Wayne, IN|41.09|-85.07|23060
+Johnstown, PA|40.33|-78.91|27780
+Fort Dodge, IA|42.51|-94.18|22700
+Kingsport-Bristol, TN-VA|36.55|-82.56|28700
+Pierre, SD|44.37|-100.32|38180
+Willmar, MN|45.14|-95.05|48820
+North Platte, NE|41.13|-100.75|35820
+York-Hanover, PA|39.96|-76.71|49620
+Quincy, IL-MO|39.94|-91.38|39500
+Iowa City, IA|41.66|-91.53|26980
+Lafayette-West Lafayette, IN|40.40|-86.87|29200
+Pittsburg, KS|37.40|-94.71|38260
+Bay City, MI|43.61|-83.93|13020
+Springfield, IL|39.76|-89.61|44100
+San Jose-Sunnyvale-Santa Clara, CA|37.33|-121.89|41940
+Altoona, PA|40.51|-78.41|11020
+Colorado Springs, CO|38.83|-104.82|17820
+Jacksonville, FL|30.34|-81.68|27260
+Lansing-East Lansing, MI|42.73|-84.56|29620
+Indiana, PA|40.62|-79.15|26860
+Salisbury, MD|38.39|-75.63|41540
+Akron, OH|41.08|-81.52|10420
+Wheeling, WV-OH|40.10|-80.65|48540
+Massena-Ogdensburg, NY|44.93|-74.89|32390
+Roanoke, VA|37.27|-79.96|40220
+Sayre, PA|41.98|-76.52|42380
+Atlantic City-Hammonton, NJ|39.36|-74.42|12100
+Petoskey, MI|45.36|-84.91|37950
+Somerset, PA|40.02|-79.04|43740
+Columbia, SC|34.01|-80.97|17900
+Greenville-Anderson-Greer, SC|34.85|-82.41|24860
+Lincoln, NE|40.81|-96.69|30700
+Glens Falls, NY|43.31|-73.64|24020
+Green Bay, WI|44.50|-88.02|24580
+Urban Honolulu, HI|21.31|-157.86|46520
+Great Bend, KS|38.39|-98.78|24460
+Jackson, TN|35.61|-88.84|27180
+Provo-Orem-Lehi, UT|40.23|-111.64|39340
+Elkins, WV|38.92|-79.85|21180
+Canton-Massillon, OH|40.81|-81.37|15940
+Garden City, KS|37.98|-100.86|23780
+Show Low, AZ|34.30|-110.00|43320
+Lexington Park, MD|38.25|-76.45|30500
+Tucson, AZ|32.22|-110.93|46060
+Gallup, NM|35.51|-108.74|23700
+Alexandria, MN|45.88|-95.38|10820
+Kalispell, MT|48.22|-114.30|28060
+Rice Lake, WI|45.51|-91.74|39960
+Worthington, MN|43.63|-95.61|49380
+Ames, IA|42.04|-93.64|11180
+Boise City, ID|43.59|-116.24|14260
+Fergus Falls, MN|46.28|-96.08|22260
+Houghton, MI|47.12|-88.56|26340
+Carroll, IA|42.07|-94.87|16140
+Charleston-North Charleston, SC|32.82|-79.94|16700
+Rio Grande City-Roma, TX|26.39|-98.81|40100
+Salt Lake City-Murray, UT|40.69|-111.90|41620
+Binghamton, NY|42.12|-75.89|13780
+Brookings, SD|44.37|-96.79|15100
+Shreveport-Bossier City, LA|32.61|-93.75|43340
+Barnstable Town, MA|41.70|-70.30|12700
+Cadillac, MI|44.25|-85.43|15620
+Cape Girardeau, MO-IL|37.32|-89.52|16020
+Huntingdon, PA|40.50|-78.00|26500
+Mount Vernon, IL|38.32|-88.91|34500
+Jefferson City, MO|38.58|-92.17|27620
+Oneonta, NY|42.46|-75.05|36580
+Alexandria, LA|31.29|-92.46|10780
+Emporia, KS|38.42|-96.19|21380
+Hutchinson, KS|38.05|-97.93|26740
+Montgomery, AL|32.33|-86.24|33860
+Oil City, PA|41.43|-79.69|36340
+Alpena, MI|45.08|-83.46|10980
+Charlottesville, VA|38.04|-78.48|16820
+Chattanooga, TN-GA|35.05|-85.31|16860
+Grand Island, NE|40.92|-98.39|24260
+Hagerstown-Martinsburg, MD-WV|39.64|-77.72|25180
+Lexington, NE|40.78|-99.75|30420
+Williamsport, PA|41.24|-77.00|48700
+Wilmington, NC|34.23|-77.87|48900
+Iron Mountain, MI-WI|45.82|-88.07|27020
+Monroe, LA|32.51|-92.11|33740
+North Port-Bradenton-Sarasota, FL|27.07|-82.18|35840
+Marietta, OH|39.43|-81.46|31930
+Watertown-Fort Drum, NY|43.97|-75.90|48060
+Yankton, SD|42.88|-97.40|49460
+Greensboro-High Point, NC|36.07|-79.79|24660
+Olean, NY|42.08|-78.43|36460
+Tuscaloosa, AL|33.23|-87.53|46220
+Visalia, CA|36.33|-119.29|47300
+Corpus Christi, TX|27.78|-97.41|18580
+Fairmont, MN|43.64|-94.45|21860
+Clarksburg, WV|39.29|-80.34|17220
+Dodge City, KS|37.76|-100.02|19980
+Eureka-Arcata, CA|40.79|-124.16|21700
+Missoula, MT|46.87|-114.00|33540
+Raleigh-Cary, NC|35.80|-78.62|39580
+State College, PA|40.79|-77.86|44300
+Winston-Salem, NC|36.04|-80.24|49180
+Kearney, NE|40.75|-99.07|28260
+Mobile, AL|30.68|-88.10|33660
+Barre, VT|44.19|-72.49|12740
+Mankato, MN|44.16|-94.00|31860
+Texarkana, TX-AR|33.42|-94.05|45500
+Waco, TX|31.55|-97.16|47380
+Blacksburg-Christiansburg-Radford, VA|37.23|-80.41|13980
+Lubbock, TX|33.58|-101.86|31180
+Lynchburg, VA|37.38|-79.16|31340
+Pensacola-Ferry Pass-Brent, FL|30.42|-87.22|37860
+Weirton-Steubenville, WV-OH|40.41|-80.57|48260
+Cumberland, MD-WV|39.60|-78.76|19060
+Detroit Lakes, MN|46.82|-95.84|19810
+Plattsburgh, NY|44.69|-73.45|38460
+New Ulm, MN|44.30|-94.46|35580
+Lakeland-Winter Haven, FL|28.04|-81.95|29460
+Las Vegas, NM|35.59|-105.23|29780
+Spartanburg, SC|34.95|-81.92|43900
+Batesville, AR|35.78|-91.53|12900
+Grand Rapids, MN|47.24|-93.53|24330
+Jacksonville, IL|39.73|-90.23|27300
+Chambersburg, PA|39.93|-77.64|16540
+Daphne-Fairhope-Foley, AL|30.62|-87.89|19300
+West Plains, MO|36.73|-91.87|48460
+Longview, TX|32.51|-94.78|30980
+Paducah, KY-IL|37.06|-88.66|37140
+Abilene, TX|32.45|-99.73|10180
+East Stroudsburg, PA|41.09|-75.12|20700
+Beaumont-Port Arthur, TX|30.09|-94.12|13140
+Bloomington, IL|40.48|-88.94|14010
+Dubuque, IA|42.50|-90.68|20220
+Hilo-Kailua, HI|19.73|-155.09|25900
+Portsmouth, OH|38.79|-82.93|39020
+Storm Lake, IA|42.65|-95.20|44740
+Jasper, IN|38.37|-86.88|27540
+Killeen-Temple, TX|31.12|-97.72|28660
+Russellville, AR|35.31|-93.07|40780
+Spencer, IA|43.15|-95.15|43980
+Danville, IL|40.16|-87.62|19180
+Erie, PA|42.13|-80.07|21500
+Fort Madison, IA|40.63|-91.34|22800
+Gainesville, FL|29.68|-82.35|23540
+Marion-Herrin, IL|37.73|-88.93|32060
+Morgantown, WV|39.62|-79.96|34060
+Bowling Green, KY|36.97|-86.39|14540
+Lewiston-Auburn, ME|44.20|-70.24|30340
+Santa Rosa-Petaluma, CA|38.44|-122.71|42220
+Cedar City, UT|37.68|-113.06|16260
+Marinette, WI-MI|45.09|-87.67|31940
+New Haven, CT|41.31|-72.93|35300
+Redding, CA|40.63|-122.35|39820
+Roanoke Rapids, NC|36.45|-77.67|40260
+South Bend-Mishawaka, IN-MI|41.67|-86.25|43780
+Taylorville, IL|39.55|-89.29|45380
+Baraboo, WI|43.48|-89.75|12660
+Sunbury, PA|40.85|-76.78|44980
+Asheville, NC|35.62|-82.53|11700
+Clinton, IA|41.84|-90.19|17540
+Columbus, GA-AL|32.49|-84.93|17980
+Niles, MI|41.82|-86.24|35660
+Sault Ste. Marie, MI|46.48|-84.37|42300
+Durham-Chapel Hill, NC|36.04|-78.88|20500
+Tallahassee, FL|30.46|-84.29|45220
+Carbondale, IL|37.67|-89.22|16060
+Helena, MT|46.60|-112.04|25740
+Jamestown-Dunkirk, NY|42.10|-79.23|27460
+Paris, TX|33.66|-95.54|37580
+Sonora, CA|38.00|-120.34|43760
+Albert Lea, MN|43.65|-93.37|10660
+Cape Coral-Fort Myers, FL|26.63|-81.95|15980
+Hudson, NY|42.25|-73.75|26460
+McAllen-Edinburg-Mission, TX|26.21|-98.23|32580
+Reno, NV|39.53|-119.81|39900
+Rutland, VT|43.61|-72.97|40860
+Springfield, MA|42.12|-72.59|44140
+Vincennes, IN|38.67|-87.51|47180
+Canton, IL|40.56|-90.02|15900
+Meadville, PA|41.66|-80.15|32740
+Appleton, WI|44.35|-88.43|11540
+Burlington, IA-IL|40.81|-91.12|15460
+Deltona-Daytona Beach-Ormond Beach, FL|29.02|-81.17|19660
+Dothan, AL|31.22|-85.39|20020
+Enid, OK|36.40|-97.88|21420
+Findlay, OH|41.05|-83.65|22300
+McAlester, OK|34.93|-95.76|32540
+Norwich-New London-Willimantic, CT|41.54|-72.08|35980
+Oskaloosa, IA|41.29|-92.64|36820
+Stockton-Lodi, CA|37.97|-121.31|44700
+Winchester, VA-WV|39.19|-78.18|49020
+Athens, OH|39.32|-82.10|11900
+Harrisonburg, VA|38.45|-78.87|25500
+Idaho Falls, ID|43.47|-112.03|26820
+Ottumwa, IA|41.03|-92.41|36900
+Shawano, WI|44.78|-88.60|43020
+Silver City, NM|32.79|-108.14|43500
+Hickory-Lenoir-Morganton, NC|35.69|-81.33|25860
+Las Cruces, NM|32.32|-106.77|29740
+Marquette, MI|46.58|-87.45|32100
+Parkersburg-Vienna, WV|39.24|-81.50|37620
+Pittsfield, MA|42.39|-73.23|38340
+Big Rapids, MI|43.69|-85.48|13660
+Freeport, IL|42.30|-89.64|23300
+Tupelo, MS|34.25|-88.72|46180
+Amarillo, TX|35.23|-101.86|11100
+Lake Havasu City-Kingman, AZ|34.48|-114.32|29420
+Meridian, MS|32.40|-88.66|32940
+Stevens Point-Plover, WI|44.52|-89.53|44620
+Torrington, CT|41.81|-73.06|45860
+Yuba City, CA|39.10|-121.62|49700
+Austin, MN|43.67|-92.98|12380
+College Station-Bryan, TX|30.65|-96.33|17780
+Farmington, NM|36.77|-108.15|22140
+Middlesborough, KY|36.61|-83.72|33180
+Salem, OR|44.94|-123.03|41420
+Susanville, CA|40.42|-120.65|45000
+Eugene-Springfield, OR|44.06|-123.09|21660
+Gallipolis, OH|38.81|-82.23|23680
+Tahlequah, OK|35.91|-94.98|45140
+Lock Haven, PA|41.14|-77.44|30820
+New Philadelphia-Dover, OH|40.48|-81.44|35420
+Owensboro, KY|37.75|-87.11|36980
+Rockford, IL|42.29|-89.08|40420
+Staunton-Stuarts Draft, VA|38.16|-79.06|44420
+Flint, MI|43.01|-83.71|22420
+Guymon, OK|36.70|-101.48|25100
+Huntsville, AL|34.73|-86.56|26620
+Le Mars, IA|42.80|-96.17|30180
+Muskegon-Norton Shores, MI|43.23|-86.25|34740
+Scottsbluff, NE|41.87|-103.66|42420
+Bloomsburg-Berwick, PA|41.01|-76.44|14100
+Española, NM|35.99|-106.06|21580
+Kennett, MO|36.24|-90.05|28380
+Lafayette, LA|30.21|-92.02|29180
+Lexington-Fayette, KY|38.03|-84.47|30460
+Mount Sterling, KY|38.05|-83.94|34460
+Oxnard-Thousand Oaks-Ventura, CA|34.18|-119.17|37100
+Palm Bay-Melbourne-Titusville, FL|28.03|-80.65|37340
+Pine Bluff, AR|34.21|-91.99|38220
+Sandusky, OH|41.45|-82.71|41780
+Wisconsin Rapids-Marshfield, WI|44.39|-89.81|49220
+Chico, CA|39.75|-121.84|17020
+Farmington, MO|37.78|-90.41|22100
+Florence, SC|34.18|-79.69|22500
+Greenville, OH|40.10|-84.63|24820
+Gulfport-Biloxi, MS|30.42|-89.07|25060
+Manchester-Nashua, NH|42.99|-71.45|31700
+McPherson, KS|38.38|-97.67|32700
+Aberdeen, WA|46.98|-123.80|10140
+Brownsville-Harlingen, TX|25.93|-97.50|15180
+Hermitage, PA|41.23|-80.45|25850
+Hilton Head Island-Bluffton-Port Royal, SC|32.21|-80.75|25940
+Jonesboro, AR|35.83|-90.70|27860
+Mountain Home, AR|36.34|-92.38|34260
+Saginaw, MI|43.42|-84.01|40980
+Weatherford, OK|35.53|-98.70|48220
+Boulder, CO|40.02|-105.25|14500
+Cookeville, TN|36.16|-85.50|18260
+Greeley, CO|40.41|-104.71|24540
+Holland, MI|42.79|-86.12|26090
+Klamath Falls, OR|42.23|-121.78|28900
+Putnam, CT|41.92|-71.90|39480
+Bloomington, IN|39.17|-86.51|14020
+Concord, NH|43.28|-71.53|18180
+Ludington, MI|43.97|-86.44|31220
+Natchez, MS-LA|31.55|-91.40|35020
+Ocala, FL|29.19|-82.13|36100
+Vineland, NJ|39.48|-75.01|47220
+Brattleboro, VT|42.85|-72.56|14710
+Ogden, UT|41.26|-111.96|36260
+Sparta, WI|43.95|-90.81|43890
+Bozeman, MT|45.67|-111.04|14580
+Bradford, PA|41.95|-78.65|14620
+Kalamazoo-Portage, MI|42.29|-85.56|28020
+Kankakee, IL|41.12|-87.87|28100
+Logan, UT-ID|41.75|-111.82|30860
+Lumberton, NC|34.63|-79.01|31300
+Marshalltown, IA|42.04|-92.91|32260
+Natchitoches, LA|31.75|-93.08|35060
+Pueblo, CO|38.24|-104.58|39380
+Salinas, CA|36.68|-121.66|41500
+Santa Fe, NM|35.66|-105.98|42140
+Warren, PA|41.84|-79.17|47620
+Bartlesville, OK|36.74|-95.92|12780
+Flagstaff, AZ|35.20|-111.65|22380
+Prescott Valley-Prescott, AZ|34.67|-112.31|39150
+San Angelo, TX|31.46|-100.44|41660
+Santa Maria-Santa Barbara, CA|34.95|-120.44|42200
+Wooster, OH|40.81|-81.95|49300
+Zanesville, OH|39.94|-82.00|49780
+Alamosa, CO|37.48|-105.88|10480
+Clarksville, TN-KY|36.52|-87.35|17300
+Crestview-Fort Walton Beach-Destin, FL|30.78|-86.48|18880
+Gettysburg, PA|39.83|-77.22|23900
+Hillsdale, MI|41.92|-84.62|25880
+Rochelle, IL|41.93|-89.07|40300
+Salem, OH|40.90|-80.86|41400
+Sterling, CO|40.63|-103.22|44540
+Chillicothe, OH|39.34|-82.99|17060
+Decatur, IL|39.85|-88.95|19500
+Michigan City-La Porte, IN|41.70|-86.87|33140
+Richmond, IN|39.83|-84.89|39980
+San Luis Obispo-Paso Robles, CA|35.28|-120.66|42020
+Wenatchee-East Wenatchee, WA|47.42|-120.31|48300
+Wichita Falls, TX|33.91|-98.50|48660
+Clarksdale, MS|34.26|-90.64|17260
+Hemlock Farms, PA|41.32|-75.05|25770
+Lake Charles, LA|30.26|-93.33|29340
+Macomb, IL|40.46|-90.68|31380
+Muscatine, IA|41.43|-91.05|34700
+Plymouth, IN|41.35|-86.30|38500
+Selma, AL|32.42|-87.02|42820
+Branson, MO|36.67|-93.24|14700
+Cambridge, OH|40.03|-81.58|15740
+Modesto, CA|37.66|-121.00|33700
+Panama City-Panama City Beach, FL|30.20|-85.69|37460
+Trenton-Princeton, NJ|40.28|-74.71|45940
+Clovis, NM|34.41|-103.20|17580
+Moses Lake, WA|47.14|-119.29|34180
+Orangeburg, SC|33.50|-80.86|36700
+Pontiac, IL|40.88|-88.63|38700
+Woodward, OK|36.54|-99.30|49260
+Arkansas City-Winfield, KS|37.07|-97.04|11680
+Bend, OR|44.06|-121.31|13460
+Centralia, IL|38.52|-89.14|16460
+Defiance, OH|41.28|-84.36|19580
+Greenfield, MA|42.60|-72.62|24640
+Moberly, MO|39.42|-92.44|33620
+Myrtle Beach-Conway-North Myrtle Beach, SC|33.72|-78.97|34820
+Galesburg, IL|40.95|-90.37|23660
+Lebanon, PA|40.38|-76.40|30140
+Macon-Bibb County, GA|32.81|-83.66|31420
+Payson, AZ|34.26|-111.29|37740
+Savannah, GA|32.01|-81.09|42340
+Searcy, AR|35.25|-91.73|42620
+Sikeston, MO|36.89|-89.58|43460
+Winona, MN|44.03|-91.70|49100
+Grand Junction, CO|39.08|-108.55|24300
+New Castle, IN|39.92|-85.37|35220
+Sandpoint, ID|48.31|-116.53|41760
+Ukiah, CA|39.16|-123.19|46380
+Athens-Clarke County, GA|33.95|-83.38|12020
+Bellefontaine, OH|40.36|-83.76|13340
+Durant, OK|34.01|-96.19|20460
+Lewiston, ID-WA|46.37|-116.86|30300
+Lima, OH|40.76|-84.12|30620
+Plainview, TX|34.20|-101.73|38380
+Roseburg, OR|43.23|-123.23|40700
+St. Marys, PA|41.43|-78.55|41260
+Sierra Vista-Douglas, AZ|31.55|-110.27|43420
+Yakima, WA|46.60|-120.57|49420
+Adrian, MI|41.90|-84.05|10300
+Bremerton-Silverdale-Port Orchard, WA|47.58|-122.64|14740
+Columbus, NE|41.43|-97.37|18100
+Crawfordsville, IN|40.04|-86.89|18820
+Elmira, NY|42.10|-76.80|21300
+Fond du Lac, WI|43.77|-88.44|22540
+Pella, IA|41.41|-92.92|37800
+Amherst Town-Northampton, MA|42.38|-72.51|11200
+Bedford, IN|38.87|-86.49|13260
+Charleston-Mattoon, IL|39.49|-88.18|16660
+Fremont, NE|41.44|-96.50|23340
+Jackson, MI|42.26|-84.40|27100
+Oshkosh-Neenah, WI|44.03|-88.61|36780
+Poplar Bluff, MO|36.77|-90.41|38740
+Seneca, SC|34.69|-82.95|42860
+Auburn, NY|42.93|-76.57|12180
+Beaver Dam, WI|43.46|-88.84|13180
+Columbia, MO|38.95|-92.33|17860
+Hermiston-Pendleton, OR|45.84|-119.28|25840
+Laredo, TX|27.56|-99.48|29700
+Muncie, IN|40.20|-85.40|34620
+New Bern, NC|35.11|-77.06|35100
+Richmond-Berea, KY|37.76|-84.30|40080
+Sheridan, WY|44.78|-106.97|43260
+Ardmore, OK|34.17|-97.14|11620
+Cleveland, MS|33.74|-90.73|17380
+Cleveland, TN|35.17|-84.86|17420
+Harrison, AR|36.24|-93.11|25460
+Keene, NH|42.96|-72.28|28300
+Valdosta, GA|30.83|-83.25|46660
+Bellingham, WA|48.76|-122.49|13380
+Danville, VA|36.59|-79.41|19260
+Dublin, GA|32.54|-82.92|20140
+Greensburg, IN|39.30|-85.49|24700
+Greenville, MS|33.41|-91.00|24740
+Montrose, CO|38.47|-107.89|33940
+Santa Cruz-Watsonville, CA|37.00|-122.01|42100
+Brownwood, TX|31.77|-98.99|15220
+Dover, DE|39.16|-75.52|20100
+Hannibal, MO|39.71|-91.38|25300
+Lawton, OK|34.62|-98.39|30020
+Lewistown, PA|40.60|-77.58|30380
+Marshall, MO|39.16|-93.24|32180
+Merced, CA|37.31|-120.48|32900
+Monroe, MI|41.93|-83.44|33780
+Selinsgrove, PA|40.82|-76.87|42780
+Warsaw, IN|41.24|-85.86|47700
+Astoria, OR|46.16|-123.80|11820
+Corsicana, TX|32.06|-96.47|18620
+Fayetteville, NC|35.06|-78.91|22180
+Houma-Bayou Cane-Thibodaux, LA|29.60|-90.72|26380
+Kahului-Wailuku, HI|20.89|-156.47|27980
+Naples-Marco Island, FL|26.15|-81.76|34940
+Seaford, DE|38.64|-75.60|42580
+The Dalles, OR|45.60|-121.19|45520
+Arkadelphia, AR|34.12|-93.05|11660
+Butte-Silver Bow, MT|46.00|-112.64|15580
+Cambridge, MD|38.56|-76.09|15700
+Greenwood, MS|33.52|-90.17|24900
+Laramie, WY|41.42|-105.59|29660
+Muskogee, OK|35.74|-95.34|34780
+Opelousas, LA|30.53|-92.08|36660
+Ottawa, KS|38.61|-95.28|36840
+Oxford, MS|34.33|-89.48|37060
+Port St. Lucie, FL|27.29|-80.35|38940
+Pullman, WA|46.73|-117.17|39420
+Taos, NM|36.40|-105.58|45340
+Van Wert, OH|40.87|-84.59|46780
+Ann Arbor, MI|42.27|-83.74|11460
+Dixon, IL|41.85|-89.49|19940
+Forrest City, AR|35.01|-90.79|22620
+Hattiesburg, MS|31.31|-89.30|25620
+Sterling, IL|41.81|-89.70|44580
+Victoria, TX|28.81|-97.00|47020
+Albany, GA|31.57|-84.16|10500
+Altus, OK|34.65|-99.32|11060
+Centralia, WA|46.73|-122.97|16500
+Elkhart-Goshen, IN|41.68|-85.97|21140
+Kendallville, IN|41.45|-85.26|28340
+North Wilkesboro, NC|36.20|-81.13|35900
+Tiffin, OH|41.12|-83.18|45660
+Wilmington, OH|39.45|-83.84|48940
+Baker City, OR|44.77|-117.83|12520
+Batavia, NY|43.00|-78.19|12860
+Coeur d'Alene, ID|47.69|-116.78|17660
+Columbus, MS|33.52|-88.38|18060
+Elizabethtown, KY|37.69|-85.86|21060
+Escanaba, MI|45.77|-87.09|21540
+Hutchinson, MN|44.90|-94.39|26780
+Johnson City, TN|36.32|-82.38|27740
+Lincoln, IL|40.15|-89.37|30660
+Logansport, IN|40.76|-86.36|30900
+Mount Vernon, OH|40.38|-82.49|34540
+St. George, UT|37.10|-113.58|41100
+Starkville, MS|33.46|-88.82|44260
+Whitewater-Elkhorn, WI|42.83|-88.74|48580
+Ada, OK|34.78|-96.68|10220
+Battle Creek, MI|42.30|-85.13|12980
+Casper, WY|42.85|-106.32|16220
+Lufkin, TX|31.34|-94.73|31260
+Madison, IN|38.77|-85.41|31500
+Mount Airy, NC|36.50|-80.61|34340
+Statesboro, GA|32.45|-81.77|44340
+Alma, MI|43.38|-84.65|10940
+Cañon City, CO|38.48|-105.22|15860
+Glasgow, KY|37.00|-85.91|23980
+Henderson, NC|36.36|-78.39|25780
+Ithaca, NY|42.45|-76.48|27060
+Lebanon, MO|37.69|-92.66|30060
+Marion, OH|40.59|-83.12|32020
+Rifle, CO|39.55|-107.79|40090
+Rock Springs, WY|41.61|-109.20|40540
+Rolla, MO|37.95|-91.77|40620
+Talladega-Sylacauga, AL|33.44|-86.10|45180
+Angola, IN|41.66|-85.02|11420
+Bishop, CA|37.50|-118.39|13860
+Brigham City, UT-ID|41.51|-112.02|14940
+Columbus, IN|39.21|-85.92|18020
+Cortland, NY|42.59|-76.19|18660
+Coshocton, OH|40.27|-81.87|18740
+Fairmont, WV|39.51|-80.22|21900
+Laconia, NH|43.59|-71.44|29060
+Manitowoc, WI|44.13|-87.60|31820
+Menomonie, WI|44.87|-91.93|32860
+Miami, OK|36.88|-94.87|33060
+Spirit Lake, IA|43.43|-95.11|44020
+Sumter, SC|33.91|-80.35|44940
+Heber, UT|40.54|-111.39|25720
+Marion, IN|40.57|-85.66|31980
+Ontario, OR-ID|44.04|-116.98|36620
+Sherman-Denison, TX|33.64|-96.61|43300
+Alice, TX|27.75|-98.07|10860
+Anniston-Oxford, AL|33.72|-85.84|11500
+Bennington, VT|42.88|-73.19|13540
+Florence-Muscle Shoals, AL|34.87|-87.71|22520
+Greenville, NC|35.59|-77.39|24780
+Henderson, KY|37.83|-87.56|25775
+Laurel, MS|31.71|-89.08|29860
+Mansfield, OH|40.76|-82.51|31900
+Ocean Pines, MD|38.38|-75.15|36180
+Red Wing, MN|44.55|-92.55|39860
+Sheboygan, WI|43.74|-87.72|43100
+Steamboat Springs, CO|40.62|-106.86|44460
+Ashland, OH|40.86|-82.32|11740
+Celina, OH|40.56|-84.63|16380
+DeRidder, LA|30.83|-93.27|19760
+El Campo, TX|29.20|-96.27|20900
+Evanston, WY-UT|41.26|-110.92|21740
+Gillette, WY|44.28|-105.50|23940
+Janesville-Beloit, WI|42.73|-89.03|27500
+Kapaa, HI|22.09|-159.34|28180
+Owosso, MI|42.99|-84.16|37020
+Price, UT|39.60|-110.81|39220
+Riverton, WY|43.03|-108.20|40180
+Waterbury-Shelton, CT|41.56|-73.05|47930
+Blytheville, AR|35.93|-89.92|14180
+Juneau, AK|58.30|-134.42|27940
+Kenosha, WI|42.59|-87.83|28450
+Medford, OR|42.34|-122.84|32780
+Midland, MI|43.64|-84.26|33220
+Norwalk, OH|41.24|-82.61|35940
+Washington, IN|38.65|-87.17|47780
+Durango, CO|37.27|-107.88|20420
+Gardnerville Ranchos, NV-CA|38.90|-119.75|23820
+Newport, OR|44.65|-124.05|35440
+Peru, IN|40.75|-86.07|37940
+Springfield, OH|39.93|-83.81|44220
+Town of Pecos, TX|31.45|-103.58|45880
+Vernal, UT|40.46|-109.53|46860
+Brunswick-St. Simons, GA|31.22|-81.50|15260
+Cheyenne, WY|41.14|-104.81|16940
+Goldsboro, NC|35.37|-78.05|24140
+Ketchikan, AK|55.37|-131.65|28540
+Monticello, IN|40.76|-86.75|33900
+Morehead City, NC|34.73|-76.75|33980
+Mount Pleasant, MI|43.60|-84.85|34380
+Mount Pleasant, TX|33.17|-94.97|34420
+Palestine, TX|31.76|-95.63|37300
+Paragould, AR|36.06|-90.50|37500
+Racine-Mount Pleasant, WI|42.73|-87.80|39540
+Somerset, KY|37.10|-84.54|43700
+Sturgis, MI|41.81|-85.43|44780
+Truckee-Grass Valley, CA|39.33|-120.18|46020
+Tyler, TX|32.37|-95.29|46340
+Albany, OR|44.65|-123.06|10540
+Fort Payne, AL|34.49|-85.71|22840
+Greenwood, SC|34.21|-82.16|24940
+Lewisburg, PA|40.97|-76.91|30260
+Odessa, TX|31.85|-102.37|36220
+Sidney, OH|40.29|-84.16|43380
+Washington, NC|35.59|-77.14|47820
+Corinth, MS|34.92|-88.52|18420
+El Centro, CA|32.80|-115.57|20940
+Faribault-Northfield, MN|44.29|-93.28|22060
+Pahrump, NV|36.21|-115.98|37220
+Rocky Mount, NC|35.94|-77.79|40580
+Scottsboro, AL|34.75|-86.06|42460
+Spearfish, SD|44.50|-103.86|43940
+Alamogordo, NM|32.90|-105.95|10460
+Auburn-Opelika, AL|32.59|-85.48|12220
+Boone, NC|36.22|-81.67|14380
+Bucyrus, OH|40.81|-82.97|15340
+Clearlake, CA|38.96|-122.64|17340
+Cullman, AL|34.18|-86.83|18980
+Danville, KY|37.65|-84.77|19220
+Elko, NV|40.91|-115.53|21220
+Fort Collins-Loveland, CO|40.59|-105.08|22660
+Jacksonville, NC|34.74|-77.39|27340
+Palatka, FL|29.66|-81.64|37260
+Paris, TN|36.30|-88.31|37540
+Shawnee, OK|35.33|-96.93|43060
+Amsterdam, NY|42.94|-74.19|11220
+Easton, MD|38.78|-76.07|20660
+Elk City, OK|35.41|-99.40|21120
+Fredericksburg, TX|30.28|-98.88|23240
+Gainesville, TX|33.66|-97.04|23620
+Kill Devil Hills, NC|36.01|-75.68|28620
+Red Bluff, CA|40.18|-122.24|39780
+Athens, TX|32.22|-95.79|11980
+Decatur, AL|34.61|-86.98|19460
+Homosassa Springs, FL|28.80|-82.57|26140
+Hot Springs, AR|34.50|-93.05|26300
+Jackson, WY-ID|43.48|-110.74|27220
+Mount Vernon-Anacortes, WA|48.44|-122.14|34580
+Nacogdoches, TX|31.67|-94.62|34860
+Olympia-Lacey-Tumwater, WA|47.04|-122.90|36500
+Ruidoso, NM|33.35|-105.65|40760
+Urbana, OH|40.11|-83.77|46500
+Wapakoneta, OH|40.57|-84.18|47540
+Frankfort, IN|40.30|-86.47|23140
+Fremont, OH|41.35|-83.12|23380
+Gadsden, AL|34.01|-85.96|23460
+Hailey, ID|43.52|-114.31|25200
+Mineral Wells, TX|32.81|-98.11|33420
+Moscow, ID|46.73|-116.99|34140
+Pinehurst-Southern Pines, NC|35.22|-79.45|38240
+Seymour, IN|38.96|-85.88|42980
+Slidell-Mandeville-Covington, LA|30.28|-89.78|43640
+Watertown-Fort Atkinson, WI|43.28|-88.72|48020
+Yuma, AZ|32.70|-114.62|49740
+Greencastle, IN|39.65|-86.87|24600
+Martinsville, VA|36.68|-79.86|32300
+Sebastian-Vero Beach-West Vero Corridor, FL|27.79|-80.54|42680
+Vidalia, GA|32.19|-82.37|47080
+Warner Robins, GA|32.62|-83.64|47580
+Bonham, TX|33.58|-96.18|14300
+Hammond, LA|30.51|-90.47|25220
+Minden, LA|32.63|-93.29|33380
+Cornelia, GA|34.52|-83.55|18460
+El Dorado, AR|33.21|-92.66|20980
+Fort Morgan, CO|40.25|-103.80|22820
+Hobbs, NM|32.75|-103.14|26020
+Kennewick-Richland, WA|46.18|-119.17|28420
+Longview-Kelso, WA|46.15|-122.96|31020
+Mayfield, KY|36.73|-88.65|32460
+Sedalia, MO|38.70|-93.23|42740
+Vermillion, SD|42.80|-96.93|46820
+Warrensburg, MO|38.77|-93.73|47660
+Waycross, GA|31.21|-82.36|48180
+Winnemucca, NV|41.08|-117.75|49080
+Auburn, IN|41.36|-85.05|12140
+Bay City, TX|28.98|-95.92|13060
+Breckenridge, CO|39.48|-106.02|14720
+Decatur, IN|40.83|-84.93|19540
+Del Rio, TX|29.41|-100.90|19620
+Douglas, GA|31.50|-82.85|20060
+Gloversville, NY|43.06|-74.34|24100
+Huntsville, TX|30.72|-95.55|26660
+Kokomo, IN|40.47|-86.12|29020
+Punta Gorda, FL|26.97|-81.98|39460
+Shelby-Kings Mountain, NC|35.29|-81.54|43140
+Thomasville, GA|30.84|-83.97|45620
+Union City, TN|36.43|-89.06|46460
+Americus, GA|32.08|-84.22|11140
+Burlington, NC|36.05|-79.48|15500
+Duncan, OK|34.51|-97.94|20340
+Key West-Key Largo, FL|24.55|-81.78|28580
+Mexico, MO|39.17|-91.89|33020
+Ponca City, OK|36.70|-97.08|38620
+Tifton, GA|31.46|-83.50|45700
+Vallejo, CA|38.10|-122.25|46700
+Dyersburg, TN|36.04|-89.38|20540
+Edwards, CO|39.64|-106.62|20780
+Forest City, NC|35.33|-81.85|22580
+Madisonville, KY|37.33|-87.50|31580
+Seneca Falls, NY|42.91|-76.79|42900
+Sulphur Springs, TX|33.14|-95.59|44860
+Twin Falls, ID|42.56|-114.46|46300
+Anderson Creek, NC|35.28|-78.96|11360
+Athens, TN|35.46|-84.59|11940
+Brevard, NC|35.22|-82.74|14820
+Camden, AR|33.59|-92.84|15780
+Campbellsville, KY|37.35|-85.33|15820
+Grenada, MS|33.77|-89.81|24980
+LaGrange, GA-AL|33.02|-85.05|29300
+Lake of the Woods, VA|38.33|-77.76|29470
+McComb, MS|31.24|-90.40|32620
+Ruston, LA|32.53|-92.65|40820
+Wabash, IN|40.79|-85.83|47340
+Albemarle, NC|35.36|-80.20|10620
+Cody, WY|44.52|-109.08|17650
+Coldwater, MI|41.92|-85.01|17740
+Fort Leonard Wood, MO|37.77|-92.11|22780
+Lake City, FL|30.19|-82.64|29380
+Pampa, TX|35.54|-100.96|37420
+Pocatello, ID|42.87|-112.44|38540
+Port Angeles, WA|48.11|-123.44|38820
+Rexburg, ID|43.81|-111.79|39940
+Beeville, TX|28.42|-97.76|13300
+Dalton, GA|34.77|-84.95|19140
+Eagle Pass, TX|28.70|-100.48|20580
+Enterprise, AL|31.34|-85.84|21460
+Grants Pass, OR|42.44|-123.35|24420
+Midland, TX|31.96|-102.06|33260
+Rome, GA|34.29|-85.22|40660
+Safford, AZ|32.83|-109.63|40940
+Uvalde, TX|29.22|-99.78|46620
+Waynesville, NC|35.53|-82.97|48200
+Alexander City, AL|32.99|-85.94|10760
+Fayetteville, TN|35.15|-86.57|22190
+Lawrenceburg, TN|35.25|-87.35|29980
+Morristown, TN|36.21|-83.28|34100
+Napa, CA|38.30|-122.28|34900
+Blackfoot, ID|43.19|-112.36|13940
+Burley, ID|42.52|-113.79|15420
+Carlsbad-Artesia, NM|32.41|-104.24|16100
+Huntington, IN|40.88|-85.50|26540
+Liberal, KS|37.04|-100.93|30580
+Morgan City, LA|29.70|-91.26|34020
+Owatonna, MN|44.08|-93.22|36940
+Stephenville, TX|32.22|-98.21|44500
+Bainbridge, GA|30.90|-84.57|12460
+Connersville, IN|39.64|-85.15|18220
+Coos Bay-North Bend, OR|43.22|-124.20|18300
+Gainesville, GA|34.31|-83.88|23580
+Magnolia, AR|33.27|-93.23|31620
+Moultrie, GA|31.17|-83.76|34220
+Russellville, AL|34.51|-87.65|40770
+Troy, AL|31.79|-85.97|45980
+Tullahoma-Manchester, TN|35.35|-86.22|46100
+Zapata, TX|26.89|-99.25|49820
+Jacksonville, TX|31.96|-95.27|27380
+La Grande, OR|45.33|-118.08|29260
+Laurinburg, NC|34.78|-79.47|29900
+Lawrence, KS|38.96|-95.25|29940
+Nogales, AZ|31.53|-110.91|35700
+Ozark, AL|31.46|-85.64|37120
+Stillwater, OK|36.12|-97.06|44660
+Washington Court House, OH|39.54|-83.45|47920
+Ellensburg, WA|47.00|-120.52|21260
+Hanford-Corcoran, CA|36.33|-119.65|25260
+Hinesville, GA|31.85|-81.44|25980
+Sebring, FL|27.47|-81.44|42700
+Walla Walla, WA|46.06|-118.33|47460
+Atchison, KS|39.56|-95.13|11860
+Brenham, TX|30.18|-96.40|14780
+Brookings, OR|42.05|-124.28|15060
+Jefferson, GA|34.11|-83.57|27600
+Kerrville, TX|30.04|-99.14|28500
+Sevierville, TN|35.85|-83.54|42940
+Shelton, WA|47.22|-123.10|43220
+Vicksburg, MS|32.35|-90.85|46980
+Vineyard Haven, MA|41.45|-70.59|47240
+Wildwood-The Villages, FL|28.84|-82.03|48680
+Wilson, NC|35.73|-77.92|48980
+Winchester, TN|35.19|-86.11|49010
+Corvallis, OR|44.56|-123.27|18700
+Eufaula, AL-GA|31.91|-85.14|21640
+McMinnville, TN|35.68|-85.77|32660
+Raymondville, TX|26.48|-97.80|39700
+Rockingham, NC|34.99|-79.77|40460
+Sweetwater, TX|32.47|-100.40|45020
+Vernon, TX|34.16|-99.27|46900
+Big Spring, TX|32.28|-101.37|13700
+Clewiston, FL|26.72|-80.95|17500
+Marion, NC|35.68|-82.02|32000
+Martin, TN|36.34|-88.85|32280
+Newberry, SC|34.28|-81.62|35140
+Oak Harbor, WA|48.34|-122.64|36020
+Othello, WA|46.85|-118.99|36830
+Snyder, TX|32.74|-100.92|43660
+Crossville, TN|35.99|-85.01|18900
+Dumas, TX|35.88|-101.97|20300
+Granbury, TX|32.45|-97.73|24180
+Greeneville, TN|36.17|-82.86|24620
+Port Lavaca, TX|28.60|-96.63|38920
+Port Townsend, WA|48.10|-122.79|39040
+Toccoa, GA|34.57|-83.31|45740
+Albertville, AL|34.32|-86.19|10700
+Calhoun, GA|34.50|-84.93|15660
+Crescent City, CA|41.78|-124.13|18860
+Jesup, GA|31.58|-81.88|27700
+Kinston, NC|35.28|-77.59|28820
+Malvern, AR|34.36|-92.83|31680
+Milledgeville, GA|33.08|-83.24|33300
+Bogalusa, LA|30.79|-89.85|14220
+Deming, NM|32.24|-107.74|19700
+Frankfort, KY|38.23|-84.88|23180
+Murray, KY|36.61|-88.30|34660
+Shelbyville, TN|35.49|-86.46|43180
+Kingsland, GA|30.80|-81.71|28680
+Newport, TN|35.97|-83.19|35460
+Thomaston, GA|32.90|-84.33|45580
+Borger, TX|35.67|-101.40|14420
+Cordele, GA|31.96|-83.78|18380
+Mountain Home, ID|43.14|-115.70|34300
+Murrells Inlet, SC|33.55|-79.05|34680
+New Iberia, LA|30.00|-91.82|35340
+Carson City, NV|39.17|-119.78|16180
+Picayune, MS|30.54|-89.69|38100
+Roswell, NM|33.37|-104.43|40740
+Summerville, GA|34.49|-85.34|44900
+Fitzgerald, GA|31.73|-83.25|22340
+Hood River, OR|45.67|-121.54|26220
+Lewisburg, TN|35.46|-86.78|30280
+Arcadia, FL|27.19|-81.87|11580
+Brookhaven, MS|31.59|-90.45|15020
+Cedartown, GA|34.01|-85.25|16340
+Elizabeth City, NC|36.28|-76.25|21020
+Gaffney, SC|35.06|-81.65|23500
+Kingsville, TX|27.52|-97.84|28780
+Sanford, NC|35.47|-79.17|41820
+Fallon, NV|39.47|-118.78|21980
+Hereford, TX|34.84|-102.41|25820
+Nantucket, MA|41.28|-70.05|34880
+Okeechobee, FL|27.24|-80.84|36380
+Andrews, TX|32.32|-102.54|11380
+Los Alamos, NM|35.87|-106.27|31060
+Franklin, KY|36.73|-86.57|23190
