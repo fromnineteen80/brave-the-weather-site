@@ -1,6 +1,6 @@
 """Reads the running races of the U.S. from RunSignup and writes them in our own form.
 Usage: races.py out.json [sample.json]. The key comes from RUNSIGNUP_KEY and RUNSIGNUP_SECRET and is never printed."""
-import datetime as D, gzip, html, json, os, re, sys, time, urllib.parse, urllib.request, zoneinfo
+import datetime as D, gzip, html, itertools, json, os, re, sys, time, urllib.parse, urllib.request, zoneinfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 API = 'https://api.runsignup.com/rest/races'
@@ -224,6 +224,20 @@ def kilo(d, name):
     return b if a and b and one and abs(a - b) > .2 * max(a, b) else a or b
 
 
+SEVERAL = re.compile(r"\bchallenge\b|\bcombo\b|\bdouble\b(?! marathon)|\btriple\b|\bboth\b|back.to.back|\bbundle\b|\btrifecta|\bhat.?trick|race and a half|\bdopey|\bgoofy|whole hog|\bloon|\b(?:two|three|2|3|4|5)[- ](?:day|race)s?\b|\ball (?:two|three|four|five|races)\b|\bgrand slam|\+|&|\bplus\b|\bseries\b|weekend|\band (?:the )?(?:5k|10k|half)", re.I)
+
+
+def added(k, name, whole):
+    """The longest single race in a challenge of several races, where RunSignup gives all kilometers added up: 5K, 10K, half and full are 48.6 miles, and nobody runs them in one go. None for a real distance."""
+    if not k or k < 42.7 or k > 110 or any(abs(k - x) < .6 for x in (50, 80.47, 100)) or re.search(r'ultra|backyard|\b\d+ ?hours?\b|\bhr\b', name, re.I): return None
+    if not SEVERAL.search(name) and re.search(r'\d ?(?:k\b|mi|miles?\b|miler\b)', name, re.I): return None
+    own = {round(x, 1) for x in whole if x and 1.5 <= x <= 42.3}; P = sorted(own | ({5.0, 10.0, 21.1, 42.2} if SEVERAL.search(name) else set()), reverse=True)
+    for n in range(2, 6):
+        for c in itertools.combinations(P, n):
+            if c[0] > 21 and abs(sum(c) - k) <= .45: return c[0]
+    return None
+
+
 def label(k, d, name):
     if k is None: return re.sub(r'\s*[-–|:(]*\s*(registration|sign.?up|entry|individual|adult)\)?$', '', clean(name), flags=re.I)[:40] or 'Race'
     mi = k / 1.609344
@@ -277,6 +291,7 @@ def one(r, places, now, counties=(), cities={}):
         q = ZONE[counties[at[3]][1]]; Q = zoneinfo.ZoneInfo(q); x = D.datetime(2027, 7, 1); y = D.datetime(2027, 1, 1); same = tz and x.replace(tzinfo=tz).utcoffset() == x.replace(tzinfo=Q).utcoffset() and y.replace(tzinfo=tz).utcoffset() == y.replace(tzinfo=Q).utcoffset()
         if not same and (not tz or abs(x.replace(tzinfo=tz).utcoffset() - x.replace(tzinfo=Q).utcoffset()) > D.timedelta(hours=1)): zone, tz = q, Q   # An hour off may be a town on the other side of the line.
     if not tz: return
+    whole = [kilo(e.get('distance'), e.get('name')) for e in r.get('events') or []][:30]
     days, kids, trail = {}, {}, set(); words = said(r.get('description'))
     for e in r.get('events') or []:
         t = when(e.get('start_time')); n = clean(e.get('name'))
@@ -284,7 +299,10 @@ def one(r, places, now, counties=(), cities={}):
         if KIDS.search(n) and not GROWN.search(n): kids.setdefault(t.date(), []).append([kid(n, r.get('name'), ages(n, e.get('details'))), t.strftime('%H:%M') if (t.hour, t.minute) != (0, 0) else '', min((p for p in (money(x.get('race_fee')) for x in e.get('registration_periods') or [] if (when(x.get('registration_closes')) or now) >= now) if p is not None), default=None), ages(n, e.get('details')), round(kilo(e.get('distance'), n) or 0, 2)])
         if e.get('event_type') not in RUN: continue
         if e['event_type'] in ('trail_race', 'open_course_trail') or TRAIL.search(n) or TRAIL.search(clean(r.get('name'))): trail.add(t.date())
-        k = kilo(e.get('distance'), n); what = label(k, e.get('distance'), n); h = TIMED.search(n)
+        end = when(e.get('end_time'))
+        k = kilo(e.get('distance'), n); what = label(k, e.get('distance'), n); h = TIMED.search(n); top = added(k, n, whole)
+        if end and (end - t).days > 9 and (k or 0) > 42.7: k = 0   # So many miles in a month, and not in one race.
+        if top: k = top; what = kid(n, r.get('name'), '').removeprefix('Kids ') if len(kid(n, r.get('name'), '')) < 44 else 'Challenge'; what = what if not re.fullmatch(r'[\d.]+ ?(?:K|miles?)?', what) else 'Challenge'
         # A race against the clock goes by its hours. What RunSignup calls an ultra and has no distance says so.
         if h and 3 <= int(h[1]) <= 72 and not re.search(r'\d ?(?:k|km|mi|miles?)\b|marathon|cut-?off|limit', n, re.I): what = h[1] + ' hours'
         if e['event_type'] == 'ultra' and not k and not LONG.search(what) and not re.search('hour', what): what = (what + ' ultra').strip()
