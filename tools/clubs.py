@@ -2,9 +2,10 @@
 Usage: clubs.py <folder with seen.json and state.json of the last time> [how many, for a test]
 It reads only the clubs' own pages, as robots.txt allows, and no Facebook, Instagram, Strava or X, which do not let programs read them.
 The date is the newest one the page itself gives (its feed, its sitemap, its own marks, the dates in its text) or, later on, the day on which we saw it change."""
-import concurrent.futures as F, datetime as D, email.utils, hashlib, html, json, os, re, sys, threading, time, urllib.parse as U, urllib.request as Q
+import concurrent.futures as F, datetime as D, zoneinfo, email.utils, hashlib, html, json, os, re, sys, threading, time, urllib.parse as U, urllib.request as Q
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1]; MANY = int(sys.argv[2]) if len(sys.argv) > 2 else None
+VERSION = 2   # One more after a change in how the pages are read, so that the next sweep reads them all again.
 UA = 'BraveTheWeather/1.0 (+https://bravetheweather.com)'; TODAY = D.date.today(); OLD = D.date(2012, 1, 1)
 CLOSED = re.compile(r'(^|\.)(facebook|instagram|strava|x|twitter|tiktok|linktr|threads|google|goo)\.(com|ee|net|gl)$')
 MON = {m: i + 1 for i, m in enumerate('jan feb mar apr may jun jul aug sep oct nov dec'.split())}
@@ -86,14 +87,25 @@ RUNS = re.compile(r'\b(run|runs|running|runners?|jog|track|miles?|milers?|[35]k|
 NOPLACE = re.compile(r"\b(we|our|us|you|your|all|every|each|join|meet|group|run|runs|running|pace|paces|miles?|please|free|welcome|contact|email|call|see|check|more|info|click|visit|view|read|sign|register|time|date|when|who|what|why|how|like|cookies?|privacy|loading|details|week|weekly|monthly|month|ages?|workouts?|attack|session|series|practice|training|summer|winter|spring|fall|level|levels|ability|abilities|coach|leader|http\S*|www\S*|[ap]m)\b|\d{4,}|[|@{}<>]|\.\.\.|\?|!", re.I)
 
 # A place next to a time counts only with one of these words, so that the name of a person is never taken for one.
-SITE = re.compile(r"\b(park|brew\w*|trail\w*|school|store|shop|cent(?:er|re)|street|st|ave(?:nue)?|road|rd|blvd|plaza|hall|ymca|track|stadium|coffee|cafe|café|library|church|lake|beach|square|bridge|fleet feet|running co\w*|tap\w*|pub|bar|grill|house|lot|lodge|field|pavilion|mill|market|river\w*|green\w*|campus|university|college|fountain|boathouse|marina|harbor|pier|gym|hotel|bakery|bagels?|downtown|parkway|pkwy|forest|garden|museum|ale|cider\w*|winery|distillery|kitchen|pizza|corner|entrance|garage|sports|path|common|island|point|canal|dam|creek|reservoir|preserve)\b", re.I)
+SITE = re.compile(r"\b(park|brew\w*|trail\w*|school|store|shop|cent(?:er|re)|street|st|ave(?:nue)?|road|rd|blvd|plaza|hall|ymca|track|stadium|coffee|cafe|café|library|church|lake|beach|square|bridge|fleet feet|running co\w*|tap\w*|pub|bar|grill|house|lot|lodge|field|pavilion|mill|market|river\w*|green(?:way|belt|top|field)s?|campus|university|college|fountain|boathouse|marina|harbor|pier|gym|hotel|bakery|bagels?|downtown|parkway|pkwy|forest|garden|museum|ale|cider\w*|winery|distillery|kitchen|pizza|corner|entrance|garage|sports|path|common|island|point|canal|dam|creek|reservoir|preserve)\b", re.I)
+
+
+# The first names that are common, so that "at Shannon Green" or "Kevin & Shannon Green" stays out. Words that only a business or a public place has let it in again.
+FIRST = re.compile(r"^(?:aaron|adam|alan|alex|alice|allison|amanda|amy|andrea|andrew|andy|angela|ann|anna|anne|anthony|ashley|barbara|becky|ben|beth|bill|bob|bobby|brad|brandon|brenda|brian|bruce|carl|carol|caroline|catherine|chad|charles|charlie|cheryl|chris|christina|christine|cindy|craig|dan|daniel|danny|dave|david|dawn|deb|debbie|deborah|dennis|derek|diana|diane|don|donald|donna|doug|ed|eddie|elizabeth|ellen|emily|emma|eric|erica|erin|frank|fred|gary|george|greg|hannah|heather|heidi|henry|holly|jack|jackie|jacob|jake|james|jamie|jan|jane|janet|jason|jay|jeff|jen|jenna|jennifer|jenny|jeremy|jerry|jess|jessica|jill|jim|jimmy|joan|joe|joel|john|johnny|jon|jonathan|jose|joseph|josh|joshua|joy|juan|judy|julia|julie|justin|karen|kate|katherine|kathleen|kathy|katie|keith|kelly|ken|kevin|kim|kristen|kyle|larry|laura|lauren|leah|lee|linda|lisa|liz|lori|lynn|marc|marcus|margaret|maria|marie|mark|martha|martin|mary|matt|matthew|megan|melissa|michael|michelle|mike|molly|nancy|natalie|nate|nathan|nick|nicole|pam|pat|patricia|patrick|paul|peter|phil|rachel|ray|rebecca|rich|richard|rick|rob|robert|robin|roger|ron|ross|ruth|ryan|sam|samantha|sandra|sandy|sara|sarah|scott|sean|shannon|sharon|shawn|stacy|stephanie|stephen|steve|steven|sue|susan|tammy|tara|ted|teresa|terry|thomas|tim|tina|todd|tom|tony|tracy|travis|tyler|vicki|victoria|wendy|will|william|zach)(?:['’]s)?$", re.I)
+PUBLIC = re.compile(r"\b(brew\w*|trail\w*|school|store|shop|cent(?:er|re)|street|st|ave(?:nue)?|road|rd|blvd|plaza|ymca|track|stadium|coffee|cafe|café|library|church|park|tap\w*|pub|bar|grill|restaurant|lot|pavilion|university|college|boathouse|marina|gym|hotel|bakery|bagels?|winery|distillery|pizza|sports|running|elementary|airport)\b", re.I)
+LABEL = re.compile(r'^(?:(?:meeting |start(?:ing)? |run )?(?:where|locations?|place|address|venue|point|the station)|start)\s*[:\-–—]+\s*', re.I)
+NOTHING = re.compile(r"^(?:parking lot|track or hills|labor day|memorial day|born|bridge club|the store|the shop|store|shop|track|park|downtown|location|st|street)$|^(?:come|explore|enjoy|bring|note|starting)\b|…|same times|change|\*|\d(?:am|pm)\b|^[A-Z][a-z]{2}[–-][A-Z][a-z]{2}\b|[()]$", re.I)
+
+
+def person(s):
+    W = s.split(); return bool(W) and bool(FIRST.match(W[0].strip(',.'))) and not PUBLIC.search(s) or bool(re.search(r"['’]s (?:house|home|place)\b|\b(?:residence|home of|house of)\b", s, re.I))
 
 
 def spot(s, sure=True):
     """A place, if the words look like one: short, with capitals, and nothing that belongs to a sentence."""
-    s = re.sub(r'^[\s\-–—:,.•|]+|^(?:in |the )(?=[A-Z])', '', s); s = re.split(r'\s(?:for|and then|with|where|followed|rain|as|then|on|every|each|starting|beginning|until|to)\s|[.;|(!?]|,\s|\s[-–—]\s', s)[0].strip(' ,:-–—•')
+    s = re.sub(r'^[\s\-–—:,.•|]+|^(?:in |the )(?=[A-Z])', '', s); s = LABEL.sub('', s); s = re.split(r'\s(?:for|and then|with|where|followed|rain|as|then|on|every|each|starting|beginning|until|to)\s|[.;|(!?]|,\s|\s[-–—]\s', s)[0].strip(' ,:-–—•')
     W = s.split()
-    if not W or not sure and not SITE.search(s): return ''
+    if not W or not sure and not SITE.search(s) or NOTHING.search(s) or person(s): return ''
     return s if 3 <= len(s) <= 46 and len(W) <= 7 and not NOPLACE.search(s) and not CLOCK.search(s) and not re.search(r'\b' + WEEK + r'\b', s, re.I) and (W[0][0].isupper() or W[0][0].isdigit()) and sum(w[0].isupper() for w in W) >= len(W) * .5 else ''
 
 
@@ -158,18 +170,32 @@ def ics(x, at):
     return o
 
 
-def coming(E, ours=True):
+MAIN = {z: w.split() for z, w in {'America/New_York': 'CT DC DE FL GA IN KY MA MD ME MI NC NH NJ NY OH PA RI SC VA VT WV', 'America/Chicago': 'AL AR IA IL KS LA MN MO MS ND NE OK SD TN TX WI', 'America/Denver': 'CO ID MT NM UT WY', 'America/Phoenix': 'AZ', 'America/Los_Angeles': 'CA NV OR WA', 'America/Anchorage': 'AK', 'Pacific/Honolulu': 'HI'}.items()}
+
+
+def local(s, u, st):
+    """Meetup writes its times for London. Of other pages that say so nobody knows whether they mean it, so only the day stays, and nothing when even the day is in doubt."""
+    m = re.match(r'(20\d\d-\d\d-\d\d)T(\d\d):(\d\d)(?::\d\d)?(?:\.\d+)?(?:Z|\+00:?00)$', s)
+    if not m: return s
+    if 'meetup.com' in u:
+        z = next((z for z, w in MAIN.items() if st in w), None)
+        return D.datetime.fromisoformat(f'{m[1]}T{m[2]}:{m[3]}+00:00').astimezone(zoneinfo.ZoneInfo(z)).strftime('%Y-%m-%dT%H:%M') if z else ''
+    return '' if '00:00' < f'{m[2]}:{m[3]}' < '04:30' else m[1]
+
+
+def coming(E, ours=True, st=''):
     """Up to 6 events of the next 90 days: the day, the time, the name, the place and the page. The site shows the first 3."""
     o = {}
     for s, n, p, u in E:
+        s = local(s, u, st)
         d = re.match(r'(20\d\d)-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?', s); n = SAFE(re.sub(r'\s+', ' ', html.unescape(html.unescape(re.sub(r'<[^>]+>', ' ', n))))).strip(' -–|')
         if not d or not n: continue
         try: x = D.date(int(d[1]), int(d[2]), int(d[3]))
         except ValueError: continue
         if not TODAY <= x <= TODAY + D.timedelta(90) or re.search(r'virtual|zoom|webinar|board meeting|private|closed|cancel|^no\b|postponed', n, re.I): continue
         if not ours and not re.search(r'\b(run|runs|running|race|5k|10k|marathon|trail|jog|miler?s?)\b', n, re.I): continue
-        p = SAFE(re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', p)))).strip(' ,'); p = p.split(',')[0][:60]
-        o.setdefault((str(x), n.lower()[:30]), [str(x), f'{d[4]}:{d[5]}' if d[4] and (d[4], d[5]) != ('00', '00') else '', n[:80], p if p.lower() not in ('tba', 'tbd', 'online') else '', u if u.startswith('http') else ''])
+        p = SAFE(re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', p)))).strip(' ,'); p = p.split(',')[0][:60]; p = '' if person(p) else p; hour = f'{d[4]}:{d[5]}' if d[4] else ''
+        o.setdefault((str(x), n.lower()[:30]), [str(x), hour if '04:30' <= hour <= '21:30' else '', n[:80], p if p.lower() not in ('tba', 'tbd', 'online') else '', u if u.startswith('http') else ''])
     seen, out = {}, []
     for x in sorted(o.values()):   # The same weekly run is there once.
         if seen.setdefault(x[2].lower(), 0) < 1: out.append(x)
@@ -177,8 +203,17 @@ def coming(E, ours=True):
     return out[:6]
 
 
-def one(name, url, was):
-    """d: the day it changed, w: how we know, m: the print of the page, n and s: how often it was different, e: events, t: lines about run times, j: the page to join"""
+# How to take part, when the club says it in clear words. When it says both, nothing is said.
+UP = re.compile(r"\b(?:just (?:show|turn) up|no (?:membership|registration|sign.?up|rsvp|commitment)(?: or \w+)?(?: is)? (?:required|needed|necessary)|(?:no need|(?:don['’]t|do not) (?:have|need)) to (?:be a member|join|register|sign up|rsvp)|non-?members (?:are )?(?:always )?welcome|(?:runs?|club|group|workouts?) (?:is|are) (?:always )?(?:free and )?open to (?:everyone|anyone|all|the public)|free and open to (?:everyone|anyone|all|the public)|drop.?ins? (?:are )?(?:always )?welcome)\b", re.I)
+BEFORE = re.compile(r"\b(?:must be an? (?:\w+ ){0,2}member to (?:run|join|attend|participate|take part)|membership is required to (?:run|join|attend|participate|take part)|members.only (?:group |weekly )?(?:runs?|workouts?)|(?:runs?|workouts?) (?:is|are) (?:for )?members.only|(?:register|sign up|rsvp) (?:in advance|before (?:joining|your first|the run|coming)|prior to (?:joining|your first|the run|attending)))\b", re.I)
+
+
+def how(t):
+    a, b = bool(UP.search(t)), bool(BEFORE.search(t)); return '' if a == b else 'up' if a else 'first'
+
+
+def one(name, url, was, st=''):
+    """d: the day it changed, w: how we know, m: the print of the page, n and s: how often it was different, e: events, t: how many lines are about run times, j: the page to join"""
     if not may(url): return None
     at, t = get(url); h = U.urlsplit(at); host = h.hostname or ''
     if CLOSED.search(host): return None
@@ -188,7 +223,7 @@ def one(name, url, was):
     for m in re.finditer(r'(?:article:modified_time|article:published_time|og:updated_time)["\'][^>]*content=["\']([^"\']+)|"date(?:Modified|Published)"\s*:\s*"([^"]+)|<time[^>]*datetime=["\']([^"\']+)', t, re.I): got.append((iso(next(filter(None, m.groups()))), 'page'))
     L = visible(t); text = ' '.join(L)
     if mine: got += [(x, 'text') for x in words(text) if x < TODAY]   # Many pages only print the day it is.
-    E, T, join = events(t, at), told(L), ''; ours = bool(re.search(r'run|track|stride|pace|harrier|trail|mile|marathon|athletic', host + (h.path if not mine else ''), re.I)) and not re.search(r'brew|beer|tap|cafe|coffee', host, re.I)
+    E, T, join, said = events(t, at), told(L), '', [text]; ours = bool(re.search(r'run|track|stride|pace|harrier|trail|mile|marathon|athletic', host + (h.path if not mine else ''), re.I)) and not re.search(r'brew|beer|tap|cafe|coffee', host, re.I)
     if mine:
         feed = re.search(r'<link[^>]*type=["\']application/(?:rss|atom)\+xml["\'][^>]*>', t, re.I); href = feed and re.search(r'href=["\']([^"\']+)', feed[0])
         if href:
@@ -224,6 +259,7 @@ def one(name, url, was):
             try:
                 if not may(u): continue
                 a, x = get(u); E += events(x, a); K = visible(x)
+                said.append(' '.join(K))
                 if more[u] < 3: T += told(K)
                 for m in re.finditer(r'calendar\.google\.com/calendar/(?:u/\d/)?(?:embed|r)?\?[^"\']*?src=([^&"\']+)', html.unescape(x)): cal.append('https://calendar.google.com/calendar/ical/' + m[1] + '/public/basic.ics')
                 cal += [re.sub('^webcal:', 'https:', U.urljoin(a, html.unescape(c))) for c in re.findall(r'href=["\']((?:webcal:|https?:|/)[^"\']*\.ics[^"\']*)', x)[:1]]
@@ -240,7 +276,7 @@ def one(name, url, was):
             n += 1
             if not (seen >= 4 and n >= seen * .7): best = (TODAY, 'change')   # A page that is never the same twice tells nothing.
         elif was['w'] == 'change' and (not best[0] or was['d'] > str(best[0])): best = (D.date.fromisoformat(was['d']), 'change')
-    return {'d': str(best[0]) if best[0] else '', 'w': best[1], 'm': mark, 'n': n, 's': seen, 'e': coming(E, ours), 'r': weekly(list(dict.fromkeys(T)), ours), 't': list(dict.fromkeys(T))[:16], 'j': join, 'u': at}
+    return {'d': str(best[0]) if best[0] else '', 'w': best[1], 'm': mark, 'n': n, 's': seen, 'e': coming(E, ours, st), 'r': weekly(list(dict.fromkeys(T)), ours), 't': len(set(T)), 'j': join, 'h': how(' '.join(said)) if mine else '', 'u': at}
 
 
 def main():
@@ -255,19 +291,19 @@ def main():
     fail = {}
     def go(x):
         w = state.get(x[0])
-        if w and w.get('on') == str(TODAY) and w.get('v') == x[2]: return x[0], w   # Read today already. So a new club is read at once, and the others rest until tomorrow.
-        try: r = one(x[1], x[2], w if w and w.get('v') == x[2] else None); return x[0], r and {**r, 'on': str(TODAY), 'v': x[2]}
+        if w and w.get('on') == f'{TODAY} {VERSION}' and w.get('v') == x[2]: return x[0], w   # Read today already. So a new club is read at once, and the others rest until tomorrow.
+        try: r = one(x[1], x[2], w if w and w.get('v') == x[2] else None, x[0][:2]); return x[0], r and {**r, 'on': f'{TODAY} {VERSION}', 'v': x[2]}
         except Exception as e: fail[type(e).__name__ + str(getattr(e, 'code', ''))] = fail.get(type(e).__name__ + str(getattr(e, 'code', '')), 0) + 1; return x[0], state.get(x[0])
     with F.ThreadPoolExecutor(24) as P: new = {k: v for k, v in P.map(go, todo) if isinstance(v, dict)}
     if not MANY and len(new) < len(todo) * .3: raise SystemExit(f'Only {len(new)} of {len(todo)} pages answered, so the old dates stay.')
     dated = {k: v['d'] for k, v in new.items() if v['d']}
     json.dump(new, open(os.path.join(OUT, 'state.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
-    json.dump({'day': str(TODAY), 'clubs': dated, 'events': {k: v['e'] for k, v in new.items() if v['e']}, 'runs': {k: v['r'] for k, v in new.items() if v.get('r')}, 'join': {k: v['j'] for k, v in new.items() if v['j']}}, open(os.path.join(OUT, 'seen.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
+    json.dump({'day': str(TODAY), 'clubs': dated, 'events': {k: v['e'] for k, v in new.items() if v['e']}, 'runs': {k: v['r'] for k, v in new.items() if v.get('r')}, 'join': {k: v['j'] for k, v in new.items() if v['j']}, 'how': {k: v['h'] for k, v in new.items() if v.get('h')}}, open(os.path.join(OUT, 'seen.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
     how = {}
     for v in new.values(): how[v['w']] = how.get(v['w'], 0) + 1
     print(len(C), 'clubs,', len(todo), 'with a page of their own,', len(new), 'read,', len(dated), 'with a date', how, '| no answer:', fail)
     print('in the last 90 days:', sum(D.date.fromisoformat(d) > TODAY - D.timedelta(90) for d in dated.values()), '| older than a year:', sum(D.date.fromisoformat(d) < TODAY - D.timedelta(365) for d in dated.values()))
-    print('with coming events:', sum(bool(v['e']) for v in new.values()), '| with lines about run times:', sum(bool(v['t']) for v in new.values()), '| with clear run times:', sum(bool(v.get('r')) for v in new.values()), '| with a page to join:', sum(bool(v['j']) for v in new.values()))
+    print('with coming events:', sum(bool(v['e']) for v in new.values()), '| with lines about run times:', sum(bool(v['t']) for v in new.values()), '| with clear run times:', sum(bool(v.get('r')) for v in new.values()), '| with a page to join:', sum(bool(v['j']) for v in new.values()), '| just show up:', sum(v.get('h') == 'up' for v in new.values()), '| join first:', sum(v.get('h') == 'first' for v in new.values()))
 
 
 main()
