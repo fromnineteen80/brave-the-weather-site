@@ -250,7 +250,7 @@ def label(k, d, name):
         for n, t in KNOWN:
             if abs(k - n) <= n * .018: return t
     if k < 1: return f'{round(k * 1000)} meters' if not re.search('mi', clean(d), re.I) else f'{mi:.2g} miles'
-    if re.search(r'\dk\b', clean(d), re.I): return f'{k:g}K'
+    if re.search(r'\dk\b', clean(d), re.I) and not (abs(mi - round(mi)) < .01 and abs(k - round(k, 1)) > .004): return f'{k:g}K'
     t = f'{mi:.1f}'.rstrip('0').rstrip('.'); return t + (' mile' if t == '1' else ' miles')
 
 
