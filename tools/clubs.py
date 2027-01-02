@@ -471,6 +471,8 @@ def main():
         try:
             with F.ThreadPoolExecutor(12) as P: C = C + find.new(C, found, [[*l, at[k]] for k, v in state.items() if k in at for l in v.get('k') or []], sys.modules[__name__], P)
         except Exception as e: print('The search for new clubs stopped:', repr(e)[:200]); C = C + list(found.get('rows', {}).values())
+        try: import search; search.lookup(C, found, sys.modules[__name__])
+        except Exception as e: print('The lookup of websites stopped:', repr(e)[:200])
         json.dump(found, open(os.path.join(OUT, 'found.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
     by = {}
     for c in C:
@@ -497,7 +499,7 @@ def main():
     names = {x[0] for x in todo}; json.dump({k: v for k, v in bad.items() if k in names}, open(os.path.join(OUT, 'bad.json'), 'w'), separators=(',', ':'))
     dated = {k: v['d'] for k, v in new.items() if v['d']}
     json.dump(new, open(os.path.join(OUT, 'state.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
-    json.dump({'day': str(TODAY), 'new': list(found.get('rows', {}).values()), 'metros': towns(found.get('rows', {}).values()), 'clubs': dated, 'events': {k: v['e'] for k, v in new.items() if v['e']}, 'runs': {k: v['r'] for k, v in new.items() if v.get('r')}, 'join': {k: v['j'] for k, v in new.items() if v['j']}, 'mail': {k: v['a'] for k, v in new.items() if v.get('a') and not private(v['a'])}, 'social': {k: v['p'] for k, v in new.items() if v.get('p')}, 'how': {k: v['h'] for k, v in new.items() if v.get('h')}}, open(os.path.join(OUT, 'seen.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
+    json.dump({'day': str(TODAY), 'new': list(found.get('rows', {}).values()), 'metros': towns(found.get('rows', {}).values()), 'clubs': dated, 'events': {k: v['e'] for k, v in new.items() if v['e']}, 'runs': {k: v['r'] for k, v in new.items() if v.get('r')}, 'join': {k: v['j'] for k, v in new.items() if v['j']}, 'mail': {k: v['a'] for k, v in new.items() if v.get('a') and not private(v['a'])}, 'web': {k: v['w'] for k, v in found.get('web', {}).items() if v.get('w')}, 'social': {**{k: {n: v[n] for n in 'ifs' if v.get(n)} for k, v in found.get('web', {}).items() if any(v.get(n) for n in 'ifs')}, **{k: {**{n: w for n, w in found.get('web', {}).get(k, {}).items() if n in ('i', 'f', 's')}, **v['p']} for k, v in new.items() if v.get('p')}}, 'how': {k: v['h'] for k, v in new.items() if v.get('h')}}, open(os.path.join(OUT, 'seen.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
     how = {}
     for v in new.values(): how[v['w']] = how.get(v['w'], 0) + 1
     print(len(C), 'clubs,', len(todo), 'with a page of their own,', len(new), 'read,', len(dated), 'with a date', how, '| no answer:', fail)
