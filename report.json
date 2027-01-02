@@ -1,0 +1,11 @@
+{
+ "day": "2027-01-02",
+ "now": {
+  "races": 11935
+ },
+ "cleaned": {
+  "entries that are no race or over": 3,
+  "impossible prices": 5
+ },
+ "look": []
+}
