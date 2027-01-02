@@ -25,7 +25,7 @@ def exa(key, q, only):
 
 def tavily(key, q, only):
     b = {'query': q, 'max_results': 15, 'search_depth': 'basic', **({'include_domains': SOCIAL} if only else {'exclude_domains': NO + SOCIAL if only is False else NO})}
-    return [(x.get('title') or '', x['url'], x.get('content') or '') for x in call('https://api.tavily.com/search', {'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'}, b).get('results', [])]
+    return [(x.get('title') or '', x['url'], x.get('content') or '') for x in call('https://api.tavily.com/search', {**({'X-Tavily-Access-Mode': 'keyless'} if key == 'free' else {'Authorization': 'Bearer ' + key}), 'Content-Type': 'application/json'}, b).get('results', [])]
 
 
 def brave(key, q, only):
@@ -117,10 +117,13 @@ def lookup(C, found, c):
     web = found.setdefault('web', {}); k = lambda x: c.key(x[2], x[0]); live = {k(x) for x in C}; old = str(c.TODAY - D.timedelta(182))
     for q in [q for q, v in web.items() if q not in live or not v.get('w') and v['on'] < old]: del web[q]
     keys = [[f, os.environ.get(n, '').strip(), n] for n, f in (('EXA_KEY', exa), ('TAVILY_KEY', tavily), ('BRAVE_KEY', brave))]; keys = [x for x in keys if x[1]]
+    # Without any key: Tavily answers a few questions without an account, for light use. So only 50 each night, one after the other, and no more once it says stop.
+    free = not keys and used(found, c).get('free_on') != str(c.TODAY)
+    if free: keys = [[tavily, 'free', 'FREE']]; used(found, c)['free_on'] = str(c.TODAY)
     todo = sorted((x for x in C if not x[4] and k(x) not in web), key=lambda x: sum(map(bool, x[6:9]))); m = used(found, c)
     if todo and keys:
         from find import STATE
-        plan, left = [], {n: max(0, int(MONTH[n] * .8) - m.get(n, 0)) for _, _, n in keys}
+        plan, left = [], {n: 50 if free else max(0, int(MONTH[n] * .8) - m.get(n, 0)) for _, _, n in keys}
         for x in todo:
             b = max(keys, key=lambda b: left[b[2]])
             if left[b[2]] <= 0: break
@@ -134,11 +137,11 @@ def lookup(C, found, c):
                     time.sleep(wait)
                     try: X = b[0](b[1], f'{x[0]} {"" if re.search("run", x[0], re.I) else "running club "}{x[1]}, {STATE.get(x[2], x[2])}', None); m[b[2]] = m.get(b[2], 0) + 1; return x, fits(x, X, c, taken)
                     except urllib.error.HTTPError as e:
-                        if e.code == 429 and wait < 6: continue
-                        stop[b[2]] = stop.get(b[2], 0) + (6 if e.code in (401, 402, 403, 432, 433) else 1); print(b[2], 'answered', e.code) if stop[b[2]] in (1, 6) else None; break
+                        if e.code == 429 and wait < 6 and not free: continue
+                        stop[b[2]] = stop.get(b[2], 0) + (6 if free or e.code in (401, 402, 403, 432, 433) else 1); print(b[2], 'answered', e.code) if stop[b[2]] in (1, 6) else None; break
                     except Exception: break
             return x, None
-        with F.ThreadPoolExecutor(4) as P:
+        with F.ThreadPoolExecutor(1 if free else 4) as P:
             for x, r in P.map(go, plan):
                 if r is None: continue
                 r = {n: v for n, v in r.items() if (v if n == 'w' else (n, v.lower())) not in taken}
