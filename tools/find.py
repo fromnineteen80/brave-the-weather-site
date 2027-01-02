@@ -152,6 +152,8 @@ def host(x, c, W):
 
 STATE = dict(x.split('=') for x in 'AL=Alabama,AK=Alaska,AZ=Arizona,AR=Arkansas,CA=California,CO=Colorado,CT=Connecticut,DE=Delaware,DC=DC,FL=Florida,GA=Georgia,HI=Hawaii,ID=Idaho,IL=Illinois,IN=Indiana,IA=Iowa,KS=Kansas,KY=Kentucky,LA=Louisiana,ME=Maine,MD=Maryland,MA=Massachusetts,MI=Michigan,MN=Minnesota,MS=Mississippi,MO=Missouri,MT=Montana,NE=Nebraska,NV=Nevada,NH=New Hampshire,NJ=New Jersey,NM=New Mexico,NY=New York,NC=North Carolina,ND=North Dakota,OH=Ohio,OK=Oklahoma,OR=Oregon,PA=Pennsylvania,RI=Rhode Island,SC=South Carolina,SD=South Dakota,TN=Tennessee,TX=Texas,UT=Utah,VT=Vermont,VA=Virginia,WA=Washington,WV=West Virginia,WI=Wisconsin,WY=Wyoming'.split(','))
 
+LONG = {v: k for k, v in STATE.items()}
+
 
 def named(text, W, t):
     """The town that the words of a search result name: [town, state], in the state of the question, or anywhere for an alert. It may be another one than the town that was asked."""
@@ -195,11 +197,55 @@ def seen1(x, c, W):
     P = c.nets(p, N[0], host1); return [N[0], at[0], q[1], at[3], a.split('?')[0].rstrip('/'), '', P.get('i', ''), P.get('f', ''), P.get('s', ''), P.get('x', ''), at[1], at[2], at[4], '']
 
 
+def roam(h, c, W):
+    """A web address that sounds like a run club, from the list of Common Crawl. Its own page has to name a club, say where in this country it is, and that people run together there."""
+    u = 'https://' + h
+    if not c.may(u): return None
+    a, t = c.get(u); host1 = (U.urlsplit(a).hostname or '').replace('www.', ''); L = c.visible(t); text = ' '.join(L)
+    if c.CLOSED.search(host1) or host1 != h and not c.like(host1.split('.')[0], h.split('.')[0]) or len(re.findall(r'\brun', text, re.I)) < 3: return None
+    if re.search(r'domain (?:is|may be|name) ?(?:for sale|available)|buy this domain|casino|snowmobil|motorcycl|\b4x4\b|\bATVs?\b|slot|escort|race timing|timing services', text, re.I): return None
+    N = [nice(re.sub(r'<[^>]+>', ' ', z)) for m in re.findall(r'og:site_name["\'][^>]*content=["\']([^"\']+)|<title[^>]*>(.*?)</title>|<h1[^>]*>(.*?)</h1>', t, re.S | re.I) for w in m if w for z in re.split(r'\s[|–—-]\s|\s*[|:]\s*', html.unescape(w))]; N = [re.sub(r'^(?:welcome to|home of|join|home) (?:the )?', '', z, flags=re.I).strip() for z in N]; front = h.rsplit('.', 1)[0].replace('-', '')
+    N = [z for z in N if 6 <= len(z) <= 50 and CLUB.search(z) and not OTHER.search(z) and not NONE.search(z) and not re.search(r'\b(?:best|top|guide|clubs|groups|near|find|list|for|your|our|we|shoes?|store)\b', z, re.I) and (flat(z) in front or front in flat(z) or c.like(front, z) or len(core(z).split()) > 1 and front.startswith(''.join(w[0] for w in core(z).split())) and CLUB.search(z))]
+    if not N: return None
+    n = min(N, key=len); P, G, more = {}, {}, {}
+    for m in re.finditer(r'<a\b[^>]*href=["\']([^"\'#]+)', t, re.I):   # What the front page does not say is on the pages about the club.
+        v = U.urljoin(a, html.unescape(m[1])).split('#')[0]
+        if (U.urlsplit(v).hostname or '').replace('www.', '') == host1 and re.search(r'about|contact|location|join|member|runs|schedule|calendar|who-we|info|faq', U.urlsplit(v).path, re.I) and not re.search(r'login|signin|cart|\.(?:pdf|jpe?g|png)$', v, re.I): more.setdefault(v.rstrip('/'), 1)
+    for v in list(more)[:4]:
+        try: text += ' ' + ' '.join(c.visible(c.get(v)[1]))
+        except Exception: pass
+    why = judge(n, text + ' Membership Levels', c.TODAY.year)
+    if why and not (why in ('no word of running together', 'nothing to join') and re.search(r'run(?:ning)? (?:club|group|crew)', n, re.I)) or not re.search(r'group runs?|weekly|club runs?|social runs?|fun runs?|\bwe (?:run|meet)\b|all (?:paces|levels|abilities)|every pace|members?(?:hip)?\b|join (?:us|the club|our)|meet (?:at|up|every)', text, re.I): return None
+    if re.search(r'£|\bUK\b|England|Scotland|Ireland|Australia|Canada|Ontario|\bKent\b.*\d(?:st|nd|rd|th) |€|\bkm\b.*\bkm\b.*\bkm\b', text) and not re.search(r'\b[A-Z]{2} \d{5}\b', text): return None
+    say = text + ' ' + html.unescape(' '.join(N))
+    for m in re.finditer(r"\b([A-Z][A-Za-z.'’]+(?: [A-Z][A-Za-z.'’]+){0,2}),? ([A-Z]{2}|" + '|'.join(STATE.values()) + r")\b", say):
+        st = LONG.get(m[2], m[2])
+        for k in range(len(m[1].split())):
+            p = W.town.get((flat(' '.join(m[1].split()[k:])).replace('saint', 'st'), st))
+            if p: P[p, st] = P.get((p, st), 0) + 1 + 3 * (flat(p[0]) in front); break
+    for m in re.finditer(r'\b(' + '|'.join(sorted(STATE.values(), key=len, reverse=True)) + r')\b|\b(' + '|'.join(STATE) + r') \d{5}\b', say): st = m[2] or LONG.get(m[1], m[1]); G[st] = G.get(st, 0) + (3 if m[2] else 1)
+    if not P and G:   # Elmhurst Running Club, and Illinois somewhere on its pages.
+        st = max(G, key=G.get); w = re.findall(r"[A-Za-z.'’]+", n)
+        for j in (3, 2, 1):
+            for k in range(len(w) - j + 1):
+                p = W.town.get((flat(''.join(w[k:k + j])).replace('saint', 'st'), st))
+                if p and not P: P[p, st] = 1
+    if not P:   # Charlottesville is in one state only.
+        w = re.findall(r"[A-Za-z.'’]+", n)
+        for j in (3, 2, 1):
+            for k in range(len(w) - j + 1):
+                q = flat(''.join(w[k:k + j])).replace('saint', 'st'); X = [(W.town[q, st], st) for st in STATE if (q, st) in W.town] if len(q) > 6 else []
+                if len(X) == 1 and not P: P[X[0]] = 1
+    if not P: return None
+    (p, st), _ = max(P.items(), key=lambda q: q[1]); S = c.nets(t, n, host1)
+    return [n, p[0], st, p[3], a.split('?')[0].rstrip('/'), '', S.get('i', ''), S.get('f', ''), S.get('s', ''), S.get('x', ''), p[1], p[2], p[4], '']
+
+
 def new(C, found, links, c, pool, most=2000):
     """Adds to found["rows"] what is not known yet. C: the rows of the page. links: [[words, address, [lat, lon]]] from the last sweep.
     What was no club is asked again after two months."""
     import datetime as D
-    if found.get('v') != 3: old1 = {k: found[k] for k in ('asked', 'asked_on', 'web', 'used', 'tried') if k in found}; found.clear(); found.update(old1, v=3)   # The rules changed: all are looked at again.
+    if found.get('v') != 3: old1 = {k: found[k] for k in ('asked', 'asked_on', 'web', 'used', 'tried', 'graph') if k in found}; found.clear(); found.update(old1, v=3)   # The rules changed: all are looked at again.
     BLOCK = {l.split('|')[0].strip() for l in open(os.path.join(HERE, 'not-clubs.txt'), encoding='utf8') if l.strip() and l[0] != '#'}
     W = World(); rows = found.setdefault('rows', {}); no = found.setdefault('no', {}); old = str(c.TODAY - D.timedelta(60)); no = found['no'] = {k: d for k, d in no.items() if d > old}
     near = lambda a, b: 69.1 * math.hypot(a[0] - b[0], (a[1] - b[1]) * math.cos(a[0] * math.pi / 180)); site = lambda u: re.sub(r'^https?://(?:www\.)?|/$|/info$', '', u.lower())
@@ -248,7 +294,11 @@ def new(C, found, links, c, pool, most=2000):
         try: return x[2], x[0](x[1], c, W)
         except Exception as e: return x[2], False if getattr(e, 'code', 0) not in (404, 410) else None
     n = 0
-    for u, r1 in pool.map(go, todo[:most]):
+    try: search.HEARD = search.heard(found, c)
+    except Exception as e: search.HEARD = None, ''; print('The list of Common Crawl did not answer:', repr(e)[:160])
+    hosts1 = {s.split('/')[0] for s in sites}; far = [(roam, h, 'cc:' + h) for h in search.HEARD[0] or [] if search.CLUBBY.search(h) and h not in hosts1 and 'cc:' + h not in no]
+    if far: import concurrent.futures as F; wide = F.ThreadPoolExecutor(64); print(len(search.HEARD[0]), 'addresses that sound like running,', len(far), 'of them like a run club')
+    for u, r1 in (r for part in ([pool.map(go, todo[:most])] + ([wide.map(go, far)] if far else [])) for r in part):
         if r1 is None: no[u] = str(c.TODAY)
         for r in r1 if r1 and isinstance(r1[0], list) else [r1] if r1 else []:
             if r[4] and site(r[4]) in sites or any((i, r[i].lower()) in nets for i in (6, 7, 8) if r[i]) or flat(r[0]) in BLOCK or u not in YES and twin(r[0], r[3], r[2], (r[10], r[11])): no[u] = str(c.TODAY); continue
