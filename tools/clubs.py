@@ -420,7 +420,7 @@ def one(name, url, was, st='', alone=True, again=False):
     got = [x for x in got if x[0]]; best = max(got) if got else (None, '')
     mark = hashlib.sha1(re.sub(r'[\d\W]+', ' ', text).lower().encode()).hexdigest()[:12]; n = seen = 0
     if was:
-        n, seen = was['n'], was['s'] + 1
+        n, seen = was['n'] if isinstance(was['n'], int) else 0, was['s'] + 1   # A sweep before January 2 wrote the name of an event here.
         if mark != was['m']:
             n += 1
             if not (seen >= 4 and n >= seen * .7): best = (TODAY, 'change')   # A page that is never the same twice tells nothing.
@@ -440,9 +440,9 @@ def one(name, url, was, st='', alone=True, again=False):
         X += y
     # Runs that the page marks as events, three times on the same weekday at the same hour, are one of every week too.
     G = {}
-    for z, n, p, u in E:
+    for z, title, p, u in E:
         m = re.match(r'(20\d\d-\d\d-\d\d)T(\d\d:\d\d)', local(z, u, st))
-        if m and RUNS.search(n) and not re.search(r'race|marathon|5k|10k|festival|kids', n, re.I): G.setdefault((D.date.fromisoformat(m[1]).weekday(), m[2]), {})[m[1]] = p
+        if m and RUNS.search(title) and not re.search(r'race|marathon|5k|10k|festival|kids', title, re.I): G.setdefault((D.date.fromisoformat(m[1]).weekday(), m[2]), {})[m[1]] = p
     for k, v in G.items():
         if len(v) >= 3: W[k] = W.get(k) or spot(next(iter(v.values())).split(',')[0])
     E += [(d + ('T' + v if v else ''), n, p, at) for d, v, n, p in X if n]
