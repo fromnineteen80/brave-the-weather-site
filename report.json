@@ -1,0 +1,26 @@
+{
+ "day": "2027-01-02",
+ "now": {
+  "runs": 860,
+  "days": 220,
+  "events": 256,
+  "join": 588,
+  "mail": 514,
+  "social": 811,
+  "how": 431
+ },
+ "cleaned": {
+  "places made right or taken out": 15,
+  "runs that stood there twice": 27,
+  "weekly runs that were also an event": 284,
+  "lines that are no event": 246,
+  "events that are over or double": 5,
+  "platform links of several clubs": 10,
+  "join links that only repeat the website": 22,
+  "clubs that are there twice": 1,
+  "websites that are gone": 9
+ },
+ "look": [
+  "Hidden, because it is there twice: Cypress Running Club, as Cypress Running Crew, Cypress TX"
+ ]
+}
