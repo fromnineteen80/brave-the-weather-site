@@ -2,7 +2,7 @@
 It asks three sources: the public list of clubs on RunSignup, the links that known clubs put on their own pages to other clubs near them,
 and the websites of the clubs that host the events of our own event list.
 Neither is copied. Each club has to show on its own page that it is a run club, and everything about it comes from there."""
-import html, json, os, re, time, urllib.parse as U
+import html, json, math, os, re, time, urllib.parse as U
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..')
 # A name that says it is a club for runners. What only trains for one race, teaches children or sells something is none.
@@ -150,11 +150,56 @@ def host(x, c, W):
     return [n, at[0], st, at[3], a.split('?')[0].rstrip('/'), '', P.get('i', ''), P.get('f', ''), P.get('s', ''), P.get('x', ''), at[1], at[2], at[4], '']
 
 
+STATE = dict(x.split('=') for x in 'AL=Alabama,AK=Alaska,AZ=Arizona,AR=Arkansas,CA=California,CO=Colorado,CT=Connecticut,DE=Delaware,DC=DC,FL=Florida,GA=Georgia,HI=Hawaii,ID=Idaho,IL=Illinois,IN=Indiana,IA=Iowa,KS=Kansas,KY=Kentucky,LA=Louisiana,ME=Maine,MD=Maryland,MA=Massachusetts,MI=Michigan,MN=Minnesota,MS=Mississippi,MO=Missouri,MT=Montana,NE=Nebraska,NV=Nevada,NH=New Hampshire,NJ=New Jersey,NM=New Mexico,NY=New York,NC=North Carolina,ND=North Dakota,OH=Ohio,OK=Oklahoma,OR=Oregon,PA=Pennsylvania,RI=Rhode Island,SC=South Carolina,SD=South Dakota,TN=Tennessee,TX=Texas,UT=Utah,VT=Vermont,VA=Virginia,WA=Washington,WV=West Virginia,WI=Wisconsin,WY=Wyoming'.split(','))
+
+
+def named(text, W, t):
+    """The town that the words of a search result name: [town, state], in the state of the question, or anywhere for an alert. It may be another one than the town that was asked."""
+    o = {}
+    for st in STATE:
+        for m in re.finditer(r"\b([A-Z][\w.'’]+(?: [A-Z][\w.'’]+){0,2}),? (?:" + st + '|' + STATE[st] + r')\b', text):
+            w = m[1].split()
+            for k in range(len(w)):
+                if (p := W.town.get((flat(' '.join(w[k:])).replace('saint', 'st'), st))) and (not t or 69.1 * math.hypot(p[1] - t[2], (p[2] - t[3]) * math.cos(t[2] * math.pi / 180)) < 60): o[p[0], st] = o.get((p[0], st), 0) + 1; break
+    if o: return max(o, key=o.get)
+    return (t[0], t[1]) if t and re.search(r'\b' + re.escape(t[0]) + r'\b', text, re.I) else None
+
+
+def seen1(x, c, W):
+    """A club from a search result. On a platform, which no program may read, the title of the result is the evidence. A website is read."""
+    from search import handle, title
+    t, u, words, town = x; n = nice(title(t)); h = handle(u); host1 = (U.urlsplit(u).hostname or '').replace('www.', '')
+    if c.CLOSED.search(host1):
+        if not h or not 6 <= len(n) <= 50 or not CLUB.search(n) or OTHER.search(n) or c.person(n): return None
+        p = named(t + ' ' + words + ' ' + re.sub(r'[._-]', ' ', h[1]), W, town); at = p and W.at(*p)
+        if not at or YOUNG.search(words): return None
+        o = [n, at[0], p[1], at[3], '', '', '', '', '', '', at[1], at[2], at[4], '']; o[{'i': 6, 'f': 7, 's': 8}[h[0]]] = h[1]; return o
+    if U.urlsplit(u).path.strip('/').count('/') > 2 or not c.may(u): return None
+    a, p = c.get(u); text = ' '.join(c.visible(p)); q = named(t + ' ' + words, W, town) or named(text[:6000], W, town); at = q and W.at(*q)
+    # A local article or a store that lists the run clubs of the area: each link there with the name of a club leads to the club itself.
+    if town and re.search(r'run(?:ning)? (?:clubs|groups|crews)|group runs', t, re.I):
+        o = []
+        for m in re.finditer(r'<a\b[^>]*href=["\'](https?://[^"\'#]+)[^>]*>(.*?)</a>', p, re.S | re.I):
+            w = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', m[2]))).strip(); v = html.unescape(m[1])
+            if not 6 <= len(w) <= 50 or not CLUB.search(w) or OTHER.search(w): continue
+            if handle(v): at1 = W.at(town[0], town[1]); q1 = [nice(w), at1[0], town[1], at1[3], '', '', '', '', '', '', at1[1], at1[2], at1[4], ''] if at1 else None
+            else:
+                try: q1 = linked((nice(w), v, (town[2], town[3])), c, W, lambda a, b: 69.1 * math.hypot(a[0] - b[0], (a[1] - b[1]) * math.cos(a[0] * math.pi / 180)))
+                except Exception: q1 = None
+            if q1 and handle(v): q1[{'i': 6, 'f': 7, 's': 8}[handle(v)[0]]] = handle(v)[1]
+            if q1: o.append(q1)
+        return o[:25] or None
+    N = [nice(re.sub(r'<[^>]+>', ' ', z)) for m in re.findall(r'og:site_name["\'][^>]*content=["\']([^"\']+)|<title[^>]*>(.*?)</title>|<h1[^>]*>(.*?)</h1>', p, re.S | re.I) for w in m if w for z in re.split(r'\s[|–—-]\s|\s*[|:]\s*', html.unescape(w))]; N = [re.sub(r'^(?:welcome to|home of|join) (?:the )?', '', z, flags=re.I).strip() for z in N]
+    N = [z for z in N if 6 <= len(z) <= 50 and CLUB.search(z) and not OTHER.search(z) and not re.search(r'\b(?:best|top|guide|clubs|groups|near|find|list|in [A-Z])\b', z)]
+    if not at or not N or judge(N[0], text + ' Membership Levels', c.TODAY.year) or not (c.like(host1.split('.')[0], N[0]) or flat(N[0]) in flat(text[:3000])): return None
+    P = c.nets(p, N[0], host1); return [N[0], at[0], q[1], at[3], a.split('?')[0].rstrip('/'), '', P.get('i', ''), P.get('f', ''), P.get('s', ''), P.get('x', ''), at[1], at[2], at[4], '']
+
+
 def new(C, found, links, c, pool, most=2000):
     """Adds to found["rows"] what is not known yet. C: the rows of the page. links: [[words, address, [lat, lon]]] from the last sweep.
     What was no club is asked again after two months."""
-    import datetime as D, math
-    if found.get('v') != 3: found.clear(); found['v'] = 3   # The rules changed: all are looked at again.
+    import datetime as D
+    if found.get('v') != 3: old1 = {k: found[k] for k in ('asked', 'asked_on') if k in found}; found.clear(); found.update(old1, v=3)   # The rules changed: all are looked at again.
     BLOCK = {l.split('|')[0].strip() for l in open(os.path.join(HERE, 'not-clubs.txt'), encoding='utf8') if l.strip() and l[0] != '#'}
     W = World(); rows = found.setdefault('rows', {}); no = found.setdefault('no', {}); old = str(c.TODAY - D.timedelta(60)); no = found['no'] = {k: d for k, d in no.items() if d > old}
     near = lambda a, b: 69.1 * math.hypot(a[0] - b[0], (a[1] - b[1]) * math.cos(a[0] * math.pi / 180)); site = lambda u: re.sub(r'^https?://(?:www\.)?|/$|/info$', '', u.lower())
@@ -192,14 +237,21 @@ def new(C, found, links, c, pool, most=2000):
         if u in no or site(u) in sites or site(u).split('/')[0] in {s.split('/')[0] for s in sites} or u in seen or not CLUB.search(w) or NONE.search(w) or not 6 <= len(w) <= 50: continue
         seen.add(u); todo.append((lambda x, c, W: linked(x, c, W, near), (w, u, home), u))
     H = hosts(c, {s.split('/')[0] for s in sites}); todo += [(host, x, x[0]) for x in H if x[0] not in no]
+    import search
+    try: S = search.ask(found, c)
+    except Exception as e: S = []; print('The search of the web stopped:', repr(e)[:160])
+    had = set()
+    for x in S:
+        u = x[1].split('?')[0].rstrip('/') if 'profile.php' not in x[1] else ''
+        if u and u not in no and u not in had and site(u) not in sites and not any((i, h[1].lower()) in nets for h in [search.handle(u)] if h for i in (6, 7, 8)): had.add(u); todo.append((seen1, (x[0], u, *x[2:]), u))
     def go(x):
         try: return x[2], x[0](x[1], c, W)
         except Exception as e: return x[2], False if getattr(e, 'code', 0) not in (404, 410) else None
     n = 0
-    for u, r in pool.map(go, todo[:most]):
-        if r is None: no[u] = str(c.TODAY)
-        if not r: continue
-        if site(r[4]) in sites or any((i, r[i].lower()) in nets for i in (6, 7, 8) if r[i]) or u not in YES and twin(r[0], r[3], r[2], (r[10], r[11])): no[u] = str(c.TODAY); continue
-        know(r); rows[c.key(r[2], r[0])] = r; n += 1
+    for u, r1 in pool.map(go, todo[:most]):
+        if r1 is None: no[u] = str(c.TODAY)
+        for r in r1 if r1 and isinstance(r1[0], list) else [r1] if r1 else []:
+            if r[4] and site(r[4]) in sites or any((i, r[i].lower()) in nets for i in (6, 7, 8) if r[i]) or flat(r[0]) in BLOCK or u not in YES and twin(r[0], r[3], r[2], (r[10], r[11])): no[u] = str(c.TODAY); continue
+            know(r); rows[c.key(r[2], r[0])] = r; n += 1
     print(len(L), 'clubs in the list of RunSignup,', len(seen), 'links to other clubs,', len(H), 'sites of clubs that host events,', len(todo), 'looked at,', n, 'new ones,', len(rows), 'found so far')
     return list(rows.values())

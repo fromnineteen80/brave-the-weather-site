@@ -2,7 +2,7 @@ name: Run clubs
 on:
   schedule: [{ cron: "1 5 * * *" }, { cron: "1 6 * * *" }, { cron: "31 7 * * *" }, { cron: "31 9 * * *" }]
   workflow_dispatch:
-  push: { branches: [main], paths: [run-clubs.html, tools/clubs.py, tools/reader.py, tools/find.py, tools/not-clubs.txt, tools/run-clubs-yes.txt, tools/clean.py, .github/workflows/clubs.yml] }
+  push: { branches: [main], paths: [run-clubs.html, tools/clubs.py, tools/reader.py, tools/find.py, tools/search.py, tools/feeds.txt, tools/not-clubs.txt, tools/run-clubs-yes.txt, tools/clean.py, .github/workflows/clubs.yml] }
 permissions: { contents: write, actions: write }
 concurrency: clubs
 jobs:
@@ -31,6 +31,7 @@ jobs:
           cp "$RUNNER_TEMP/out/seen.json" "$RUNNER_TEMP/last.json" 2>/dev/null || true
       - name: Look at the website of every club
         run: python3 tools/clubs.py "$RUNNER_TEMP/out"
+        env: { EXA_KEY: "${{ secrets.EXA_KEY }}", TAVILY_KEY: "${{ secrets.TAVILY_KEY }}", BRAVE_KEY: "${{ secrets.BRAVE_KEY }}" }
       - name: Clean up what it found
         run: python3 tools/clean.py clubs "$RUNNER_TEMP/out" "$RUNNER_TEMP/last.json"
       - name: Save them on their own branch, with one version only
