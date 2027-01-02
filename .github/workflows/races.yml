@@ -1,21 +1,27 @@
 name: Races
 on:
-  schedule: [{ cron: "1 5 * * *" }, { cron: "1 6 * * *" }, { cron: "31 7 * * *" }, { cron: "31 9 * * *" }]
+  schedule: [{ cron: "1 * * * *" }]
   workflow_dispatch:
   push: { branches: [main], paths: [tools/races.py, tools/stores.py, tools/clean.py, .github/workflows/races.yml] }
 permissions: { contents: write, actions: write }
 concurrency: races
 jobs:
-  # 12:01 AM in St. Louis, in winter and in summer. GitHub counts in UTC and sometimes starts late or not at all, so there are more starts, and the first one of a day does the work.
+  # 12:01 AM in St. Louis, in winter and in summer. GitHub counts in UTC and starts its timer hours late here, so it is asked every hour: the first start after midnight does the work, and every other one ends here within seconds.
   due:
     runs-on: ubuntu-latest
     outputs: { go: "${{ steps.look.outputs.go }}" }
     steps:
       - id: look
-        env: { TZ: America/Chicago }
+        env: { TZ: America/Chicago, GH_TOKEN: "${{ github.token }}" }
         run: |
           last=$(curl -sf "https://raw.githubusercontent.com/${{ github.repository }}/races-data/report.json" | grep -o '"day": "[0-9-]*"' | head -1 | cut -d'"' -f4 || true)
-          if [ "${{ github.event_name }}" = schedule ] && [ "$last" = "$(date +%F)" ]; then echo "Done today."; else echo "go=yes" >> "$GITHUB_OUTPUT"; fi
+          # A night on which it fails is tried three times and no more, so that no website is asked every hour of a day.
+          since=$(date -u -d "$(date +%FT00:00:00%:z)" +%FT%TZ)
+          bad=$(curl -sf -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/${{ github.repository }}/actions/workflows/races.yml/runs?created=%3E%3D$since&per_page=100" | jq '[.workflow_runs[] | select(.conclusion == "failure" or .conclusion == "timed_out")] | length' 2>/dev/null || true)
+          if [ "${{ github.event_name }}" != schedule ]; then echo "go=yes" >> "$GITHUB_OUTPUT"
+          elif [ "$last" = "$(date +%F)" ]; then echo "Done today."
+          elif [ "${bad:-0}" -ge 3 ]; then echo "It failed three times today. The next try is after midnight."
+          else echo "go=yes" >> "$GITHUB_OUTPUT"; fi
   read:
     needs: due
     if: needs.due.outputs.go == 'yes'
