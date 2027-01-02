@@ -1,0 +1,67 @@
+# The stores of Fleet Feet and the page with their runs. A club on the page: key|address. One that was not there: name|town|state|address. stores.py looks at a part of them each night.
+AL/fleetfeethsvmadrunningclub|https://www.fleetfeet.com/s/huntsville/fleet-feet-running-club-huntsville
+CA/fleetfeetdavisruncrew|https://www.fleetfeet.com/s/sacramento
+CA/fleetfeetelkgroveruncrew|https://www.fleetfeet.com/s/sacramento
+CA/fleetfeetsacramentoruncrew|https://www.fleetfeet.com/s/sacramento
+CA/fleetfeettacorun|https://www.fleetfeet.com/s/folsom
+CA/fleetfeetlagunaniguel|https://www.fleetfeet.com/s/ln/ff-running-club/fleet-feet-running-club-run-with-us
+CA/fleetfeetsantarosarunclub|https://www.fleetfeet.com/s/santarosa
+CA/fleetfeetvacavillerunclub|https://www.fleetfeet.com/s/vacaville/training/fleet-feet-vacaville-run-club
+GA/fleetfeetathens|https://www.fleetfeet.com/s/athens/training/weekly-runs
+GA/fleetfeetrunningclubsavannah|https://www.fleetfeet.com/s/savannah/fleet-feet-running-club-savannah/ffrc-savannah
+ID/fleetfeetmeridianwarriors|https://www.fleetfeet.com/s/meridian
+IN/fleetfeetwestlafayette|https://www.fleetfeet.com/s/westlafayette/events/weekly-social-runs
+IA/fleetfeetdesmoines|https://www.fleetfeet.com/s/desmoines/runclub
+KS/fleetfeetlawrence|https://www.fleetfeet.com/s/kansas/kc/run-club
+OH/fleetfeetcincinnati|https://www.fleetfeet.com/s/cincy/racing/newport-thursday-night-group-runs
+MN/fleetfeetrunningclubminneapolis|https://www.fleetfeet.com/s/minneapolis
+NH/fleetfeetnashua|https://www.fleetfeet.com/s/nashua/training/fun-runs
+OK/fleetfeettulsa|https://www.fleetfeet.com/s/tulsa/track
+TN/fleetfeetrunningclubjohnsoncity|https://www.fleetfeet.com/s/kingsport/trainwithus/introducing-fleet-feet-running-club
+TN/fleetfeetknoxvillerunningclub|https://www.fleetfeet.com/s/knoxville/community/fleet-feet-knoxville-running-club
+TX/fleetfeetroundrock|https://www.fleetfeet.com/s/roundrock/training/free-weekly-social-runs
+TX/fleetfeethugheslandingsocialrun|https://www.fleetfeet.com/s/houston
+WA/fleetfeetpuyallupweeklyfunrun|https://www.fleetfeet.com/s/pugetsound
+WA/fleetfeettacomarunclub|https://www.fleetfeet.com/s/pugetsound
+Fleet Feet Montgomery|Montgomery|AL|https://www.fleetfeet.com/s/montgomery/training/weekly-runs
+Fleet Feet Queen Creek|Queen Creek|AZ|https://www.fleetfeet.com/s/queencreek/training/weekly-runs
+Fleet Feet Tucson|Tucson|AZ|https://www.fleetfeet.com/s/tucson/training/free-thirsty-thursday-fun-run
+Fleet Feet Agoura Hills|Agoura Hills|CA|https://www.fleetfeet.com/s/agourahills/community/weekly-run
+Fleet Feet Brentwood|Brentwood|CA|https://www.fleetfeet.com/s/brentwoodca/training/coco-run-club
+Fleet Feet Burbank|Burbank|CA|https://www.fleetfeet.com/s/burbank/community/fun-runs
+Fleet Feet Fresno|Fresno|CA|https://www.fleetfeet.com/s/fresno/training/weekly-runs
+Fleet Feet Long Beach|Long Beach|CA|https://www.fleetfeet.com/s/longbeach/training/weekly-runs
+Fleet Feet Pleasanton|Pleasanton|CA|https://www.fleetfeet.com/s/pleasanton/freeweeklygroupruns
+Fleet Feet Colorado Springs|Colorado Springs|CO|https://www.fleetfeet.com/s/coloradosprings/training/weekly-runs
+Fleet Feet Delray Beach|Delray Beach|FL|https://www.fleetfeet.com/s/delray/runclub
+Fleet Feet Tampa|Tampa|FL|https://www.fleetfeet.com/s/tampa/store-events/weekly-fun-runs
+Fleet Feet New Smyrna Beach|New Smyrna Beach|FL|https://www.fleetfeet.com/s/newsmyrnabeach/community/group-runs
+Fleet Feet Stuart & Port St Lucie|Stuart|FL|https://www.fleetfeet.com/s/stuart/events/fleet-feet-port-st-lucie-group-run-club
+Fleet Feet Sarasota|Sarasota|FL|https://www.fleetfeet.com/s/sarasota/training/thursday-fun-runs-2
+Fleet Feet Peachtree City|Peachtree City|GA|https://www.fleetfeet.com/s/peachtreecity/calendars/upcoming-run-club
+Fleet Feet Bloomington|Bloomington|IL|https://www.fleetfeet.com/s/bloomington/training/weekly-runs
+Fleet Feet Traverse City|Traverse City|MI|https://www.fleetfeet.com/s/traversecity/run-with-us/womens-run-club
+Fleet Feet Tupelo|Tupelo|MS|https://www.fleetfeet.com/s/tupelo/run-with-us
+Fleet Feet Columbia|Columbia|MO|https://www.fleetfeet.com/s/columbiamo/training/wednesday-runfit
+Fleet Feet Northern New Jersey|Morristown|NJ|https://www.fleetfeet.com/s/northjersey/run-with-us
+Fleet Feet Princeton|Princeton|NJ|https://www.fleetfeet.com/s/princeton/community-outreach/weekly-fun-runs
+Fleet Feet Poughkeepsie|Poughkeepsie|NY|https://www.fleetfeet.com/s/poughkeepsie/training/miles-brews-run-club
+Fleet Feet Greensboro and High Point|Greensboro|NC|https://www.fleetfeet.com/s/greensboro/training/b-town-run-club
+Fleet Feet Carrboro & Durham|Carrboro|NC|https://www.fleetfeet.com/s/carrboro/run-with-us
+Fleet Feet Charlotte|Charlotte|NC|https://www.fleetfeet.com/s/charlotte/community/run-clubs
+Fleet Feet Greenville|Greenville|NC|https://www.fleetfeet.com/s/greenvillenc/FFRC/weeklyruns
+Fleet Feet Hickory|Hickory|NC|https://www.fleetfeet.com/s/hickory/community/fleet-feet-running-club
+Fleet Feet Jacksonville|Jacksonville|NC|https://www.fleetfeet.com/s/jacksonvillenc/run-with-us/downtown-run-club-hosted-by-clove-hitch-beer-co
+Fleet Feet Raleigh-Morrisville|Raleigh|NC|https://www.fleetfeet.com/s/raleigh/events/pub-runs-run-clubs
+Fleet Feet Mechanicsburg|Mechanicsburg|PA|https://www.fleetfeet.com/s/mechanicsburg/race-calendar/thursday-run-series
+Fleet Feet Springfield|Springfield|PA|https://www.fleetfeet.com/s/springfieldpa/run-with-us/group-runs
+Fleet Feet West Reading|West Reading|PA|https://www.fleetfeet.com/s/westreading/training/thursday-night-run-club
+Fleet Feet Greenville|Greenville|SC|https://www.fleetfeet.com/s/greenville/community/pub-run
+Fleet Feet Myrtle Beach|Myrtle Beach|SC|https://www.fleetfeet.com/s/myrtlebeach/weekly-runs
+Fleet Feet Clarksville|Clarksville|TN|https://www.fleetfeet.com/s/clarksville/run-with-us/run-with-us
+Fleet Feet Utah|Layton|UT|https://www.fleetfeet.com/s/utah/run-with-us
+Fleet Feet Burlington|Essex Junction|VT|https://www.fleetfeet.com/s/burlington/training/weekly-runs
+Fleet Feet Northern Virginia|Fredericksburg|VA|https://www.fleetfeet.com/s/northernvirginia/run-with-us/woodbridge-run-club
+Fleet Feet Roanoke|Roanoke|VA|https://www.fleetfeet.com/s/roanoke/runclubs
+Fleet Feet Virginia Beach|Virginia Beach|VA|https://www.fleetfeet.com/s/vabeach/runclub
+Fleet Feet Tri-Cities|Richland|WA|https://www.fleetfeet.com/s/tricities/training/weekly-runs
