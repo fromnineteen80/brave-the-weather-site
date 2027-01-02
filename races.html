@@ -510,7 +510,7 @@ const cone = (a, b, lon0, lat0) => { const t = Math.PI / 180, n = (Math.sin(a * 
 /* The real map takes the place of the drawing as soon as it is there. Without it, such as in an old browser, the drawing stays. */
 let live = null, wait1 = false, fitted = "";
 const you = () => { try { return JSON.parse(localStorage.getItem("btw-here")) } catch { return null } };
-function start2() { if (live || wait1) return; wait1 = true; const s = document.createElement("script"); s.src = "map.js"; s.onload = () => BTWMap.make($("land"), { tap: pop }).then(m => { live = m; $("land").querySelector(":scope>svg")?.remove(); fitted = ""; draw() }).catch(() => {}); document.head.append(s) }
+function start2() { if (live || wait1) return; wait1 = true; const s = document.createElement("script"); s.src = "map.js?v=2"; s.onload = () => BTWMap.make($("land"), { tap: pop }).then(m => { live = m; $("land").querySelector(":scope>svg")?.remove(); fitted = ""; draw() }).catch(() => {}); document.head.append(s) }
 new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); start2() } }, { rootMargin: "300px" }).observe($("map"));
 addEventListener("btw-here", () => live && plot2(last2));
 let last2 = [];
