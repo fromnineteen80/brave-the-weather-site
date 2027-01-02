@@ -333,7 +333,7 @@ html .menu button{min-height:38px;padding-block:6px}html .list li{min-height:38p
 #tools#tools .chip{width:100%!important;white-space:nowrap}
 #tools#tools .chip>span{flex:1 1 auto;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tools#tools .chip b{font-weight:400;color:var(--mut);margin-right:5px}
-#tools#tools #near .chip{font-weight:400!important}#tools#tools .chip strong{font-weight:600}
+#tools#tools #near .chip{font-weight:400!important}#tools#tools .chip strong{font-weight:600}#tools .w0{display:none}@media (max-width:699px){#tools .w1{display:none}#tools .w0{display:inline}}
 #tools#tools .chip>svg.ic{width:16px!important;height:16px!important;flex:none;fill:none!important;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
 #tools#tools .chip.on>svg.ic{color:var(--tl)}
 #tools#tools .menu{min-width:190px}
@@ -653,7 +653,8 @@ const inside = x => !place || (place.in == "metro" ? x.m == place.m : place.in =
 const spot = () => place && (!place.k || place.k == "city" || place.k == "zip");
 const area = () => place.in == "metro" ? place.mn + " metro" : place.in == "county" ? place.cn : place.in == "state" ? US[place.s] : "";
 const chipText = () => area() || `Within ${miles} miles of ${place.name}`;
-const chipFace = () => area() ? `<strong>${esc(area())}</strong>` : `<strong>${miles} miles</strong> from <strong>${esc(place.zipn || place.name)}</strong>`;
+/* On a small screen the place is as short as the key: ≤ 100m · 62269. */
+const chipFace = () => { if (area()) return `<strong>${esc(area())}</strong>`; const n = esc(place.zipn || place.name); return `<span class="w1"><strong>${miles} miles</strong> from <strong>${n}</strong></span><span class="w0"><strong>≤ ${miles}m</strong> · <strong>${n}</strong></span>` };
 /* Where the visitor is, as a ZIP code: the closest one of their town. */
 async function zipNear(p, o) { try { const d = o && o.z && o.z[0] && String(o.z[0][0])[0]; if (d == null) return; const L = await load(`zip/${d}.txt`), k = Math.cos(p.lat * Math.PI / 180); let best = "", m = 1e9; for (const l of L) { const q = (l[1] - p.lat) ** 2 + ((l[2] - p.lon) * k) ** 2; if (q < m) { m = q; best = l[0] } } if (best && place === p && m < .05) { place.zipn = best; keep.set("race-place", place); bar() } } catch {} }
 
