@@ -36,17 +36,20 @@ def runs(L):
 
 def events(L, R):
     """What comes up, without what is over, what is there twice, and the run of every week, which stands above it already."""
-    o, seen = [], set()
+    o, seen, P = [], set(), {}
     for day, t, name, p, url in sorted(L):
         try: d = D.date.fromisoformat(day)
         except ValueError: continue
         name = re.sub(r'^(?:sign up|register|join us) (?:for|at) (?:the |our )?', '', name, flags=re.I); name = name[:1].upper() + name[1:]
-        if re.search(r'^(?:price|cost|if|when|click|please|note|deadline|from)\b|\$\d|points will', name, re.I) or len(name) < 4: DONE['lines that are no event'] += 1; continue
+        if re.search(r'^(?:price|cost|if|when|click|please|note|deadline|from|view|read more|see (?:dates|all|more|our)|here|calendar|results|starting at|learn|check|visit|follow|join|contact|buy|shop)\b|\$\d|→|\bhere$|garmin|points will', name, re.I) or len(name) < 4: DONE['lines that are no event'] += 1; continue
         k = (day, plain(name)[:24])
         if day < TODAY or k in seen: DONE['events that are over or double'] += 1; continue
         seen.add(k); p = place(p); w = next((x for x in R if x[0] == d.weekday() and (not t or abs(mins(x[1]) - mins(t)) <= 15)), None)
-        if w and not RACE.search(name): w[2] = w[2] or p; DONE['weekly runs that were also an event'] += 1; continue
+        if w and not RACE.search(name): P.setdefault((w[0], w[1]), []).append(p); DONE['weekly runs that were also an event'] += 1; continue
         o.append([day, t, re.sub(r'\s*[|–-]\s*$', '', name), '' if plain(p) in plain(name) else p, url if url.startswith('http') else ''])
+    for x in R:   # Twice at the same place is where it meets. Once may be an exception.
+        q = [p for p in P.get((x[0], x[1]), []) if p]
+        if q and not x[2] and (q.count(max(q, key=q.count)) > 1 or len(P[x[0], x[1]]) == 1): x[2] = max(q, key=q.count)
     return o
 
 
@@ -83,6 +86,9 @@ def clubs(folder, old):
                 if other in hide or k in hide: continue
                 if links(C[k]) & links(C[other]): hide[k] = other; DONE['clubs that are there twice'] += 1
                 elif name and C[k][1] == C[other][1] and not links(C[k]) and links(C[other]): hide[k] = other; DONE['clubs that are there twice'] += 1   # Without any link it only repeats the other.
+    BLOCK = {l.split('|')[0].strip() for l in open(os.path.join(HERE, 'not-clubs.txt'), encoding='utf8') if l.strip() and l[0] != '#'}
+    for k in C:
+        if k not in hide and plain(C[k][0]) in BLOCK and (k.endswith('austinstriders') or C[k] in X.get('new', [])): hide[k] = k; DONE['no clubs for adults'] += 1
     X['hide'] = sorted(hide); LOOK.extend(f'Hidden, because it is there twice: {C[a][0]}, as {C[b][0]}, {C[a][1]} {C[a][2]}' for a, b in hide.items())
     # A website that was gone for a week is not shown, and comes back by itself when it answers again.
     try: X['dead'] = sorted(k for k, b in json.load(open(os.path.join(folder, 'bad.json'))).items() if b[0] >= 7 and k in C and C[k][4].rstrip('/') == b[2].rstrip('/'))

@@ -6,7 +6,7 @@ import concurrent.futures as F, datetime as D, zoneinfo, email.utils, hashlib, h
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import reader, find
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1] if len(sys.argv) > 1 else '.'; MANY = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else None
-VERSION = 8   # One more after a change in how the pages are read, so that the next sweep reads them all again.
+VERSION = 9   # One more after a change in how the pages are read, so that the next sweep reads them all again.
 UA = 'BraveTheWeather/1.0 (+https://bravetheweather.com)'; TODAY = D.date.today(); OLD = D.date(2012, 1, 1)
 CLOSED = re.compile(r'(^|\.)(facebook|instagram|strava|x|twitter|tiktok|linktr|threads|google|goo)\.(com|ee|net|gl)$')
 MON = {m: i + 1 for i, m in enumerate('jan feb mar apr may jun jul aug sep oct nov dec'.split())}
@@ -340,7 +340,7 @@ def one(name, url, was, st='', alone=True, again=False):
     if not may(url): return None
     kept = was if was and was.get('on', '').endswith(f' {VERSION}') else {}; C = []
     # What is found once stays: when the club runs, how to take part, where to join. Until then the whole site is read, once a week. Events and meeting places are read every day.
-    deep = not (kept.get('r') and kept.get('h')) and kept.get('whole', '') <= str(TODAY - D.timedelta(7))
+    deep = kept.get('whole', '') <= str(TODAY - D.timedelta(7 if not (kept.get('r') and kept.get('h')) else 30))
     at, t = get(url); h = U.urlsplit(at); host = h.hostname or ''
     if CLOSED.search(host): return None
     full = lambda x: re.sub(r'[^a-z0-9]', '', re.sub(r'\b(?:the|inc|club)\b', '', x.lower()))
@@ -390,7 +390,7 @@ def one(name, url, was, st='', alone=True, again=False):
                 u = U.urljoin(b, html.unescape(m[1].strip())).split('#')[0].rstrip('/'); w = re.sub(r'<[^>]+>|\s+', ' ', m[2]).strip().lower()[:60]; q = U.urlsplit(u)
                 if re.search(r'\.ics(\?|$)|^webcal:', u): cal.append(re.sub('^webcal:', 'https:', u)); continue
                 if q.scheme not in ('http', 'https') or re.search(r'\.(pdf|jpe?g|png|docx?|zip)$', q.path, re.I): continue
-                sign = re.match(r'(?:\W*)(join|become|membership|memberships|member benefits|sign.?up|register|get involved|how to join|renew|waiver)\b', w) and not re.search(r'donat|volunteer|sponsor|newsletter|e-?mail|log.?in|sign.?in|race|5k|10k|half|marathon|strava|facebook|instagram|whatsapp|discord', w) and not re.search(r'/20\d\d-\d\d|fitting|appointment|[a-z]+-signup', u)
+                sign = re.match(r'(?:\W*)(join|become|membership|memberships|member benefits|sign.?up|register|get involved|how to join|renew|waiver)\b', w) and not re.search(r'donat|volunteer|sponsor|newsletter|e-?mail|log.?in|sign.?in|race|5k|10k|half|marathon|strava|facebook|instagram|whatsapp|discord', w) and not re.search(r'/20\d\d-\d\d|fitting|appointment|[a-z]+-signup|/(?:signup|sign-up|register|login|account\S*)/?$|mentor|leader|volunteer|coach|pacer|ambassador|/race|marathon|half', u, re.I)
                 same = (q.hostname or '').replace('www.', '') == host.replace('www.', '')
                 if sign and (same or re.search(r'runsignup\.com/(?:club|memberorg)|heylo|redpodium|sportngin|sportsengine|hakuapp|memberplanet|wildapricot|clubexpress|docs\.google\.com/forms|forms\.gle|jotform|linktr\.ee|meetup\.com|clubrunner|teamsnap|raceroster\.com/memberships', u, re.I)): doors.setdefault(u, 1 if re.match(r'(?:\W*)(join|become|how to join|register|sign.?up)', w) else 2)
                 elif re.search(r'runsignup\.com/(?:club|memberorg)/', u, re.I): doors.setdefault(u, 2)
@@ -430,6 +430,8 @@ def one(name, url, was, st='', alone=True, again=False):
     own = moved or re.search(r'run|track|strid|harrier|trail|pace|hash|endur|athletic', host, re.I) or like(host.replace('www.', '').split('.')[0], name) and not re.search(r'brew|beer|pub|tap|cafe|coffee|bar\b', host); big = re.search(r'fleetfeet|meetup|runsignup|sites\.google', host); W = {}; X = []
     local_pages = [a for a, _ in PG if a != at and town and re.search(r'(?:' + town + r')', U.urlsplit(a).path.lower()) and re.search(r'run', a, re.I)] if mine else []
     for a, K in PG:
+        say = ' '.join(K); paid = len(reader.PROGRAM.findall(say))
+        if re.search(r'/(?:training|programs?|coaching)(?:/|$)', U.urlsplit(a).path, re.I) and paid >= 4 and paid > 2 * len(re.findall(r'group runs?|club runs?|weekly runs?|free', say, re.I)): continue   # The page of a program that one pays for, and not of runs for all.
         if local_pages and a != at and a not in local_pages and re.search(r'/(?:group-?runs?|run-?clubs?|locations?|runs)(?:/|$)', U.urlsplit(a).path, re.I): continue
         path = U.urlsplit(a).path
         if not mine and a != at or a != at and (re.search(r'race-|races\b|marathon|[-/]?\d+k\b|\d+k?program|trainingprogram|training-program|youth|kids|/xc\b|cross-?country|coaching|couch', path, re.I) or alone_page and W): continue
@@ -444,8 +446,11 @@ def one(name, url, was, st='', alone=True, again=False):
     for k, v in G.items():
         if len(v) >= 3: W[k] = W.get(k) or spot(next(iter(v.values())).split(',')[0])
     E += [(d + ('T' + v if v else ''), n, p, at) for d, v, n, p in X if n]
-    R = both([[d, v, p] for (d, v), p in sorted(W.items())], C) or kept.get('r', [])
-    return {'k': others(raw, at) or kept.get('k', []), 'whole': (str(TODAY) if not miss else '') if deep else kept.get('whole', ''), 'd': str(best[0]) if best[0] else '', 'w': best[1], 'm': mark, 'n': n, 's': seen, 'e': coming(E, ours, st), 'r': R, 't': len(W), 'a': kept.get('a') or (address(' '.join(raw), name, host) if mine and alone else ''), 'p': {**(nets(t, name, host) if mine and alone else {}), **kept.get('p', {})}, 'j': kept.get('j') or join, 'h': kept.get('h') or (how(' '.join(said)) if mine else ''), 'u': at}
+    R = both([[d, v, p] for (d, v), p in sorted(W.items())], C) 
+    # What is not on the site any more goes after two weeks, and at once when the site says so.
+    sure = str(TODAY) if R else kept.get('sure', '')
+    if not R and not re.search(r'no (?:weekly|regular|group) (?:runs?|events?)', ' '.join(said), re.I) and (miss or sure >= str(TODAY - D.timedelta(14))): R = kept.get('r', [])
+    return {'k': others(raw, at) or kept.get('k', []), 'whole': (str(TODAY) if not miss else '') if deep else kept.get('whole', ''), 'd': str(best[0]) if best[0] else '', 'w': best[1], 'm': mark, 'n': n, 's': seen, 'e': coming(E, ours, st), 'r': R, 'sure': sure, 't': len(W), 'a': kept.get('a') or (address(' '.join(raw), name, host) if mine and alone else ''), 'p': {**(nets(t, name, host) if mine and alone else {}), **kept.get('p', {})}, 'j': kept.get('j') or join, 'h': kept.get('h') or (how(' '.join(said)) if mine else ''), 'u': at}
 
 
 def towns(rows):

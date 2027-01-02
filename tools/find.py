@@ -8,7 +8,37 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..
 # A name that says it is a club for runners. What only trains for one race, teaches children or sells something is none.
 CLUB = re.compile(r"\b(?:run(?:ning)?\W{0,2}(?:club|group|crew|team|society|community|collective|tribe|co\b)|runners?\b|run crew|road ?runners?|striders?|harriers?|hash house|track (?:&|and) field club|track club|trail runners?|joggers?|pacers?|milers?|pace ?makers?|roadrunners?|run ?club)\b", re.I)
 NONE = re.compile(r"\b(?:program|training|camp|clinic|series|challenge|virtual|youth|kids?|junior|jr|girls on the run|elementary|middle school|high school|academy|foundation|coaching|class(?:es)?|couch|c25k|test|demo|donat\w*|fund\w*|ticket|volunteers?|race team|ambassadors?|store|shop|llc|inc\.? race|timing|triathlon|tri club|multisport|cycling|swim\w*|season|session|summer|winter|spring|fall|early|membership|beginners?|intermediate|under \d+|boys|team|employees?|corporate|police|hospital|church|university|college|20[012]\d|\d{1,2}k|half|marathon (?:group|team)|boosters?|scholarship|sponsor\w*|series pass|annual|weekend|festival|grand prix)\b", re.I)
+# What is no club for grown runners, by its name.
+OTHER = re.compile(r"\b(?:tri(?![- ]?(?:count|cit|state|town|lakes))|triathlon|triathletes?|multisport|swim\w*|bik\w*|bicycle|cycl\w*|ski\w*|paddl\w*|horse(?! park)|garden|yoga|youth|kids?|junior|jr|girls on the run|boys|children\w*|elementary|middle school|high school|school|schhol|academy|university|college|coaching|training|trainings|program|classes|class|class of|camp|clinic|workshop|series|season pass|pass|challenge|virtual|test|deleted|demo|waiver|store|sponsor\w*|donat\w*|fund|foundation|timing|volunteers?|ambassadors?|relay|5k|10k|half|mileage log|race (?:team|club|company)|vip|employees?|police|20[012]\d|20[012]\d-\d\d|couch|c25k|cross country|xc|grand prix|syrathon|4 miler)\b", re.I)
+MEET = re.compile(r"group runs?|weekly (?:runs?|meet\w*|workouts?)|\bwe (?:also )?(?:run|meet|gather)\b|runs? (?:a|per|each|every) week|all (?:paces|levels|abilities)|every pace|(?:running|run|runners|striders|track) club|club runs?|community of (?:\w+ ){0,3}(?:run|walk)|come (?:run|join)|run together|social runs?|training runs|fellow runners|running (?:community|group|family)|love (?:of|for|to) run|promot\w* (?:\w+ ){0,4}running|run with us|runners and walkers|local runners", re.I)
+OVER = re.compile(r"no longer (?:meet\w*|activ\w*|hold\w*)|come to an end|(?:currently |is |are )(?:paused|on hold|inactive|dissolved)|hiatus|won['’]t be meeting|has (?:closed|disbanded)|\bemployees\b|only for (?:staff|employees)", re.I)
+PAID = re.compile(r"\$\d+ ?(?:a|per|/) ?(?:month|session|week)|monthly fee|personal(?:ized)? (?:coaching|training|plan)|coach(?:ing|es)? (?:plan|service|package)|physical therapy|race timing|timing compan", re.I)
+PERKS = re.compile(r"season pass|(?:free|discount\w*) (?:entr\w+|registration\w*) (?:to|for|on|into) (?:all |any |our )|race (?:series|credits?|perks?)|vip|loyalty|virtual (?:challenge|run)", re.I)
+YOUNG = re.compile(r"\byouth\b|middle school|elementary|high school|\bgrades? [k\d]|\bk ?- ?\d\b|\bchildren\b|\bkids\b|\bages? \d{1,2} ?(?:-|–|to|and) ?1\d\b|student.athletes?|young (?:runners|athletes)", re.I)
+
+
+def judge(name, text, year):
+    """Why a page is no open running club for adults, or nothing when it is one. Only from what the club itself wrote there."""
+    i = max(text.rfind(' Help '), text.rfind('Accept Cookie Policy')); body = re.split(r'Club Officers|Discounted Events|If you continue to use this site', text[max(i, 0):])[0]
+    if OTHER.search(name): return 'name'
+    meet = len({m[0].lower() for m in MEET.finditer(body)}); club = bool(CLUB.search(name)); strong = re.search(r'group runs?|weekly (?:runs?|meet)|runs? (?:a|per) week|club runs?|social runs?|\bwe (?:run|meet)\b|run together|all (?:paces|levels|abilities)|every pace', body, re.I)
+    if re.search(r'no (?:current )?membership levels', body, re.I): return 'no membership open'
+    if not re.search(r'Join Now|Membership Options|Membership Levels|Member(?:ship)? (?:is )?free', body, re.I) and not strong: return 'nothing to join'
+    if OVER.search(body): return 'over, or only for some'
+    young = len(YOUNG.findall(body))
+    if young >= 2 and not re.search(r'\badults?\b|all ages|every age|runners of all', body, re.I) and (not strong or YOUNG.search(body[:500])): return 'children'
+    if PAID.search(body) and not re.search(r'group runs?|weekly (?:runs?|meet)|club runs?|social runs?|\bwe (?:run|meet)\b', body, re.I): return 'paid training'
+    if PERKS.search(body) and not strong: return 'perks of races'
+    if not meet and not (club and len(body) < 700): return 'no word of running together'
+    if not club and not strong: return 'no word of running together'
+    Y = [int(y) for y in re.findall(r'\b(20[012]\d)\b', body)]
+    if Y and max(Y) < year - 2: return 'old'
+    return ''
+
+
 core = lambda s: ' '.join(re.sub(r"\b(?:the|run|running|runners?|club|group|crew|of|and|inc|road|track)\b|[^a-z0-9 ]", ' ', s.lower().replace("'", '').replace('roadrunners', '')).split())
+USUAL = set('trail trails women womens social fleet feet pace paces team elite beer brewing brew coffee morning evening night north south east west central county city street social fitness health community collective family friends happy free downtown beach river valley lake mountain hill park track field athletic athletics moms black latino wild sole pacers striders harriers strider milers joggers running movement'.split())
+YES = {l.split(' | ')[0].strip() for l in open(os.path.join(HERE, 'run-clubs-yes.txt'), encoding='utf8') if l.startswith('http')}
 flat = lambda s: re.sub(r'[^a-z0-9]', '', s.lower())
 
 
@@ -52,9 +82,10 @@ def check(x, c, W):
     """The row of a club for the page, when its own page shows that people run there now. Else nothing."""
     name, city, st, z, page = x; at = W.at(city, st, z)
     if not at or not c.may(page): return None
-    a, t = c.get(page); text = ' '.join(c.visible(t)); i = text.rfind('Help'); text = text[i:] if i > 0 else text
-    if re.search(r'\byouth\b|ages? \d+ ?(?:-|to) ?1\d\b|\bUSATF junior', text[:1500], re.I): return None
-    web = ''
+    a, t = c.get(page); text = ' '.join(c.visible(t)); why = '' if page in YES else judge(name, text, c.TODAY.year)
+    name = re.sub(r' - (?:yearly|annual) membership$|^summer run club - | membership$', '', name, flags=re.I)
+    if why in ('name', 'over, or only for some', 'perks of races'): return None
+    web, ok = '', False
     for m in re.finditer(r'<a\b[^>]*href=["\'](https?://[^"\'#]+)[^>]*>(.*?)</a>', t, re.S | re.I):
         h = (U.urlsplit(m[1]).hostname or '').replace('www.', '')
         if c.CLOSED.search(h) or re.search(r'runsignup|ticketsignup|givesignup|whatismybrowser|google|apple\.|adobe|race|bonfire|cloudfront|gstatic|rrca|usatf|eventbrite|shop|printful|customink|runnersworld|news|gear|youtube|linkedin', h): continue
@@ -62,11 +93,11 @@ def check(x, c, W):
     if web:
         try:
             b, w = c.get(web) if c.may(web) else ('', '')
-            if not re.search(r'\brun(?:s|ning|ners?)?\b', ' '.join(c.visible(w)), re.I): web = ''
+            say = ' '.join(c.visible(w)); ok = bool(re.search(r'group runs?|weekly (?:runs?|meet)|club runs?|social runs?|\bwe (?:run|meet)\b|all (?:paces|levels)|(?:become|be) a member|membership', say, re.I)) and len(re.findall(r'\brun', say, re.I)) > 3
+            if not re.search(r'\brun(?:s|ning|ners?)?\b', say, re.I) or re.search(r'race timing|timing (?:company|services)|physical therapy', say, re.I): web = ''
         except Exception: web = ''
-    years = [int(y) for y in re.findall(r'\b(20[12]\d)\b', text)]; levels = re.search(r'membership', text, re.I) and not re.search(r'no current membership levels', text, re.I)
-    if not web and not (levels and ('/MemberOrg/' in a or years and max(years) >= c.TODAY.year - 1)): return None
-    if not web and years and max(years) < c.TODAY.year - 2: return None
+    # Its own website can say what the page on RunSignup does not.
+    if why and not (web and ok): return None
     P = c.nets(t, name, 'runsignup.com')
     if '/MemberOrg/' in a:   # The links on the page that the club keeps there are its own, when there is one for each platform.
         for n, (pat, _) in PLAT.items():
@@ -119,31 +150,42 @@ def host(x, c, W):
     return [n, at[0], st, at[3], a.split('?')[0].rstrip('/'), '', P.get('i', ''), P.get('f', ''), P.get('s', ''), P.get('x', ''), at[1], at[2], at[4], '']
 
 
-def new(C, found, links, c, pool, most=600):
+def new(C, found, links, c, pool, most=2000):
     """Adds to found["rows"] what is not known yet. C: the rows of the page. links: [[words, address, [lat, lon]]] from the last sweep.
     What was no club is asked again after two months."""
     import datetime as D, math
+    if found.get('v') != 3: found.clear(); found['v'] = 3   # The rules changed: all are looked at again.
+    BLOCK = {l.split('|')[0].strip() for l in open(os.path.join(HERE, 'not-clubs.txt'), encoding='utf8') if l.strip() and l[0] != '#'}
     W = World(); rows = found.setdefault('rows', {}); no = found.setdefault('no', {}); old = str(c.TODAY - D.timedelta(60)); no = found['no'] = {k: d for k, d in no.items() if d > old}
     near = lambda a, b: 69.1 * math.hypot(a[0] - b[0], (a[1] - b[1]) * math.cos(a[0] * math.pi / 180)); site = lambda u: re.sub(r'^https?://(?:www\.)?|/$|/info$', '', u.lower())
     here = {c.key(x[2], x[0]) for x in C}; names, sites, nets, every = {}, set(), set(), []
     def know(x):
         every.append(x); names.setdefault(core(x[0]), []).append(x); x[4] and sites.add(site(x[4])); [nets.add((i, x[i].lower())) for i in (6, 7, 8) if x[i]]
+    towns = {w for (t, _) in W.town for w in (t,)}
     def twin(n, metro, st, pt):
-        k = core(n); me = set(k.split())
-        if len(me) > 1 and any(y[3] == metro and len(o := set(core(y[0]).split())) > 1 and (o <= me or me <= o) for y in every): return True   # San Francisco Dolphin South End Runners and Dolphin South End Runners.
-        return any(y[3] == metro or y[2] == st and near(pt, (y[10], y[11])) < 40 for y in names.get(k, [])) if k else True
+        """Whether a club of almost this name is known near there, also on the other side of a state line."""
+        k = core(re.sub(r'\([^)]*\)', '', n)); me = set(k.split())
+        for y in every:
+            if y[3] != metro and near(pt, (y[10], y[11])) > 40: continue
+            e = core(re.sub(r'\([^)]*\)', '', y[0])); o = set(e.split())
+            if e == k and k: return True
+            if len(me) > 1 and len(o) > 1 and (o <= me or me <= o): return True   # San Francisco Dolphin South End Runners and Dolphin South End Runners.
+            both = me & o
+            if both and (me <= o or o <= me or len(both) * 2 > min(len(me), len(o))) and any(len(w) > 3 and w not in towns and w not in USUAL for w in both): return True   # Loud Runners of Tampa Bay and Friends of LOUD Runners.
+        return not k
     for x in C: know(x)
     for k in list(rows):   # It came to the page another way meanwhile.
         x = rows[k]
-        if k in here or NONE.search(x[0]) or not CLUB.search(x[0]) or site(x[4]) in sites or twin(x[0], x[3], x[2], (x[10], x[11])): del rows[k]
+        if k in here or flat(x[0]) in BLOCK or site(x[4]) in sites or not any(site(y) == site(x[4]) for y in YES) and twin(x[0], x[3], x[2], (x[10], x[11])): del rows[k]
         else: know(x)
     todo = []
     try: L = listed(c.get)
     except Exception as e: L = []; print('The list of RunSignup did not answer:', type(e).__name__)
     for x in L:
-        if x[4] in no or not CLUB.search(x[0]) or NONE.search(x[0]) or len(x[0]) > 60 or site(x[4]) in sites: continue
+        if x[4] in no or x[4] not in YES and OTHER.search(x[0]) or len(x[0]) > 60 or site(x[4]) in sites: continue
         at = W.at(*x[1:4])
-        if at and not twin(x[0], at[3], x[2], (at[1], at[2])): todo.append((check, x, x[4]))
+        if flat(x[0]) in BLOCK: continue
+        if at and (x[4] in YES or not twin(x[0], at[3], x[2], (at[1], at[2]))): todo.append((check, x, x[4]))
     seen = set()
     for w, u, home in links:
         w = nice(w)
@@ -157,7 +199,7 @@ def new(C, found, links, c, pool, most=600):
     for u, r in pool.map(go, todo[:most]):
         if r is None: no[u] = str(c.TODAY)
         if not r: continue
-        if site(r[4]) in sites or any((i, r[i].lower()) in nets for i in (6, 7, 8) if r[i]) or twin(r[0], r[3], r[2], (r[10], r[11])): no[u] = str(c.TODAY); continue
+        if site(r[4]) in sites or any((i, r[i].lower()) in nets for i in (6, 7, 8) if r[i]) or u not in YES and twin(r[0], r[3], r[2], (r[10], r[11])): no[u] = str(c.TODAY); continue
         know(r); rows[c.key(r[2], r[0])] = r; n += 1
     print(len(L), 'clubs in the list of RunSignup,', len(seen), 'links to other clubs,', len(H), 'sites of clubs that host events,', len(todo), 'looked at,', n, 'new ones,', len(rows), 'found so far')
     return list(rows.values())

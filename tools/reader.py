@@ -12,22 +12,23 @@ RANGE = re.compile(r'(\d{1,2})(?::(\d\d))?\s?(?:([ap])\.?m?\.?)?\s?(?:-|–|—|
 RUN = re.compile(r'\b(?:runs?|running|runners?|jog\w*|track|miles?|milers?|\d+k|pace[sd]?|trails?|tempo|speed\w*|intervals?|workouts?|walk\w*|hills?|loop|hash|laps?|route|strid\w+)\b', re.I)
 SOFT = re.compile(r'\b(?:every|each|weekly|year.?round|all year|rain or shine)\b|\b(?:mon|tues|wednes|thurs|fri|satur|sun)days\b', re.I)
 # What is no weekly run, whatever day stands next to it.
-NOT = re.compile(r"\b(?:first|1st|second|2nd|third|3rd|fourth|4th|last) (?:and \w+ )?" + DAY + r"\b|\b(?:every other|alternat\w+|once a month|monthly|each month|of the month|of each month|cancel\w*|no longer|hiatus|suspended|discontinued|used to|board meeting|committee|kids?|youth|children|toddlers?|camp|barre\d?|pilates|yoga|spin class|swim\w*|cycling|bike ride|trivia|karaoke|happy hour|open mic|bingo|brunch|customer service|store hours|hours of operation|office hours|closed|webinar|podcast|deadline|packet pick\w*|expo|early bird|price increase|sign.?ups? (?:open|close)s?|registration (?:opens|closes|ends))\b", re.I)
+NOT = re.compile(r"\b(?:first|1st|second|2nd|third|3rd|fourth|4th|last) (?:and \w+ )?" + DAY + r"\b|\b(?:every other|alternat\w+|once a month|monthly|each month|of the month|of each month|cancel\w*|no longer|hiatus|suspended|discontinued|used to|paused|resum\w+ in|on hold|(?:start|begin|return|back)\w* (?:in|again in|up in) (?:spring|summer|fall|autumn|march|april|may|june|july|august|september|october)|until (?:the )?spring|virtual|trainer session|board meeting|committee|kids?|youth|children|toddlers?|camp|barre\d?|pilates|yoga|spin class|swim\w*|cycling|bike ride|trivia|karaoke|happy hour|open mic|bingo|brunch|customer service|store hours|hours of operation|office hours|closed|webinar|podcast|deadline|packet pick\w*|expo|early bird|price increase|sign.?ups? (?:open|close)s?|registration (?:opens|closes|ends))\b", re.I)
 LESS = re.compile(r'\b(?:posted|registr\w*|check.?in|doors?|arriv\w*|announce\w*|sign.?in|warm.?ups?|stretch\w*|gather\w*|social hour|dinner|drinks?|after|ends?|finish\w*|until|parking|stragglers?|leave by|back by)\b', re.I)
 MORE = re.compile(r'\b(?:runs? (?:begins?|starts?|leaves?|departs?|kicks? off)|start(?:s|ing)?(?: time)?|begins?|promptly|sharp|depart\w*|go|off)\b', re.I)
-OTHERS = re.compile(r'\b(?:other|more|area|local|neighbou?r\w*|partner|affiliat\w+|nearby|community) (?:\w+ ){0,3}(?:clubs|groups|crews|group runs|runs around|organi[sz]ations)\b|\b(?:clubs|groups|runs) (?:in the|around) (?:area|region|city|town)\b', re.I)   # From here on a page tells of other clubs.
+OTHERS = re.compile(r'\b(?:other|more|area|local|neighbou?r\w*|partner|affiliat\w+|nearby|community) (?:\w+ ){0,3}(?:clubs|groups|crews|group runs|runs|organi[sz]ations)\b|\b(?:clubs|groups|runs) (?:in the|around) (?:area|region|city|town)\b', re.I)   # From here on a page tells of other clubs.
 ADATE = re.compile(r'\b\d{1,2}(?:st|nd|rd|th)? (?:of )?' + MONTH + r'(?!\w)|\b' + MONTH + r' \d{1,2}(?:st|nd|rd|th)?\b(?!:)|\b' + DAY + r'\.?,? ' + MONTH + r'$|\b\d{1,2}/\d{1,2}/\d{2,4}\b', re.I); SINCE = re.compile(r'\b(?:start(?:s|ing)?|begin(?:s|ning)?|since|from|through|until|updated|new)\b', re.I)
 RACE = re.compile(r'\b(?:aid stations?|bibs?|race (?:morning|day|director|start)|start line|finish (?:line|area)|course map|chip.?timed|timing|packet|medals?|age group|entry fee|refunds?)\b', re.I)   # The page of a race and not of a club.
+PROGRAM = re.compile(r'training programs?|program (?:schedule|includes?|fee|cost|details|dates)|\b\d{1,2}[- ]weeks?\b|\bcohort\b|coached (?:runs?|workouts?)|\$\d{2,3}\b|register (?:now|today|here)|registration', re.I)
 WHY = {}   # For tests: the words behind each run.
 SUMMER, WINTER = re.compile(r'\b(?:summers?|memorial day|june|july|august|hot months?|heat)\b', re.I), re.compile(r'\b(?:winters?|december|january|february|cold months?)\b', re.I)
 
 
 def units(L):
     """The lines, and long ones sentence by sentence."""
-    o = []; L = [re.sub(r'\bnoon\b', lambda m: '12 pm', l, flags=re.I) for l in L]
+    o = []; L = [re.sub(r'(\d{1,2}:\d\d)\s?(/|&|and|or|,)\s?(\d{1,2}:\d\d)\s?([ap])\.?m\b\.?', r'\1 \4m \2 \3 \4m', re.sub(r'\bnoon\b', lambda m: '12 pm', l, flags=re.I), flags=re.I) for l in L]
     for l in L:
         if len(l) < 70: o.append(l)
-        else: o += [x for x in re.split(r'(?<=[.!?;])(?<![ap]\.m\.)(?<!\b[A-Z]\.)(?<!\bSt\.)(?<!\bDr\.)(?<!\bMt\.)\s+(?=[A-Z0-9*•–-])|\s[|•●]\s', l) if x and x.strip()]
+        else: o += [x for x in re.split(r'(?<=[.!?;])(?<![ap]\.m\.)(?<!\b[A-Z]\.)(?<!\b(?:Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\.)(?<!\bSept\.)(?<!\bSt\.)(?<!\bDr\.)(?<!\bMt\.)\s+(?=[A-Z0-9*•–-])|\s[|•●]\s', l) if x and x.strip()]
     return [x.strip(' \t•●*·') for x in o if x.strip(' \t•●*·')]
 
 
@@ -127,14 +128,19 @@ def read(L, context, spot, site, today=None):
         T = times(u); block = [u]; j = i + 1
         while j < len(U) and j <= i + 6 and not W[j] and (not DATED.search(U[j]) or times(U[j]) and (SUMMER.search(U[j]) or WINTER.search(U[j])) and re.search(r'summer|winter', U[j], re.I)): block.append(U[j]); j += 1
         pairs = []
-        if T:
+        seg = {}
+        if T and T[0][0] < W[i][0][0] and T[-1][0] < W[i][-1][0] and len(W[i]) > 1:   # 6 pm Tuesday and Thursday, 8 am Sunday: here each day has the time in front of it.
+            pairs = [(d, max((t for t in T if t[0] < p), key=lambda t: t[0])) for p, d, e in W[i]]
+        elif T:
             for n, (p, d, e) in enumerate(W[i]):   # Saturdays at 8, Sundays at 9: each day has the time behind it, up to the next one. Tuesdays and Thursdays at 6: both have it.
                 nxt = W[i][n + 1][0] if n + 1 < len(W[i]) else 1e9; own = [t for t in T if p < t[0] < nxt]
                 k = n
                 while not own and k + 1 < len(W[i]) and re.fullmatch(r'[\s,/&+|-]*(?:(?:and|or|plus)[\s,]*)?(?:on )?', u[W[i][k][2]:W[i][k + 1][0]], re.I):   # Only commas and "and" between the days.
                     k += 1; to = W[i][k + 1][0] if k + 1 < len(W[i]) else 1e9; own = [t for t in T if W[i][k][0] < t[0] < to]
                 joined = n and re.fullmatch(r'[\s,/&+|-]*(?:(?:and|or|plus)[\s,]*)?(?:on )?', u[W[i][n - 1][2]:p], re.I); own = own or [t for t in T if t[0] < p and n == 0] or (was if joined else []); was = own; t = best(own, today.month)
-                if t: pairs.append((d, t))
+                if t: pairs.append((d, t)); seg[d] = u[p:int(min(nxt, len(u)))] if len(W[i]) > 1 and any(p < x[0] < nxt for x in T) else ''
+                # 6:00 and 6:30 am: two groups.
+                pairs += [(d, x) for x in own if t and x is not t and 15 < abs(x[1] - t[1]) < 240 and not LESS.search(x[2]) and re.fullmatch(r'[\s,/&]*(?:and|or|&|/)?[\s/]*', u[min(x[0], t[0]) + len((x if x[0] < t[0] else t)[3]):max(x[0], t[0])], re.I)]
                 # 5:30 am and 6:30 pm on the same day are two runs.
                 pairs += [(d, x) for x in own if t and abs(x[1] - t[1]) >= 240 and not LESS.search(x[2])]
         else:
@@ -154,7 +160,7 @@ def read(L, context, spot, site, today=None):
         if re.search(r'\b(?:committee|board meeting)\b', ' '.join(block[:3]), re.I): continue
         p = places(block[:5], spot, site)
         for d, t in pairs:
-            k = (d, t[1]); R[k] = R.get(k) or p; WHY.setdefault(k, ' | '.join(block)[:260])
+            k = (d, t[1]); R[k] = R.get(k) or places([seg[d]], spot, site) if seg.get(d) else R.get(k) or p; WHY.setdefault(k, ' | '.join(block)[:260])
     # A month as a table: seven days on top, then the numbers, and under a number what is on that day.
     for i in range(len(U) - 20):
         if [U[i + k][:3].lower() for k in range(7)] not in (['sun', *DAYS[:6]], DAYS) or max(len(U[i + k]) for k in range(7)) > 9: continue
@@ -167,7 +173,7 @@ def read(L, context, spot, site, today=None):
         for k, X in G.items():
             if len({x[0] for x in X}) >= 2: WHY.setdefault(k, 'table'); R[k] = R.get(k) or next((x[1] for x in X if x[1]), '')
     for (w, v), X in seen.items():
-        if v is not None and len({x[0] for x in X}) >= 3 and max(x[0] for x in X) >= today - D.timedelta(21) and not any(d == w and abs(t - v) <= 20 for d, t in R):
+        if v is not None and len({x[0] for x in X}) >= 3 and max(x[0] for x in X) >= today - D.timedelta(3) and not any(d == w and abs(t - v) <= 20 for d, t in R):
             P = collections.Counter(x[2] for x in X if x[2]).most_common(1); WHY[w, v] = 'dated ' + X[0][1]; R[w, v] = P[0][0] if P and P[0][1] * 2 >= len(X) else ''
     out = []
     for (d, v), p in sorted(R.items()):

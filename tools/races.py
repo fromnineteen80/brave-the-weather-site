@@ -9,7 +9,7 @@ ASK = ['running_race', 'ultra', 'trail_race', 'open_course_trail', 'running_only
 TIMED = re.compile(r'\b(\d{1,2})[- ]?(?:hours?|hrs?)\b(?! (?:limit|cut))', re.I); LONG = re.compile(r'\bultra\b|backyard|last \w+ standing|\b(?:[6-9]|[1-9]\d) hours\b', re.I)
 STATES = set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split())
 KNOWN = [(5, '5K'), (10, '10K'), (8, '8K'), (15, '15K'), (12, '12K'), (3, '3K'), (6, '6K'), (7, '7K'), (4, '4K'), (2, '2K'), (1, '1K'), (20, '20K'), (25, '25K'), (30, '30K'), (50, '50K'), (100, '100K'), (21.0975, 'Half marathon'), (42.195, 'Marathon')]
-NOT = re.compile(r"interest list|wait(?:ing)?[- ]?list|\btiming\b|charity (?:bib|entr|spot)|\bbibs?\b|fundrais|not used|do not (?:use|register)|virtual|volunteer|donat|t-?shirt|merch|spectator|no shirt|\bseries\b|vip|sponsor|packet|parking|pasta|post.?race|anywhere|single day|week \d|challenge only|\bpass(?:es)?\b", re.I)
+NOT = re.compile(r"\bvendors?\b|\bfolded\b|prior year|\bdefer\w*|\bhorse\w*|chariot|equestrian|\btest\b|sold ?out|invite.?only|\b(?:bike|bikes|bicycle|cyclist|cycling|mtb|e-?bike|duathlon|triathlon|aquabike|aquathlon|gran fondo|(?:double|metric|half) century)\b|interest list|wait(?:ing)?[- ]?list|\btiming\b|charity (?:bib|entr|spot)|\bbibs?\b|fundrais|not used|do not (?:use|register)|virtual|volunteer|donat|t-?shirt|merch|spectator|no shirt|\bseries\b|vip|sponsor|packet|parking|pasta|post.?race|anywhere|single day|week \d|challenge only|\bpass(?:es)?\b", re.I)
 LESS = re.compile(r"youth|kid|child|student|under|toddler|teen|military|team|relay|senior|eco|group|and dog|buddy|tutu|stroller|early", re.I)
 
 # What a race has for children. RunSignup has no field for it, so the name of the event tells, and its text may give the ages.
@@ -142,6 +142,9 @@ def signup(S, d):
     for i, x in enumerate(S):
         head = len(x.split()) <= 8 and not re.search(r'\d', x); more = ''
         if head and i + 1 < len(S) and re.search(TIME, S[i + 1], re.I): more = S[i + 1]
+        if ONSITE.search(x) and x.endswith('?') and i + 1 < len(S) and re.match(r'(?:yes|no)\b', S[i + 1], re.I) and fits(S[i + 1], d):   # A question and its answer.
+            if S[i + 1][:1] in 'nN': no = True
+            else: yes.append(short(S[i + 1]) if len(S[i + 1].split()) > 2 and short(S[i + 1]) else 'Yes, you can sign up on race day')
         if ONSITE.search(x) and not ABOUT.search(x):
             m = ONSITE.search(x)
             if NONE.search(x[max(0, m.start() - 45):m.end() + 45]): no = True
@@ -221,7 +224,7 @@ def kilo(d, name):
     a, b = far(clean(d)), far(clean(name)); a = a if a and a <= 800 else None; b = b if b and b <= 800 else None
     # Some fields have a typing error. The name of the event, with one distance in it, is what people sign up for.
     w = clean(name); one = len(re.findall(r'\d+(?:\.\d+)?\s?-?(?:k|km|miles?|milers?|mi)\b|(?:half|1/2|½)[ -]?marathon|\bmarathon', w, re.I)) == 1 and b and b >= 1.5 and not re.search(r"\bhalf\b(?!.?marathon)|\d ?x ?\d|\band\b|&|\+|both|combo|bundle|plus|double|triple|ultra|level|qtr|quarter|day \w+|\d or \d|bike|swim|relay|kid|child|youth|under|loon|virtual", w, re.I)
-    k = b if a and b and one and abs(a - b) > .2 * max(a, b) else a or b
+    k = b if a and b and one else a or b
     # A marathon is 26.2 miles. Organizers write 26, 26.2, 26.22, 42K or what their trail measures, up to 27 miles and a half: it stays a marathon, and no ultra.
     return 42.195 if k and 41.4 <= k <= 44.3 and re.search(r'marathon|26\.2', clean(d) + ' ' + w, re.I) and not re.search(r'ultra|half|relay', w, re.I) or k and 41.8 <= k <= 42.6 else k
 
@@ -235,7 +238,7 @@ def added(k, name, whole):
     if not SEVERAL.search(name) and re.search(r'\d ?(?:k\b|mi|miles?\b|miler\b)', name, re.I): return None
     own = {round(x, 1) for x in whole if x and 1.5 <= x <= 42.3}; P = sorted(own | ({5.0, 10.0, 21.1, 42.2} if SEVERAL.search(name) else set()), reverse=True)
     for n in range(2, 6):
-        for c in itertools.combinations(P, n):
+        for c in itertools.combinations_with_replacement(P, n):
             if c[0] > 21 and abs(sum(c) - k) <= .45: return c[0]
     return None
 
@@ -271,6 +274,7 @@ def day(t):
 
 
 # A trail run: RunSignup says so, or the name of the event does. A paved rail trail is none.
+PAVED = re.compile(r"(?:fully |entirely |all |mostly |100% |flat,? |95% |% )?\bpaved (?:and |,)?(?:\w+ )?(?:trails?|paths?|pathway|course|surface|route|roads?|rail|bike|multi|loop|greenway)|% paved|(?:trail|course|route|path) is (?:\w+ ){0,2}paved|rail.?trail|asphalt (?:trail|path|course)|greenway", re.I); DIRT = re.compile(r"single.?track|\bdirt (?:trail|path|road)|technical (?:trail|terrain)|rugged|\brocky\b|switchback|trail runn|trail shoes", re.I)
 TRAIL = re.compile(r"\btrail (?:run|race|half|marathon|ultra|fest|challenge|series|running|runners|relay|classic|\d+ ?(?:k|m))|(?:\d ?k|miles?|marathon|ultra)\W{0,3}trail\b", re.I)
 
 
@@ -279,7 +283,7 @@ def together(rows):
     o = []
     for r in rows:
         r = r + [0] * (20 - len(r)); w = o[-1] if o else None; end = max(r[1], (r[19] or {}).get('e', ''))
-        if not w or D.date.fromisoformat(r[1]) - D.date.fromisoformat(w[21]) > D.timedelta(1): o.append(r + [end, r[1]]); continue
+        if not w or D.date.fromisoformat(r[1]) - D.date.fromisoformat(max(w[20], w[21])) > D.timedelta(1): o.append(r + [end, r[1]]); continue
         w[12] += [e[:6] + [e[6] if len(e) > 6 else '', e[7] if len(e) > 7 else None, r[1]] for e in r[12]]
         if r[15]: w[15] = (w[15] or []) + [k[:4] + [r[1]] for k in r[15]]
         w[16] = int(bool(w[16] and r[16])); w[19] = {**(r[19] or {}), **(w[19] or {})}; w[20] = max(w[20], end); w[21] = r[1]
@@ -309,23 +313,25 @@ def one(r, places, now, counties=(), cities={}):
         q = ZONE[counties[at[3]][1]]; Q = zoneinfo.ZoneInfo(q); x = D.datetime(2027, 7, 1); y = D.datetime(2027, 1, 1); same = tz and x.replace(tzinfo=tz).utcoffset() == x.replace(tzinfo=Q).utcoffset() and y.replace(tzinfo=tz).utcoffset() == y.replace(tzinfo=Q).utcoffset()
         if not same and (not tz or abs(x.replace(tzinfo=tz).utcoffset() - x.replace(tzinfo=Q).utcoffset()) > D.timedelta(hours=1)): zone, tz = q, Q   # An hour off may be a town on the other side of the line.
     if not tz: return
-    last = {}; whole = [kilo(e.get('distance'), e.get('name')) for e in r.get('events') or []][:30]
+    last, dirt = {}, []; whole = [kilo(e.get('distance'), e.get('name')) for e in r.get('events') or []][:30]
     days, kids, trail = {}, {}, set(); words = said(r.get('description'))
     for e in r.get('events') or []:
         t = when(e.get('start_time')); n = clean(e.get('name'))
         if not t or t.date() < now.date() or (t - now).days > 550 or e.get('event_type') not in RUN | {'other'} or e.get('volunteer') == 'T' and not KIDS.search(n) or re.search(r'not (?:used )?for registration', clean(e.get('details')), re.I) or NOT.search(n) or re.search(r'^pacers?\b|\bpacers?$', n, re.I): continue
         if KIDS.search(n) and not GROWN.search(n): kids.setdefault(t.date(), []).append([kid(n, r.get('name'), ages(n, e.get('details'))), t.strftime('%H:%M') if (t.hour, t.minute) != (0, 0) else '', min((p for p in (money(x.get('race_fee')) for x in e.get('registration_periods') or [] if (when(x.get('registration_closes')) or now) >= now) if p is not None), default=None), ages(n, e.get('details')), round(kilo(e.get('distance'), n) or 0, 2)])
         if e.get('event_type') not in RUN: continue
-        if e['event_type'] in ('trail_race', 'open_course_trail') or TRAIL.search(n) or TRAIL.search(clean(r.get('name'))): trail.add(t.date())
-        end = when(e.get('end_time'))
+        end = when(e.get('end_time')); long = (end - t).days if end else 0
+        if long > 9 and min(abs(long - 365), abs(long - 730)) > 2: continue   # A training program, a season or a challenge at home: nobody meets on that day.
+        if not (KIDS.search(n) and not GROWN.search(n)) and (e['event_type'] != 'ultra' or TRAIL.search(n)): dirt.append(e['event_type'] in ('trail_race', 'open_course_trail') or bool(TRAIL.search(n)))
         k = kilo(e.get('distance'), n); what = label(k, e.get('distance'), n); h = TIMED.search(n); top = added(k, n, whole)
-        if end and (end - t).days > 9 and (k or 0) > 42.7: k = 0   # So many miles in a month, and not in one race.
+        if (k or 0) > 250 and re.search(r'k', clean(e.get('distance')) + n, re.I) and max([x or 0 for x in whole if x != k] or [0]) < 43: k = None; what = label(k, '', n)   # 305 is the area code of Miami.
         # A race that goes on for a day or more, or a challenge over several days: it stands on the day it starts, and its card says until when.
         hr = int(h[1]) if h and 3 <= int(h[1]) <= 144 else 0; stop = t + D.timedelta(hours=hr) if hr else end if end and ((k or 0) > 42.7 or top) else None
         if stop and 1 <= (stop.date() - t.date()).days <= 9 and not re.search(r'volunteer|crew|pacer', n, re.I): last[t.date()] = max(last.get(t.date(), stop.date()), stop.date())
         if top: k = top; what = kid(n, r.get('name'), '').removeprefix('Kids ') if len(kid(n, r.get('name'), '')) < 44 else 'Challenge'; what = what if not re.fullmatch(r'[\d.]+ ?(?:K|miles?)?', what) else 'Challenge'
         # A race against the clock goes by its hours. What RunSignup calls an ultra and has no distance says so.
-        if h and 3 <= int(h[1]) <= 72 and not re.search(r'\d ?(?:k|km|mi|miles?)\b|marathon|cut-?off|limit', n, re.I): what = h[1] + ' hours'
+        if h and 3 <= int(h[1]) <= 72 and not re.search(r'\d ?(?:k|km|mi|miles?)\b|marathon|cut-?off|limit', n, re.I): what = h[1] + ' hours'; k = k if (k or 0) > 42.7 else 0
+        if re.search(r'backyard|last .{2,12} standing', n + ' ' + ('' if re.search(r'\d ?(?:k|hour)|marathon|\bhalf\b', n, re.I) else clean(r.get('name'))), re.I) and (k or 0) < 42.7: k = 0; what = 'Backyard ultra' if re.search('backyard', n + clean(r.get('name')), re.I) else 'Last one standing'   # One loop, again and again.
         if e['event_type'] == 'ultra' and not k and not LONG.search(what) and not re.search('hour', what): what = (what + ' ultra').strip()
         if (re.search('relay', n, re.I) or re.search('relay', clean(r.get('name')), re.I) and re.search(r'team|captain|member|\bleg', n, re.I) and not re.search(r'solo|individual', n, re.I)) and 'relay' not in what.lower(): what += ' relay'
         group = bool(re.search(r'\bteams?\b', n, re.I)) and (('hour' in what) or (k or 0) > 42) and 'relay' not in what.lower()   # Twelve hours as a team is another race than alone.
@@ -341,7 +347,10 @@ def one(r, places, now, counties=(), cities={}):
         if by and by > t.date(): by = t.date(); shut = ''
         row = [what, t.strftime('%H:%M') if (t.hour, t.minute) != (0, 0) else '', round(k, 2) if k else 0, price, str(until) if until else '', str(by) + shut if by else '']
         days.setdefault(t.date(), []).append((bool(LESS.search(n)) and not group and not re.search(r'relay', what, re.I) and not ((k or 0) > 42 and re.search(r'\bearly start', n, re.I)), row + [n, bool(KIDS.search(n) and not GROWN.search(n)), then]))
-    if trail: trail = set(days) | set(kids)   # One race on two days is on the same trails.
+    # The name of the event or most of its races say trail. One short trail run does not make a marathon a trail race, and a paved path is a road.
+    full, story = clean(r.get('name')), ' '.join(words); soft = bool(DIRT.search(story)); typed = any(e.get('event_type') in ('trail_race', 'open_course_trail') for e in r.get('events') or []); hard = bool(PAVED.search(story)) and not soft and not typed
+    is_trail = sum(dirt) * 2 >= len(dirt) > 0 and any(dirt) and not hard or bool(TRAIL.search(full)) and not hard or bool(re.search(r'\btrails?\b(?! ?(?:of|mix|game))', full, re.I)) and not re.search('turkey trail|oregon trail', full, re.I) and soft or bool(re.search(r'single.?track', story, re.I)) and len(re.findall(r'\btrails?\b', story, re.I)) > 1 and not hard and not re.search(r'\broad (?:race|marathon)', story, re.I)
+    trail = set(days) | set(kids) if is_trail else set()
     out = []
     for d, E in sorted(days.items())[:12]:
         # One line for each distance, and another one when it has another start or another price. What is only for some people (a team, a student) is there when nothing else is.
@@ -397,6 +406,17 @@ def main(out, sample=None):
     for r in rows:
         k = (re.sub(r'[^a-z0-9]', '', r[2].lower()), r[1], r[4], r[3].lower()); o = best.get(k)
         if not o or (len(r[12]), r[11], int(r[0])) > (len(o[12]), o[11], int(o[0])): best[k] = r
+    # Some have one page for the season and one for each race. The same day, the same place and the same races under almost the same name are one event: the page with more in it stays.
+    spot, gone = {}, set()
+    for r in best.values(): spot.setdefault((r[1], r[7], r[8]), []).append(r)
+    bare = lambda s: set(re.findall(r'[a-z]{3,}|\d+', s.lower())) - {'the', 'run', 'race', 'trail', 'marathon', 'half', 'series', 'and', 'walk', 'annual', '5k', '10k'}
+    for L in spot.values():
+        L.sort(key=lambda r: (-len(r[12]), -r[11], -int(r[0])))
+        for i, r in enumerate(L):
+            for o in L[:i]:
+                A, B = bare(r[2]), bare(o[2]); lines = lambda x: {(e[1], round(e[2], 1)) for e in x[12]}
+                if id(o) not in gone and A and B and len(A & B) * 2 > min(len(A), len(B)) and lines(r) <= lines(o) and any(e[1] for e in r[12]): gone.add(id(r)); break
+    best = {k: r for k, r in best.items() if id(r) not in gone}
     double = len(rows) - len(best); rows = list(best.values()); print(double, 'pages of the same race left out')
     rows.sort(key=lambda r: (r[1], r[12][0][1], r[2]))
     if not sample and len(rows) < 2000: raise SystemExit(f'Only {len(rows)} races, so the old list stays.')
