@@ -43,9 +43,10 @@ window.BTWMap = (() => {
     e.innerHTML = `<svg viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" aria-hidden="true"><circle cx="${S / 2}" cy="${S / 2}" r="${R + 2}" fill="var(--lift)"/>${K.map(([t, k]) => { const l = k / n * T, h = `<circle cx="${S / 2}" cy="${S / 2}" r="${R}" fill="none" stroke="${t}" stroke-width="4" stroke-dasharray="${l.toFixed(2)} ${(T - l).toFixed(2)}" stroke-dashoffset="${(T / 4 - s).toFixed(2)}"/>`; s += l; return h }).join("")}<text x="50%" y="50%" dy=".36em" text-anchor="middle">${n}</text></svg>`; return e };
   const PIN = '<svg viewBox="0 0 30 40" width="30" height="40" aria-hidden="true"><path d="M15 1.5C7.5 1.5 1.5 7.4 1.5 14.8c0 9.6 11.3 21.6 12.7 23.1a1.1 1.1 0 0 0 1.6 0c1.4-1.5 12.7-13.5 12.7-23.1C28.5 7.4 22.5 1.5 15 1.5Z"/><circle cx="15" cy="14.6" r="5"/></svg>';
   const empty = { type: "FeatureCollection", features: [] };
+  const small = matchMedia("(max-width:599px),(max-height:520px)");
   const US = [[-125, 24.3], [-66.6, 49.6]];
   async function make(box, { clubs = false, tap }) {
-    const ml = await load(), el = document.createElement("div"); el.className = "gl"; box.append(el); let data = { dots: empty, ring: empty }, items = [], now = mode(), marks = new Map(), pin = null, big = false;
+    const ml = await load(), el = document.createElement("div"); el.className = "gl"; box.append(el); let data = { dots: empty, ring: empty }, items = [], now = mode(), marks = new Map(), pin = null, note = null, big = false;
     let map; try { map = new ml.Map({ container: el, style: style(COLORS[now], clubs, data), bounds: US, fitBoundsOptions: { padding: 8 }, minZoom: 1.8, maxZoom: 17, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, renderWorldCopies: false, canvasContextAttributes: { preserveDrawingBuffer: true }, fadeDuration: 150 }) } catch (e) { el.remove(); throw e }
     map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation(); map.addControl(new ml.AttributionControl({ compact: true }), "bottom-left"); const nav = new ml.NavigationControl({ showCompass: false });
     const at = f => items[f.properties.i];
@@ -63,8 +64,10 @@ window.BTWMap = (() => {
       ring(p, miles) { data.ring = p && miles ? { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: Array.from({ length: 97 }, (_, i) => { const a = i / 48 * Math.PI; return [p.lon + miles / 69.1 / Math.cos(p.lat * Math.PI / 180) * Math.sin(a), p.lat + miles / 69.1 * Math.cos(a)] }) } } : empty; map.getSource("ring")?.setData(data.ring) },
       here(p) { pin?.remove(); pin = null; if (!p) return; const e = document.createElement("div"); e.className = "pin"; e.innerHTML = PIN; e.setAttribute("role", "img"); e.setAttribute("aria-label", "You are here"); pin = new ml.Marker({ element: e, anchor: "bottom" }).setLngLat([p.lon, p.lat]).addTo(map) },
       fit(b, still) { map.resize(); map.fitBounds(b || US, { padding: b ? 26 : 8, maxZoom: 12, duration: still ? 0 : 500 }) },
-      big(on) { big = on; on ? map.addControl(nav, "top-right") : map.removeControl(nav); hands(); map.resize(); quiet(); on && el.querySelector(".maplibregl-ctrl-attrib")?.classList.add("maplibregl-compact-show") },
-      still(copy) { const c = copy.querySelector("canvas"); if (c) { const i = new Image(); i.src = map.getCanvas().toDataURL(); i.style.cssText = "position:absolute;inset:0;width:100%;height:100%"; c.replaceWith(i) } } };
+      big(on) { big = on; on ? map.addControl(nav, "top-right") : map.removeControl(nav); hands(); map.resize(); quiet(); on && !small.matches && el.querySelector(".maplibregl-ctrl-attrib")?.classList.add("maplibregl-compact-show") },
+      /* On a phone what one taps opens right at its place on the map. It goes away with the "hidden" of what it holds. */
+      card(e, p) { note?.remove(); note = new ml.Popup({ closeButton: false, closeOnClick: false, maxWidth: "none", offset: 13, focusAfterOpen: false, className: "card0" }).setDOMContent(e).setLngLat([p.lon, p.lat]).addTo(map); const a = el.getBoundingClientRect(), b = e.getBoundingClientRect(), x = Math.min(0, b.left - a.left - 8) || Math.max(0, b.right - a.right + 8), y = Math.min(0, b.top - a.top - 8) || Math.max(0, b.bottom - a.bottom + 8); (x || y) && map.panBy([x, y], { duration: 250 }) },
+      still(copy) { copy.querySelectorAll(".card0").forEach(e => e.remove()); const c = copy.querySelector("canvas"); if (c) { const i = new Image(); i.src = map.getCanvas().toDataURL(); i.style.cssText = "position:absolute;inset:0;width:100%;height:100%"; c.replaceWith(i) } } };
   }
-  return { make, US };
+  return { make, US, small };
 })();
