@@ -111,7 +111,11 @@ def fits(x, X, c, taken):
     return o
 
 
-def belongs(x, a, p, h, c, taken, share):
+WRONG = {l.strip() for l in open(os.path.join(HERE, 'not-sites.txt'), encoding='utf8') if l.strip() and l[0] != '#'}
+GOODS = re.compile(r'rental|trailer|football|merch|shop|store\b|marathon|\d+miler|\d+k\b|turkeytrot|charter|boat|fishing|trackday|racetrack|hotel|realty|dental|church|school')
+
+
+def belongs(x, a, p, h, c, taken, share, strict=False):
     """Whether the page p at the address a is the website of the club x. h: the address that was asked. share: how many clubs have the same name."""
     from find import STATE, core, flat
     name, town, st = x[:3]; full = flat(name); me = flat(core(name)); H = [q.lower().strip('/') for q in x[6:9] if q]; u = U.urlsplit(a); host = (u.hostname or '').replace('www.', '')
@@ -123,6 +127,8 @@ def belongs(x, a, p, h, c, taken, share):
     place = flat(re.sub(r'\b' + re.escape(town) + r'\b', '', core(name), flags=re.I)); own = len(place) > 3 and place not in flat(STATE.get(st, st)); moved = flat(host.rsplit('.', 1)[0]) != flat(h.rsplit('.', 1)[0])
     names = full in flat(L) or own and len(me) > 5 and me in flat(L)   # Buffalo Run Club is not Buffalo Runners.
     if moved and not linked and not (own and any(len(w) > 3 and w in flat(host) for w in core(name).split() if w not in town.lower())): return False
+    if any(w in a for w in WRONG) or GOODS.search(host) and not GOODS.search(name.lower()): return False
+    if strict and not linked and not (full in flat(L) and run > 4): return False   # From a long list of addresses more by chance is alike.
     return run > 2 and bool(linked or names and (inT or inS and share.get(full, 1) == 1))
 
 
@@ -184,7 +190,7 @@ def matched(C, found, c, A):
     n = 0
     for q, (x, L) in Z.items():
         for h in L:
-            if h in page and belongs(x, page[h][0].split('?')[0].rstrip('/'), page[h][1], h, c, taken, share):
+            if h in page and belongs(x, page[h][0].split('?')[0].rstrip('/'), page[h][1], h, c, taken, share, True):
                 a = page[h][0].split('?')[0].rstrip('/'); web[q] = {**web.get(q, {}), 'w': a, 'on': str(c.TODAY)}; taken.add(re.sub(r'^https?://(?:www\.)?', '', a.lower())); n += 1; break
     print(len(todo), 'clubs without a website held against', len(A), 'addresses,', len(hosts), 'pages asked,', len(page), 'read,', n, 'websites found')
 
@@ -231,6 +237,7 @@ def lookup(C, found, c):
         if HEARD[0]: matched(C, found, c, HEARD[0]); found['graph'] = HEARD[1] + ' 1'
     except Exception as e: print('The question at the names stopped:', repr(e)[:160])
     web = found.setdefault('web', {}); k = lambda x: c.key(x[2], x[0]); live = {k(x) for x in C}; old = str(c.TODAY - D.timedelta(182))
+    for q in [q for q, v in web.items() if any(w in (v.get('w') or '') for w in WRONG)]: del web[q]
     for q in [q for q, v in web.items() if q not in live or not v.get('w') and v['on'] < old]: del web[q]
     keys = [[f, os.environ.get(n, '').strip(), n] for n, f in (('EXA_KEY', exa), ('TAVILY_KEY', tavily), ('BRAVE_KEY', brave))]; keys = [x for x in keys if x[1]]
     # Without any key: Tavily answers a few questions without an account, for light use. So only 50 each night, one after the other, and no more once it says stop.

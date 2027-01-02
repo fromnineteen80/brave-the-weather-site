@@ -215,7 +215,7 @@ def roam(h, c, W):
         try: text += ' ' + ' '.join(c.visible(c.get(v)[1]))
         except Exception: pass
     why = judge(n, text + ' Membership Levels', c.TODAY.year)
-    if why and not (why in ('no word of running together', 'nothing to join') and re.search(r'run(?:ning)? (?:club|group|crew)', n, re.I)) or not re.search(r'group runs?|weekly|club runs?|social runs?|fun runs?|\bwe (?:run|meet)\b|all (?:paces|levels|abilities)|every pace|members?(?:hip)?\b|join (?:us|the club|our)|meet (?:at|up|every)', text, re.I): return None
+    if why and not (why in ('no word of running together', 'nothing to join') and re.search(r'run(?:ning)? (?:club|group|crew)', n, re.I)) or re.search(r'youth|ages \d+ ?(?:-|to) ?1\d|middle school|high school|charter|errand|food rescue|parkrun|county council|\+44|\+61|\.co\.uk|\.au\b|postcode', text, re.I) and not re.search(r'group runs?|\ball (?:paces|levels)', text, re.I) or re.search(r'\+44|\+61|\.co\.uk|\.com\.au|parkrun|postcode|England Athletics|Athletics Australia', text) or not re.search(r'group runs?|weekly|club runs?|social runs?|fun runs?|\bwe (?:run|meet)\b|all (?:paces|levels|abilities)|every pace|members?(?:hip)?\b|join (?:us|the club|our)|meet (?:at|up|every)', text, re.I): return None
     if re.search(r'£|\bUK\b|England|Scotland|Ireland|Australia|Canada|Ontario|\bKent\b.*\d(?:st|nd|rd|th) |€|\bkm\b.*\bkm\b.*\bkm\b', text) and not re.search(r'\b[A-Z]{2} \d{5}\b', text): return None
     say = text + ' ' + html.unescape(' '.join(N))
     for m in re.finditer(r"\b([A-Z][A-Za-z.'’]+(?: [A-Z][A-Za-z.'’]+){0,2}),? ([A-Z]{2}|" + '|'.join(STATE.values()) + r")\b", say):
@@ -232,10 +232,11 @@ def roam(h, c, W):
                 if p and not P: P[p, st] = 1
     if not P:   # Charlottesville is in one state only.
         w = re.findall(r"[A-Za-z.'’]+", n)
-        for j in (3, 2, 1):
+        for j in (3, 2, 1) if re.search(r'\b\d{3}[-.) ]{1,2}\d{3}[-. ]\d{4}\b|\bUSA?\b|RRCA|USATF', text) else ():
             for k in range(len(w) - j + 1):
                 q = flat(''.join(w[k:k + j])).replace('saint', 'st'); X = [(W.town[q, st], st) for st in STATE if (q, st) in W.town] if len(q) > 6 else []
                 if len(X) == 1 and not P: P[X[0]] = 1
+    P = {q: v for q, v in P.items() if q[0][0] not in ('Western', 'Eastern', 'Northern', 'Southern', 'Central', 'Mexico', 'Startup', 'Prairie', 'Union', 'Downtown')}
     if not P: return None
     (p, st), _ = max(P.items(), key=lambda q: q[1]); S = c.nets(t, n, host1)
     return [n, p[0], st, p[3], a.split('?')[0].rstrip('/'), '', S.get('i', ''), S.get('f', ''), S.get('s', ''), S.get('x', ''), p[1], p[2], p[4], '']

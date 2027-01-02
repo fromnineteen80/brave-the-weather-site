@@ -1,5 +1,5 @@
 # The stores of Fleet Feet and the page with their runs. A club on the page: key|address. One that was not there: name|town|state|address. stores.py looks at a part of them each night.
-AL/fleetfeethsvmadrunningclub|https://www.fleetfeet.com/s/huntsville/fleet-feet-running-club-huntsville
+AL/fleetfeethsvmadrunningclub|https://www.fleetfeet.com/s/huntsville
 CA/fleetfeetdavisruncrew|https://www.fleetfeet.com/s/sacramento
 CA/fleetfeetelkgroveruncrew|https://www.fleetfeet.com/s/sacramento
 CA/fleetfeetsacramentoruncrew|https://www.fleetfeet.com/s/sacramento

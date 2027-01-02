@@ -68,3 +68,45 @@ tricountyruckclub | ruck and walk only, no running
 trifitxt | coaching business
 usara | national adventure racing association
 wcesrunningclub | elementary school program
+bidwellrunclub | There already, in Chico
+cincinnatustrackclub | Wrong town
+elitestriderstrackclub | Youth
+mustangelitetrackclub | Youth
+fiftystatesstriders | Wrong town
+forerunnerstrackclub | Youth
+foxriverrunners | Boats
+errandrunnersfultonmissouri | Errands
+holcombeharriers | England
+illinoistrackclub | Youth
+macedonrangesrunningclub | Australia
+milburnharriers | Scotland
+mudrunclub | Races
+pureathleticsnationaltrackclub | Professionals
+naxosrunclub | Greece
+newmexicorailrunners | Not sure
+peckhampacers | England
+prairieruncrew | Wrong town
+reefrunnersportfishingcharters | Fishing
+richmondrunclub | Not sure which Richmond
+therunnersholidaygala | A party
+insiderunnersroadtoglory | No club
+runnerssoul | A store
+smhsrunners | High school
+stagrunclub | Campground
+suncruiserrunclub | A brand
+therunnersroost | Wrong town
+startuprunclub | Wrong town
+roadrunnerretro | Cars
+valleyhillrunners | Wrong town
+vancouverfoodrunners | Food
+yellowstonerunningclub | There already, in Montana
+chariotsoffiretrackclub | Youth
+brisbaneroadrunnersclubbrrcwestend | Australia
+broseleyjoggers | England
+momentumtrackclub | Youth
+blazetrackclub | Youth
+cochranecaresrunningclub | Canada
+anteloperunningclub | Not sure of the town
+avocadorunners | Not sure of the town
+statesrunclub | Not sure of the town
+frontrunnersbuffalo | Wrong town
