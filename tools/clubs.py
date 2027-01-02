@@ -471,6 +471,15 @@ def main():
         try:
             with F.ThreadPoolExecutor(12) as P: C = C + find.new(C, found, [[*l, at[k]] for k, v in state.items() if k in at for l in v.get('k') or []], sys.modules[__name__], P)
         except Exception as e: print('The search for new clubs stopped:', repr(e)[:200]); C = C + list(found.get('rows', {}).values())
+        # Fleet Feet has one site with a page for each store. Once a week each of them is asked about its runs.
+        if found.get('stores_on', '') <= str(TODAY - D.timedelta(7)):
+            try:
+                import stores; web, more = stores.clubs(C, sys.modules[__name__]); W = find.World(); have = {key(c[2], c[0]) for c in C}; found['stores_on'] = str(TODAY)
+                for k, u in web.items(): found.setdefault('web', {})[k] = {**found.get('web', {}).get(k, {}), 'w': u, 'on': str(TODAY)}
+                for n, town, st, u in more:
+                    a = W.at(town, st); k = key(st, n)
+                    if a and k not in have: have.add(k); found['rows'][k] = [n, a[0], st, a[3], u, '', '', '', '', '', a[1], a[2], a[4], '']; C.append(found['rows'][k])
+            except Exception as e: print('The stores did not answer:', repr(e)[:200])
         try: import search; search.lookup(C, found, sys.modules[__name__])
         except Exception as e: print('The lookup of websites stopped:', repr(e)[:200])
         json.dump(found, open(os.path.join(OUT, 'found.json'), 'w'), separators=(',', ':'), ensure_ascii=False)

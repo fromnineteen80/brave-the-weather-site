@@ -2,7 +2,7 @@ name: Run clubs
 on:
   schedule: [{ cron: "1 5 * * *" }, { cron: "1 6 * * *" }, { cron: "31 7 * * *" }, { cron: "31 9 * * *" }]
   workflow_dispatch:
-  push: { branches: [main], paths: [run-clubs.html, tools/clubs.py, tools/reader.py, tools/find.py, tools/search.py, tools/feeds.txt, tools/not-clubs.txt, tools/run-clubs-yes.txt, tools/clean.py, .github/workflows/clubs.yml] }
+  push: { branches: [main], paths: [run-clubs.html, tools/clubs.py, tools/reader.py, tools/find.py, tools/search.py, tools/stores.py, tools/feeds.txt, tools/not-clubs.txt, tools/run-clubs-yes.txt, tools/clean.py, .github/workflows/clubs.yml] }
 permissions: { contents: write, actions: write }
 concurrency: clubs
 jobs:

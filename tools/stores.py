@@ -3,7 +3,7 @@ Their site allows programs to read it. What is taken is the day, the hour, the n
 import concurrent.futures as F, datetime as D, html, json, re, time, urllib.request as Q, zlib
 
 BASE = 'https://www.fleetfeet.com'; HEAD = {'User-Agent': 'BraveTheWeather/1.0 (+https://bravetheweather.com)'}
-NOT = re.compile(r'triathlon|duathlon|\btri\b|aquathlon|swim|cycling|bike|percussion camp|application|training|clinic|information session|demo run|packet pick|volunteer|canceled|cancelled|seminar|ironman|70\.3|american bottoms|expo\b|workshop|trunk show', re.I)
+NOT = re.compile(r'triathlon|duathlon|\btri\b|aquathlon|swim|cycling|bike|percussion camp|application|training|clinic|information session|demo run|packet pick|volunteer|canceled|cancelled|seminar|ironman|70\.3|american bottoms|expo\b|workshop|trunk show|massage|printing|birthday|virtual|newbies night|plunge|yoga', re.I)
 PAGES = ('races', 'races-2', 'localraces', 'local-races', 'racecalendar', 'race-calendar')
 TZ = {'E': 'America/New_York', 'C': 'America/Chicago', 'M': 'America/Denver', 'Z': 'America/Phoenix', 'P': 'America/Los_Angeles', 'A': 'America/Anchorage', 'D': 'America/Adak', 'H': 'Pacific/Honolulu'}
 MON = {m: i + 1 for i, m in enumerate('january february march april may june july august september october november december'.split())}
@@ -56,7 +56,7 @@ def rows(have, R):
         if not n or not today <= d <= far or NOT.search(n + ' ' + dist): continue
         x = cities.get((city.lower().replace('saint ', 'st. ').replace('ft. ', 'fort '), st)) or cities.get((home.lower().replace('saint ', 'st. '), st))
         if not x: continue
-        lat, lon = float(x[1]), float(x[2]); A, full = words(n), re.sub(r'\W', '', n.lower()); k = (d, full[:14], st)
+        lat, lon = float(x[1]), float(x[2]); A, full = words(n), re.sub(r'\W', '', n.lower()); k = (d, full[:10], st)
         if k in seen: continue
         seen.add(k); day = D.date.fromisoformat(d); twin = False
         for z in range(-1, 2):
@@ -71,8 +71,40 @@ def rows(have, R):
             q = re.sub('marthon', 'marathon', q, flags=re.I); km = R.kilo(q, ''); w = R.label(km, q, '') if km else ''
             if w: ev.setdefault(w, [w, hour, round(km, 2), None, '', ''])
         ev = sorted(ev.values(), key=lambda e: -e[2]) or [['Race', hour, 0, None, '', '']]
+        if not ev[0][2] and not re.search(r'\brun|race|marathon|\d ?k\b|mile|ultra|hour|dash|chase|trot|gallop|hundred|relay|100|250', n, re.I): continue   # A party at the store is no race.
         url = re.sub(r'[?&](?:fbclid|utm_\w+|srsltid)=[^&#]*', '', url); url = url if re.match(r'https?://[\w-]+(\.[\w-]+)+(/\S*)?$', url) and len(url) < 250 and not re.search(r'facebook\.com/?$|runsignup\.com/?$', url) else BASE + page
         own = '' if 'fleetfeet.com' in url or 'runsignup.com' in url else url; tail = [0, 0, own, '', {'t': 1}] if re.search(r'\btrail|mountain|canyon|ultra', n, re.I) or any(e[2] > 43 for e in ev) and not re.search(r'\broad\b', n, re.I) else [0, 0, own]
         while tail and not tail[-1]: tail.pop()
         o.append([900000000 + zlib.crc32((d + full + st).encode()) % 90000000, d, n, x[0][:-4], st, (x[3].split() or [''])[0].split('-')[0], street[:70], lat, lon, zone.get(int(x[5]), '') or 'America/Chicago', url.replace('https://runsignup.com', ''), 0, ev, x[4], int(x[5]), *tail])
     print(len(L), 'races on the pages of the stores,', len(seen), 'to come,', len(o), 'that RunSignup does not have'); return o
+
+
+RUNS = re.compile(r'(?:group|fun|social|weekly|pub|community|store|free|our|local|track|morning|evening)-?runs?\b|run-?clubs?|running-?(?:clubs?|groups?)|run-?groups?|weeklyruns|run-?with-?us|(?:mon|tues|wednes|thurs|fri|satur|sun)day-?(?:night|morning)?-?(?:run|track)|/track$', re.I)
+SKIP = re.compile(r'example|girls-on|workplace|medical|brands|career|waiver|mentor|injur|hours|submit|where-to-run|spots|question|check-in|form$|marathon|5k|10k|half|program|races/|instagram|resources/|blog|jolly|holiday|local-run|runclubs$(?<!/runclubs)|free-thirsty-x', re.I)
+
+
+def clubs(C, c):
+    """The runs of each store: ({key of a club on the page: its page}, [[name, town, state, page]] of stores that are not there). C: the clubs of the page, c: clubs.py"""
+    t = get('/locations'); S = {}
+    for m in re.finditer(r'<div class="location"\s+data-lat="[-\d.]+" data-lng="[-\d.]+">(.*?)</p>', t, re.S):
+        a = re.search(r'href="(?:https?://www\.fleetfeet\.com)?/s/([\w-]+)', m[1]); b = re.search(r'([A-Z][\w .\'’-]+),\s*([A-Z]{2})\s+\d{5}', re.sub(r'<br>', '\n', m[1]))
+        if a and b: S.setdefault(a[1], []).append((b[1].strip(), b[2]))
+    def links(s, t): return {re.sub(r'^https?://www\.fleetfeet\.com', '', html.unescape(x)).split('?')[0].split('#')[0].rstrip('/') for x in re.findall(r'href="((?:https://www\.fleetfeet\.com)?/s/' + re.escape(s) + r'/[^"]+)"', t)}
+    def look(s):
+        h = get('/s/' + s); L = links(s, h); more = [x for x in L if re.search(r'/(?:training|community|events|run-with-us|calendar)(?:-\d)?$', x)][:3]
+        for u in more: L |= links(s, get(u))
+        R = sorted((x for x in L if RUNS.search(x) and not SKIP.search(x)), key=lambda x: (not re.search(r'group-?runs|weekly|run-?club|running-?club|social-?runs?$|fun-?runs$', x, re.I), x.count('/'), len(x)))
+        name = plain((re.search(r'<title[^>]*>(.*?)</title>', h, re.S) or [0, ''])[1]); name = re.search(r'Fleet Feet [\w .&\'’-]+', name); return s, (re.sub(r' (?:Locally Owned|I Running|Running Shoes|Run(?:ning)? Store).*$', '', name[0]).replace('Spingfield', 'Springfield').strip() if name else ''), R[:4]
+    with F.ThreadPoolExecutor(3) as P: T = list(P.map(look, S))
+    web, new = {}, []; mine = [x for x in C if re.search(r'fleet ?feet', x[0], re.I)]
+    for s, name, R in T:
+        flat = lambda q: re.sub(r'[^a-z]', '', q.lower().replace('saint', 'st')); towns = {(flat(a), b) for a, b in S[s]}; known = [x for x in mine if x[2] in {b for _, b in towns} and ((flat(x[1]), x[2]) in towns or flat(s) in flat(x[0]) or len(name) > 14 and flat(name) in flat(x[0]))] + [x for x in C if x[4] and re.search(r'fleetfeet\.com/s/' + re.escape(s) + r'(?:/|$)', x[4])]
+        good = ''
+        for u in R:
+            try: r = c.one(name or 'Fleet Feet ' + s, BASE + u, None, S[s][0][1], False)
+            except Exception: r = None
+            if r and r.get('r'): good = BASE + u; break
+        for x in known:
+            if not x[4]: web[c.key(x[2], x[0])] = (good if sum(not y[4] for y in known) == 1 else '') or BASE + (R[0] if R and sum(not y[4] for y in known) == 1 else '/s/' + s)
+        if good and not known: a = next((q for q in S[s] if flat(q[0]) == flat(s)), S[s][0]); new.append([name if len(name) > 11 else 'Fleet Feet ' + a[0], *a, good])
+    print(len(S), 'stores of Fleet Feet,', len(web), 'of their clubs got a page,', len(new), 'with runs that were not there'); return web, new
