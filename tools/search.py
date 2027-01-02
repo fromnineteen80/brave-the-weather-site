@@ -111,9 +111,54 @@ def fits(x, X, c, taken):
     return o
 
 
+def direct(C, found, c):
+    """The websites of clubs that have none on the page, without any search service: most clubs have an address made of their name or of their handle.
+    Each address is only a question. It counts when the page there can be read, and links to the platform of the club that we know, or names the club and its town or state and is about running."""
+    import concurrent.futures as F, socket
+    from find import STATE, core, flat
+    web = found.setdefault('web', {}); tried = found.setdefault('tried', {}); k = lambda x: c.key(x[2], x[0]); old = str(c.TODAY - D.timedelta(182))
+    todo = [x for x in C if not x[4] and not web.get(k(x), {}).get('w') and tried.get(k(x), '') < old]
+    if not todo: return
+    taken = {re.sub(r'^https?://(?:www\.)?|/$', '', x[4].lower()) for x in C if x[4]}; share = {}
+    for x in C: share[flat(x[0])] = share.get(flat(x[0]), 0) + 1
+    def asks(x):
+        full = flat(re.sub(r'^the |,? inc\.?$|\(.*?\)', '', x[0], flags=re.I)); me = flat(core(x[0])); H = [flat(h.split('/')[-1]) for h in x[6:9] if h and not h.isdigit()]
+        o = [full, *H] + ([me + e for e in ('runclub', 'runningclub', 'runners', 'running')] if len(me) > 4 else []); o = [n for n in dict.fromkeys(o) if 5 < len(n) < 50 and not n.isdigit()][:7]
+        return [n + t for n in o for t in ('.com', '.org')] + [n + '.run' for n in o[:2]]
+    def go(x):
+        name, town, st = x[:3]; full = flat(name); me = flat(core(name)); H = [h.lower().strip('/') for h in x[6:9] if h]
+        for h in asks(x):
+            try: socket.getaddrinfo(h, 443, type=socket.SOCK_STREAM)
+            except OSError: continue
+            try:
+                u = 'https://' + h
+                if not c.may(u): continue
+                a, p = c.get(u)
+            except Exception: continue
+            a = a.split('?')[0].rstrip('/'); host = (U.urlsplit(a).hostname or '').replace('www.', '')
+            if c.CLOSED.search(host) or re.sub(r'^https?://(?:www\.)?', '', a.lower()) in taken: continue
+            L = ' '.join(c.visible(p)); low = p.lower(); run = len(re.findall(r'\b(?:run(?:s|ning|ners?)?|miles?|pace)\b', L, re.I))
+            if re.search(r'domain (?:is|may be|name) ?(?:for sale|available)|buy this domain|parked free|hugedomains|sedo|dan\.com|godaddy.{0,40}parked', low): continue
+            linked = any(re.search(r'(?:facebook|instagram|strava)\.com/(?:clubs/|groups/)?' + re.escape(q.split('/')[-1]) + r'["\'/?]', low) for q in H)
+            inT = re.search(r'\b' + re.escape(town) + r'\b', L, re.I); inS = re.search(r'\b(?:' + st + '|' + re.escape(STATE.get(st, st)) + r')\b', L)
+            place = flat(re.sub(r'\b' + re.escape(town) + r'\b', '', core(name), flags=re.I)); own = len(place) > 3 and place not in flat(STATE.get(st, st)); moved = flat(host.rsplit('.', 1)[0]) != flat(h.rsplit('.', 1)[0])
+            names = full in flat(L) or own and len(me) > 5 and me in flat(L)   # Buffalo Run Club is not Buffalo Runners.
+            if moved and not linked and not (own and any(len(w) > 3 and w in flat(host) for w in core(name).split() if w not in town.lower())): continue
+            if run > 2 and (linked or names and (inT or inS and share[full] == 1)): return x, a
+        return x, None
+    with F.ThreadPoolExecutor(48) as P: R = list(P.map(go, todo))
+    n = 0
+    for x, a in R:
+        tried[k(x)] = str(c.TODAY); key = a and re.sub(r'^https?://(?:www\.)?', '', a.lower())
+        if a and key not in taken: taken.add(key); web[k(x)] = {**web.get(k(x), {}), 'w': a, 'on': str(c.TODAY)}; n += 1
+    print(len(todo), 'clubs asked at the address of their name,', n, 'websites found')
+
+
 def lookup(C, found, c):
     """The websites and platforms of clubs on the page that have no website. found['web'] keeps them: {key: {'w': ..., 'on': day}}. What was not there is asked again after half a year."""
     import concurrent.futures as F
+    try: direct(C, found, c)
+    except Exception as e: print('The question at the names stopped:', repr(e)[:160])
     web = found.setdefault('web', {}); k = lambda x: c.key(x[2], x[0]); live = {k(x) for x in C}; old = str(c.TODAY - D.timedelta(182))
     for q in [q for q, v in web.items() if q not in live or not v.get('w') and v['on'] < old]: del web[q]
     keys = [[f, os.environ.get(n, '').strip(), n] for n, f in (('EXA_KEY', exa), ('TAVILY_KEY', tavily), ('BRAVE_KEY', brave))]; keys = [x for x in keys if x[1]]

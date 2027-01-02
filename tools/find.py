@@ -199,7 +199,7 @@ def new(C, found, links, c, pool, most=2000):
     """Adds to found["rows"] what is not known yet. C: the rows of the page. links: [[words, address, [lat, lon]]] from the last sweep.
     What was no club is asked again after two months."""
     import datetime as D
-    if found.get('v') != 3: old1 = {k: found[k] for k in ('asked', 'asked_on', 'web', 'used') if k in found}; found.clear(); found.update(old1, v=3)   # The rules changed: all are looked at again.
+    if found.get('v') != 3: old1 = {k: found[k] for k in ('asked', 'asked_on', 'web', 'used', 'tried') if k in found}; found.clear(); found.update(old1, v=3)   # The rules changed: all are looked at again.
     BLOCK = {l.split('|')[0].strip() for l in open(os.path.join(HERE, 'not-clubs.txt'), encoding='utf8') if l.strip() and l[0] != '#'}
     W = World(); rows = found.setdefault('rows', {}); no = found.setdefault('no', {}); old = str(c.TODAY - D.timedelta(60)); no = found['no'] = {k: d for k, d in no.items() if d > old}
     near = lambda a, b: 69.1 * math.hypot(a[0] - b[0], (a[1] - b[1]) * math.cos(a[0] * math.pi / 180)); site = lambda u: re.sub(r'^https?://(?:www\.)?|/$|/info$', '', u.lower())
