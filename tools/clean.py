@@ -6,6 +6,20 @@ import collections, datetime as D, json, os, re, sys, urllib.parse as U
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); TODAY = str(D.date.today())
 DONE, LOOK = collections.Counter(), []
 RACE = re.compile(r'\b(race|marathon|half|\d+k|challenge|party|social|festival|new year|resolution|training|program)\b', re.I)
+# A line that is no name of an event: it stops in the middle of a sentence, it is the run of every week, a list of results, or it tells about the club.
+CUT = re.compile(r"\b(?:on|for|through|thru|until|till|from|with|the|at|of|to|in|and|or|a|an|by|our|is|are|was|will|be|this|that|as|(?-i:starts|begins))$", re.I)
+HELD = re.compile(r"[,:]?\s+(?:will (?:be held|take place|be run)|takes place|is (?:being )?held)\b.*$", re.I)
+TAIL = re.compile(r"\s+(?:(?:begins|starts|kicks off|returns|is|are|will (?:start|begin|be))\s*)?(?:on|at)?$", re.I)
+EVENT = re.compile(r"\b(?:race|marathon|half|\d+(?:\.\d)?\s?k|\d+[- ]?mile(?:r|s)?|relay|ultra|triathlon|challenge|party|festival|banquet|ceremony|meeting|picnic|clinic|classic|series|training|program|session|(?:fun|trail|group|long|pub|beer|social|shakeout) runs?|run/walk)\b", re.I)
+WEEKLY = re.compile(r'\bevery (?:mon|tues|wednes|thurs|fri|satur|sun)day\b|^weekly\b', re.I)
+TOLD = re.compile(r"\b(?:will|are|is|was|were|has|have|had|we|we[’']re|you|your|it|it[’']s|can|must|should|they|there)\b|(?-i:\bI\b(?![’']))", re.I)
+OPENS = re.compile(r"^(?:each|that|these|those|since|but|or|also|be sure|help us|following|for more|an optional|they|there|because|while|although|then|at)\b", re.I)
+LISTED = re.compile(r'https?:|www\.|\b\d{1,2}:\d\d:\d\d\b|(?:\b\d+(?:\.\d)?\s?(?:m|k|mi)\b.*){5}', re.I)
+NOISE = re.compile(r"^(?:see (?:the|dates|all|more|our|details|below|above)|more (?:info|information|details)|registration|talk|some|all\s+(?:\w+\s+)?(?:races|events|results|runs|dates|programs|photos)$|we (?:encourage|will|are|have|hope|invite|look|meet|can|need))\b|\b(?:photos?|results|gallery|newsletter|meeting minutes|recap|archives?)\b|\b(?:ran|finished|placed|congratulations|congrats)\b|\b1-2-3\b|\b\d(?:st|nd|rd|th) place\b|\bat (?:[\w-]+ )?pace\b|\ball paces\b|\d+m? recovery\b|\b(?:facebook|instagram|offer|discount|coupon)\b|^(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\.? \d{1,2}$|^\d+(?:\.\d+)? miles?$", re.I)
+DATED = re.compile(r"^(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*)?(?:19|20)\d\d(?:\s+dates)?$", re.I)
+SPOT = re.compile(r"\b(?:park|trailhead|brewery|brewing(?: co(?:mpany)?)?|taproom|high school|parking lot|pavilion|shelter)$", re.I)
+DIST = re.compile(r"\b(?:\d+(?:\.\d+)?\s?(?:k|m|mi|miles?|milers?)|half|marathon|ultra)\b", re.I)
+stale = lambda s: any(int(y) <= int(TODAY[:4]) - 2 for y in re.findall(r'\b(?:19|20)\d\d\b', s))
 mins = lambda t: int(t[:2]) * 60 + int(t[3:])
 plain = lambda s: re.sub(r'[^a-z0-9]', '', s.lower())
 # A name without the words that half of all clubs have.
@@ -49,7 +63,12 @@ def events(L, R):
     for day, t, name, p, url in sorted(L):
         try: d = D.date.fromisoformat(day)
         except ValueError: continue
-        name = re.sub(r'^(?:sign up|register|join us) (?:for|at) (?:the |our )?', '', name, flags=re.I); name = name[:1].upper() + name[1:]
+        name = re.sub(r'^(?:sign up|register|join us) (?:for|at) (?:the |our )?', '', name.replace('\u200b', '').strip(), flags=re.I); short = HELD.sub('', name)
+        name = (short if len(short) >= 8 else name).rstrip(' .,:;!-–—'); short = TAIL.sub('', name)
+        if short != name and len(short) >= 8 and EVENT.search(short) and not TOLD.search(short) and not CUT.search(short): name = short
+        name = re.sub(r'^(?:all day\s+|home\s*[»>]\s*(?:events\s*[»>]\s*)?)', '', name, flags=re.I); name = name[:1].upper() + name[1:]
+        if CUT.search(name) or WEEKLY.search(name) or LISTED.search(name) or OPENS.search(name) or (len(name.split()) >= 9 and TOLD.search(name)): DONE['lines that are no event'] += 1; continue
+        if NOISE.search(name) or DATED.search(name) or stale(name) or len(name.split()) < 2 or len(DIST.findall(name)) >= 6 or (SPOT.search(name) and not EVENT.search(name) and not re.search(r'\brun\b', name, re.I)): DONE['lines that are no event'] += 1; continue
         if re.search(r'^(?:price|cost|if|when|click|please|note|deadline|from|view|read more|see (?:dates|all|more|our)|here|calendar|results|starting at|learn|check|visit|follow|join|contact|buy|shop)\b|\$\d|→|\bhere$|garmin|points will', name, re.I) or len(name) < 4: DONE['lines that are no event'] += 1; continue
         k = (day, plain(name)[:24])
         if day < TODAY or k in seen: DONE['events that are over or double'] += 1; continue

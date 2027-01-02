@@ -280,7 +280,10 @@ BEFORE = re.compile(r"\b(?:must be an? (?:\w+ ){0,2}member to (?:run|join|attend
 
 def how(t):
     """Said both, such as a waiver before the first run at a club that is open to all, it is the stricter one."""
-    a, b = bool(UP.search(t)), bool(BEFORE.search(t)); return 'first' if b else 'up' if a else ''
+    a, b = bool(UP.search(t)), bool(BEFORE.search(t))
+    # No registration necessary, in these words, is the answer, also when a waiver is asked for before the first run. Only members is not.
+    plain = re.search(r"\bno (?:membership|registration|sign.?ups?|rsvp)(?:,? (?:or|no) \w+)*(?: is| are)? (?:required|needed|necessary)", t, re.I) and not re.search(r"must be an? (?:\w+ ){0,2}member|membership is required|members.only", t, re.I)
+    return 'up' if plain else 'first' if b else 'up' if a else ''
 
 
 ROLE = re.compile(r'^(?:info|contact(?:us)?|hello|hi|hey|runs?|running|run(?:ning)?club|club|admin|membership|members?|join|president|secretary|board|team|general|mail|e?mail|office|support|events?|community|social|races?|coach(?:es)?|training|customerservice|store|shop)\d*$', re.I)
@@ -477,7 +480,7 @@ def one(name, url, was, st='', alone=True, again=False):
     if not R and not re.search(r'no (?:weekly|regular|group) (?:runs?|events?)', ' '.join(said), re.I) and (miss or sure >= str(TODAY - D.timedelta(14))): R = kept.get('r', [])
     # A day stands without an hour only where no run with an hour stands on it. A page that did not answer keeps what was known.
     dp = [[d, v[0], v[1]] for d, v in sorted(DP.items()) if not any(x[0] == d for x in R)] or (kept.get('dp', []) if miss else [])
-    return {'k': others(raw, at) or kept.get('k', []), 'whole': (str(TODAY) if not miss else '') if deep else kept.get('whole', ''), 'd': str(best[0]) if best[0] else '', 'w': best[1], 'm': mark, 'n': n, 's': seen, 'e': coming(E, ours, st), 'r': R, 'dp': dp, 'sure': sure, 't': len(W), 'a': kept.get('a') or (address(' '.join(raw), name, host) if mine and alone else ''), 'p': {**(nets(t, name, host) if mine and alone else {}), **kept.get('p', {})}, 'j': kept.get('j') or join, 'h': kept.get('h') or (how(' '.join(said)) if mine else ''), 'u': at}
+    return {'k': others(raw, at) or kept.get('k', []), 'whole': (str(TODAY) if not miss else '') if deep else kept.get('whole', ''), 'd': str(best[0]) if best[0] else '', 'w': best[1], 'm': mark, 'n': n, 's': seen, 'e': coming(E, ours, st), 'r': R, 'dp': dp, 'sure': sure, 't': len(W), 'a': kept.get('a') or (address(' '.join(raw), name, host) if mine and alone else ''), 'p': {**(nets(t, name, host) if mine and alone else {}), **kept.get('p', {})}, 'j': kept.get('j') or join, 'h': (how(' '.join(said)) if mine and deep and not miss else '') or kept.get('h') or (how(' '.join(said)) if mine else ''), 'u': at}
 
 
 def shared(L, names):
