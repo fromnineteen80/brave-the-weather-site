@@ -1,0 +1,5 @@
+# Websites of clubs on the list that are not the club's any more, looked at by hand: sold, taken over, or another business by the same name.
+# The sweep does not read them and the page does not link them. A site that is for sale or full of bets is found by the sweep itself.
+motorcitystriders.com
+bethanybeachrunners.com
+werunwilkes.com

@@ -5,7 +5,7 @@ import collections, datetime as D, json, os, re, sys, urllib.parse as U
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); TODAY = str(D.date.today())
 DONE, LOOK = collections.Counter(), []
-RACE = re.compile(r'\b(race|marathon|half|\d+k|challenge|party|social|festival|new year|resolution)\b', re.I)
+RACE = re.compile(r'\b(race|marathon|half|\d+k|challenge|party|social|festival|new year|resolution|training|program)\b', re.I)
 mins = lambda t: int(t[:2]) * 60 + int(t[3:])
 plain = lambda s: re.sub(r'[^a-z0-9]', '', s.lower())
 # A name without the words that half of all clubs have.
@@ -19,7 +19,7 @@ def page():
 def place(p):
     """A meeting place, or nothing when it is a label, half a sentence or the name of a person."""
     from clubs import LABEL, NOTHING, person
-    q = re.sub(r'\s+', ' ', LABEL.sub('', p or '')).strip(' ,.:;-–—·|'); q = '' if not 3 <= len(q) <= 60 or NOTHING.search(q) or person(q) or re.search(r'https?:|@|\b\d{3}[-. ]\d{4}\b', q) else q
+    q = re.sub(r'\s+', ' ', LABEL.sub('', p or '')).strip(' ,.:;-–—·|'); q = '' if not 3 <= len(q) <= 60 or NOTHING.search(q) or person(q) or re.search(r'https?:|@|\b\d{3}[-. ]\d{4}\b', q) or re.fullmatch(r'(?i)var(?:ies|ious|y)|tbd|tba|location varies', q) else q
     DONE['places made right or taken out'] += q != (p or ''); return q
 
 
@@ -32,6 +32,15 @@ def runs(L):
         if near: near[2] = near[2] or p; DONE['runs that stood there twice'] += 1
         else: o.append([d, t, p])
     return o if len(o) <= 12 else []
+
+
+def daysof(L, R):
+    """The days on which a club runs without saying the hour: each once, and not where a run with its hour stands."""
+    o = {}
+    for x in L:
+        if not (isinstance(x, list) and len(x) == 3 and isinstance(x[0], int) and 0 <= x[0] <= 6 and x[1] in ('', 'morning', 'afternoon', 'evening')) or any(r[0] == x[0] for r in R): DONE['days without an hour that are wrong or have their hour'] += 1; continue
+        o.setdefault(x[0], [x[0], x[1], place(x[2])])
+    return sorted(o.values()) if len(o) <= 5 else []
 
 
 def events(L, R):
@@ -56,12 +65,13 @@ def events(L, R):
 def clubs(folder, old):
     from clubs import key, private
     f = os.path.join(folder, 'seen.json'); X = json.load(open(f, encoding='utf8')); P = page(); C = {key(c[2], c[0]): c for c in P['clubs'] + X.get('new', [])}
-    for part in ('clubs', 'events', 'runs', 'join', 'mail', 'social', 'how'):
+    for part in ('clubs', 'events', 'runs', 'days', 'join', 'mail', 'social', 'how'):
         L = X.setdefault(part, {}); gone = [k for k in L if k not in C]; DONE['entries of clubs that are no longer there'] += len(gone); [L.pop(k) for k in gone]
     for k in list(X['runs']):
         X['runs'][k] = runs(X['runs'][k]); town = plain(C[k][1])
         for x in X['runs'][k]:
             if plain(x[2]) in (town, town + C[k][2].lower()): x[2] = ''   # The town alone is no meeting place.
+    for k in list(X['days']): X['days'][k] = daysof(X['days'][k], X['runs'].get(k, []))
     for k in list(X['events']): X['events'][k] = events(X['events'][k], X['runs'].get(k, []))
     # An address or a page that the sweep found for several clubs belongs to a chain, and not to one of them.
     many = collections.Counter(X['mail'].values()); H = collections.Counter((n, h.lower()) for s in X['social'].values() for n, h in s.items())
@@ -74,7 +84,7 @@ def clubs(folder, old):
         for n in [n for n, h in s.items() if H[n, h.lower()] > 1]: del s[n]; DONE['platform links of several clubs'] += 1
     for k, u in list(X['join'].items()):
         if not u.startswith('http') or u.rstrip('/') == C[k][4].rstrip('/'): del X['join'][k]; DONE['join links that only repeat the website'] += 1
-    for part in ('runs', 'events', 'social'): X[part] = {k: v for k, v in X[part].items() if v}
+    for part in ('runs', 'days', 'events', 'social'): X[part] = {k: v for k, v in X[part].items() if v}
     # The same club twice: the same name but for the common words, in the same metro, with the same page. The one with less on it is hidden.
     G, hide = collections.defaultdict(list), {}
     for k, c in C.items(): G[core(c[0]), c[3]].append(k)
@@ -93,15 +103,18 @@ def clubs(folder, old):
     # A website that was gone for a week is not shown, and comes back by itself when it answers again.
     try: X['dead'] = sorted(k for k, b in json.load(open(os.path.join(folder, 'bad.json'))).items() if b[0] >= 7 and k in C and C[k][4].rstrip('/') == b[2].rstrip('/'))
     except Exception: X['dead'] = []
+    # And the ones that somebody looked at and that are not the club's: a rental, a shop, a site that was sold.
+    WRONG = {l.strip().lower() for l in open(os.path.join(HERE, 'gone-sites.txt'), encoding='utf8') if l.strip() and l[0] != '#'}
+    X['dead'] = sorted(set(X['dead']) | {k for k, c in C.items() if c[4] and any(w in c[4].lower() for w in WRONG)})
     DONE['websites that are gone'] = len(X['dead'])
     # A bad day of the sweep must not empty the page: a part that lost more than 40% keeps what it had.
     try: O = json.load(open(old, encoding='utf8'))
     except Exception: O = {}
-    for part in ('runs', 'join', 'mail', 'social', 'how'):
+    for part in ('runs', 'days', 'join', 'mail', 'social', 'how'):
         a, b = len(O.get(part, {})), len(X[part])
         if O.get('clean') and a > 50 and b < a * .6: X[part] = {k: v for k, v in O[part].items() if k in C}; LOOK.append(f'The sweep found only {b} instead of {a} for "{part}", so the last ones stay')
     X['clean'] = 1; json.dump(X, open(f, 'w', encoding='utf8'), separators=(',', ':'), ensure_ascii=False)
-    return {k: len(X[k]) for k in ('runs', 'events', 'join', 'mail', 'social', 'how')}
+    return {k: len(X[k]) for k in ('runs', 'days', 'events', 'join', 'mail', 'social', 'how')}
 
 
 JUNK = re.compile(r'\b(vendor|booth|sponsor\w*|coupon|gift card|season pass|race pass|t-?shirt only|donat\w+|volunteer\w*|parking|test event)\b', re.I)

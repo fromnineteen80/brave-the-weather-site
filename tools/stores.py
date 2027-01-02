@@ -94,6 +94,31 @@ RUNS = re.compile(r'(?:group|fun|social|weekly|pub|community|store|free|our|loca
 SKIP = re.compile(r'example|girls-on|workplace|medical|brands|career|waiver|mentor|injur|hours|submit|where-to-run|spots|question|check-in|form$|marathon|5k|10k|half|program|races/|instagram|resources/|blog|jolly|holiday|local-run|runclubs$(?<!/runclubs)|free-thirsty-x', re.I)
 
 
+def programs(S, today):
+    """{store: [[day, hour, name, '', page]]}: the training programs of a store, with the day each one starts. They are what its running club does, so they stand with the club."""
+    o = {}; far = str(today + D.timedelta(150))
+    for s in S:
+        if len(LOST) > 3: break   # It does not want more tonight.
+        t = get(f'/s/{s}/training'); L = []
+        for b in re.split(r'<div class="trainingProgram ', t)[1:]:
+            b = b.split('window.onload')[0]; h = re.search(r'<h3>(.*?)</h3>', b, re.S)
+            if not h: continue
+            name = plain(re.sub(r'<a\b.*?</a>', '', h[1], flags=re.S)); link = re.search(r'href="([^"]+)"', h[1]) or re.search(r'class="trainingProgram-signup">\s*<a[^>]*href="([^"]+)"', b)
+            g = lambda k: plain((re.search(r'<strong>\s*' + k + r'\s*:?\s*</strong>(.*?)</div>', b, re.S) or [0, ''])[1])
+            m = re.search(r'([A-Z][a-z]+) (\d{1,2})(?:st|nd|rd|th)?,? (20\d\d)', g('Program Start') or g('Start Date'))
+            if not name or not m or m[1].lower() not in MON or NOT.search(re.sub(r'(?i)training|clinic', '', name)): continue
+            try: day = D.date(int(m[3]), MON[m[1].lower()], int(m[2]))
+            except ValueError: continue
+            if not str(today) <= str(day) <= far: continue
+            # The hour of the first day, when the schedule says it: Tuesdays 6PM & Saturdays 7:30AM.
+            w = re.search(r'\b' + day.strftime('%A') + r's?\b[ ,]*(?:evenings?|mornings?|nights?)?[ ,(@at]*(\d{1,2})(?::(\d\d))?\s?([ap])\.?m', g('Program Schedule'), re.I)
+            hour = f'{int(w[1]) % 12 + (12 if w[3].lower() == "p" else 0):02d}:{w[2] or "00"}' if w else ''
+            u = html.unescape(link[1]).strip() if link else f'/s/{s}/training'; u = BASE + u if u.startswith('/') else u
+            L.append([str(day), hour if '04:30' <= hour <= '21:30' else '', name if re.search(r'training|program', name, re.I) else name + ' Training Program', '', u])
+        if t: o[s] = sorted(L)[:8]
+    return o
+
+
 def known(C, c):
     """What tools/fleet.txt says, in the form of clubs()."""
     import os

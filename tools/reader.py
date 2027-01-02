@@ -7,7 +7,7 @@ DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
 MONTH = r'(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?'
 MON = {m: i + 1 for i, m in enumerate('jan feb mar apr may jun jul aug sep oct nov dec'.split())}
 DATED = re.compile(r'\b(?:(' + DAY + r')\.?,? +)?(' + MONTH + r') (\d{1,2})(?:st|nd|rd|th)?\b(?!:)(?:,? (20\d\d))?', re.I)
-TIME = re.compile(r'(?<![\d:/$.])(\d{1,2})(?:[:.](\d\d))?\s?(?::\s?)?(?:(a|p)\.?\s?m?\b\.?(?!\w)|(noon)\b)|(?<![\d:/$.-])(\d{1,2}):(\d\d)(?![\d:])|\b(noon)\b', re.I)
+TIME = re.compile(r'(?<![\d:/$.])(\d{1,2})(?:[:.](\d\d))?\s?(?::\s?)?(?:(a|p)\.?\s?m?\b\.?(?!\w)|(noon)\b)|(?<![\d:/$.-])(\d{1,2}):(\d\d)(?![\d:])(?!\s?(?:[-–]\s?\d{1,2}:\d\d)?\s?(?:/ ?mi|per mi|min\b|minutes?\b|pace|mile))|\b(noon)\b', re.I)
 RANGE = re.compile(r'(\d{1,2})(?::(\d\d))?\s?(?:([ap])\.?m?\.?)?\s?(?:-|–|—|to|until|till)\s?(\d{1,2})(?::(\d\d))?\s?([ap])\.?m?\b', re.I)
 RUN = re.compile(r'\b(?:runs?|running|runners?|jog\w*|track|miles?|milers?|\d+k|pace[sd]?|trails?|tempo|speed\w*|intervals?|workouts?|walk\w*|hills?|loop|hash|laps?|route|strid\w+)\b', re.I)
 SOFT = re.compile(r'\b(?:every|each|weekly|year.?round|all year|rain or shine)\b|\b(?:mon|tues|wednes|thurs|fri|satur|sun)days\b', re.I)
@@ -181,3 +181,54 @@ def read(L, context, spot, site, today=None):
         if near: near[2] = near[2] or p
         else: out.append([d, hm(v), p, v])
     return [x[:3] for x in out], [(str(x[0]), hm(v) if v is not None else '', x[1][:80], x[2]) for (w, v), X in seen.items() for x in X if x[0] >= today]
+
+
+# A club that gives the day and no hour: Saturday mornings, every Tuesday, Wednesday Workouts.
+PART = re.compile(r'\b(?:(mornings?|a\.m\b\.?|am\b|sunrise|dawn)|(afternoons?)|(evenings?|nights?|p\.m\b\.?|pm\b|after work|sunset))', re.I)
+PAST = re.compile(r'\b(?:19|20)\d\ds?\b|\b(?:began|started|founded|ago|was|were|met|had|used to|last (?:week|month|year)|this (?:' + DAY + r')|next (?:' + DAY + r')|tomorrow|tonight|today)\b', re.I)
+ASIDE = re.compile(r'\b(?:january|february|march|april|june|july|august|september|october|november|december)\b|\b(?:series|consecutive|highlights?|spotlight|recap|on your own|rest day|occasionally|sometimes|frequently|usually|most runs|alt\.? ?w(?:ee)?ks?|qualifications?|availability|attacker|results|photos?|races?|racing|volunteer\w*|sale|discount|hours)\b', re.I)
+PAID = re.compile(r'(?P<a>training programs?)|(?P<b>program (?:schedule|includes?|fee|cost|details|dates))|(?P<c>\b\d{1,2}[- ]weeks?\b)|(?P<d>\bcohort\b)|(?P<e>coached (?:runs?|workouts?))|(?P<f>\$\d{2,3}\b)|(?P<g>training plans?)', re.I)
+PERSON = re.compile(r"\b(?:I|I['’](?:m|ve|ll|d))\b|(?i:\b(?:me|my|she|he|her|his|him|if)\b)")   # Somebody tells of themselves, or of what may be.
+RUNS2 = re.compile(r'\b(?:runs?|run/walks?|workouts?|track|trails?|jogs?|miles|hills?|intervals?|tempo|speed ?work|shakeout|5k)\b', re.I)
+KIND = r'(?:long|trail|track|group|social|recovery|tempo|speed|easy|fun|morning|evening|night|community|club|weekly|beer|pub|coffee)'
+AFTER = re.compile(r"^[\s'’]*(?:(?:mornings?|evenings?|nights?|afternoons?)\s+)?(?:" + KIND + r'\s+){0,2}(?:runs?|run/walks?|workouts?|track|trails?|miles|hills|intervals|5k|jog|shakeout)\b', re.I)
+BEFORE = re.compile(r'\b(?:runs?|workouts?|track|trail|tempo|hills?|miles?)\s+$', re.I)
+EVERY2 = re.compile(r'\b(?:every|each|weekly(?: on)?|(?:we|group|club) (?:run|runs|meet|meets)(?: (?:every|on|each))?|run with us (?:every|on)|runs? (?:are|is|happen|take place)(?: held)?(?: every| on| each)?)\s+(?:\w+\s+){0,2}$', re.I)
+LIST = re.compile(r"^[\s'’]*(?:mornings?|evenings?|nights?|afternoons?)?[\s,/&+|-]*(?:(?:and|or|plus)[\s,]*)?(?:on |every )?$", re.I)
+NOSPOT = re.compile(r'^(?:alternat|var(?:y|ies|ious)|rotat|tbd|tba|locations?\b|check|see|visit|follow|details|all|every|we|our|join|meet|time|route)', re.I)
+
+
+def dayparts(L, context, spot, site):
+    """[[day, 'morning' | 'afternoon' | 'evening' | '', place]] of a club that says on which days it runs and not at what hour. Only from its own pages."""
+    if context < 1: return []
+    U = units(L); cut = next((i for i, u in enumerate(U) if i > 3 and len(u) < 90 and OTHERS.search(u) and not re.search(r'\b(?:our|join|all)\b', u, re.I)), None); U = U[:cut] if cut else U
+    if len({m[0].lower() for u in U for m in RACE.finditer(u)}) >= 5 or len({m.lastgroup for u in U for m in PAID.finditer(u)}) >= 3: return []   # The page of a race, or of a program that one pays for.
+    R = {}
+    for u in U:
+        W = days(u)
+        if not W or len(u) > 240 or times(u) or RANGE.search(u) or NOT.search(u) or ADATE.search(u) or DATED.search(u) or PAST.search(u) or RACE.search(u) or PROGRAM.search(u) or ASIDE.search(u) or PERSON.search(u): continue
+        if len({d for _, d, _ in W}) > 4 or re.search(r'\b(' + DAY + r')\.?\s?(?:-|–|—|to|through|thru)\s?(' + DAY + r')\b', u, re.I): continue
+        ok = []
+        for p, d, e in W:
+            word, after, before = u[p:e].lower(), u[e:e + 48], u[max(0, p - 44):p]; near = RUNS2.search(u[max(0, p - 36):p] + ' ' + RUNS2.sub(lambda m: m[0], after[:34]))
+            half = PART.match(after.lstrip(" ,'’")); often = word.endswith('days') or bool(EVERY2.search(before))
+            ok.append([d, half, bool(half and near or often and (near or half) or AFTER.match(after) or BEFORE.search(before)), p, e])
+        # Tuesday, Thursday and Saturday mornings: what holds for one of a list holds for all of it.
+        for n in range(len(ok) - 2, -1, -1):
+            if LIST.match(u[ok[n][4]:ok[n + 1][3]]) and ok[n + 1][2]: ok[n][2] = True; ok[n][1] = ok[n][1] or ok[n + 1][1]
+        for n in range(1, len(ok)):
+            if LIST.match(u[ok[n - 1][4]:ok[n][3]]) and ok[n - 1][2]: ok[n][2] = True
+        both = len(ok) == 1 and len({k for m in PART.finditer(u) for k in (1, 3) if m[k]}) > 1   # Mornings or evenings, by the season.
+        where = ''
+        if len(ok) == 1:
+            tail = u[ok[0][4]:]; c = re.search(r':\s*(.+)$', tail) if len(u) < 110 else None
+            for cand in ([c[1]] if c else []) + [m[1] for m in re.finditer(r'(?:\bat|@|\bfrom|\boutside) (?:the )?([A-Z][^.;,]+)', tail)]:
+                q = spot(TIME.sub('', cand).strip(' ,-–')) if not NOSPOT.match(cand.strip()) else ''
+                if q and not days(q): where = q; break
+        for d, half, sure, p, e in ok:
+            if not sure: continue
+            part = '' if both or not half else 'morning' if half[1] else 'afternoon' if half[2] else 'evening'
+            if d not in R or part and not R[d][0]: R[d] = [part, R.get(d, ['', ''])[1] or where]
+            elif where and not R[d][1]: R[d][1] = where
+            WHY.setdefault(('day', d), u[:200])
+    return [[d, v[0], v[1]] for d, v in sorted(R.items())] if len(R) <= 5 else []
