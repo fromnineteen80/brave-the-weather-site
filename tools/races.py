@@ -401,6 +401,10 @@ def main(out, sample=None):
                 seen.add(r['race_id']); rows += one(r, places, now, counties, cities) or []
             if sample or len(R) < 1000: break
             time.sleep(1)
+    # What the stores of Fleet Feet have and RunSignup does not.
+    if not sample:
+        try: import stores; rows += stores.rows(rows, sys.modules[__name__])
+        except Exception as e: print('The races of the stores did not come:', repr(e)[:200])
     # Some organizers open a new page each year or two at once. The same name on the same day in the same town is one race: the page with more in it stays, and then the newer one.
     best = {}
     for r in rows:

@@ -2,7 +2,7 @@ name: Races
 on:
   schedule: [{ cron: "1 5 * * *" }, { cron: "1 6 * * *" }, { cron: "31 7 * * *" }, { cron: "31 9 * * *" }]
   workflow_dispatch:
-  push: { branches: [main], paths: [tools/races.py, tools/clean.py, .github/workflows/races.yml] }
+  push: { branches: [main], paths: [tools/races.py, tools/stores.py, tools/clean.py, .github/workflows/races.yml] }
 permissions: { contents: write, actions: write }
 concurrency: races
 jobs:
