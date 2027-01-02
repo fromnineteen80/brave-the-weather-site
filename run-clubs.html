@@ -305,30 +305,28 @@ html .menu button{min-height:38px;padding-block:6px}html .list li{min-height:38p
 /* A column that is higher than the window moves up and down by itself. */
 @media (min-width:700px) and (min-height:600px){#side{overflow:hidden auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ln) transparent;margin:-8px;padding:8px}#side>#map{flex:1 0 190px!important}#st{overflow:hidden auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ln) transparent}#st>.rows{flex:1 1 auto;min-height:14em}}
 
-/* Search, place, filter and sort stand together by the title, each with its sign. With room they are open. Without it they are four signs, and the one that is tapped opens to its left. */
+/* Search, place, filter and sort stand together by the title, each with its sign. Where all four fit with every word, they are open. Where they do not, they are four signs, and the one that is tapped opens to its left. The page measures which it is. */
 #tools#tools{display:flex!important;grid-template-columns:none!important;justify-content:flex-end;align-items:center;gap:8px!important;width:auto!important;max-width:none!important;flex-wrap:nowrap;min-width:0}
-#tools#tools>.find{flex:0 1 220px!important;width:auto!important;max-width:none!important;min-width:0!important;margin:0}
-#tools#tools>.pop{flex:0 1 auto!important;width:auto!important;min-width:0!important;max-width:none!important}
-#tools#tools>#near{max-width:250px!important}
+#tools#tools>.find{flex:1 1 250px!important;width:auto!important;max-width:320px!important;min-width:240px!important;margin:0}
+#tools#tools>.pop{flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important}
 #tools#tools .chip{width:100%!important;white-space:nowrap}
-#tools#tools .chip>span{flex:1 1 auto;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tools#tools .chip>span{flex:0 0 auto;min-width:0;text-align:left;overflow:visible;white-space:nowrap;padding-right:1px}
 #tools#tools .chip b{font-weight:400;color:var(--mut);margin-right:5px}
 #tools#tools #near .chip{font-weight:400!important}#tools#tools .chip strong{font-weight:600}#tools .w0{display:none}@media (max-width:699px){#tools .w1{display:none}#tools .w0{display:inline}}
 #tools#tools .chip>svg.ic{width:16px!important;height:16px!important;flex:none;fill:none!important;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
 #tools#tools .chip.on>svg.ic{color:var(--tl)}
 #tools#tools .menu{min-width:190px}
 .head .hm:empty{display:none}
-@media (min-width:1000px) and (min-height:600px){html main .lead{grid-template-columns:minmax(0,1fr) auto!important}}
-@media (max-width:1199px){
-#tools#tools>.find:not(.open){flex:0 0 38px!important;padding:0!important;justify-content:center;cursor:pointer}
-#tools#tools>.find:not(.open)>input,#tools#tools>.find:not(.open)>#me,#tools#tools>.find:not(.open)>.list,#tools#tools>.find:not(.open)>#x{display:none!important}
-#tools#tools>.pop:not(:has(>.chip[aria-expanded=true])){flex:0 0 38px!important}
-#tools#tools>.pop>.chip[aria-expanded=false]{padding:0!important;justify-content:center}
-#tools#tools>.pop>.chip[aria-expanded=false]>span,#tools#tools>.pop>.chip[aria-expanded=false]>.ud{display:none}
-#tools#tools>.find.open,#tools#tools>.pop:has(>.chip[aria-expanded=true]){flex:1 1 200px!important;max-width:420px!important}
-#tools#tools:has(>.find.open)>.pop,#tools#tools:has(>.pop>.chip[aria-expanded=true])>.find:not(.open){flex-shrink:0!important}
-}
-@media (max-width:699px){#tools#tools>.find.open,#tools#tools>.pop:has(>.chip[aria-expanded=true]){max-width:none!important}}
+@media (min-width:1000px) and (min-height:600px){html main .lead{grid-template-columns:minmax(0,1fr) auto!important}}html main .lead.stack{grid-template-columns:minmax(0,1fr)!important}
+#tools#tools.cmp>.find:not(.open){flex:0 0 38px!important;min-width:0!important;padding:0!important;justify-content:center;cursor:pointer}
+#tools#tools.cmp>.find:not(.open)>input,#tools#tools.cmp>.find:not(.open)>#me,#tools#tools.cmp>.find:not(.open)>.list,#tools#tools.cmp>.find:not(.open)>#x{display:none!important}
+#tools#tools.cmp>.pop:not(.open){flex:0 0 38px!important}
+#tools#tools.cmp>.pop:not(.open)>.chip{padding:0!important;justify-content:center}
+#tools#tools.cmp>.pop:not(.open)>.chip>span,#tools#tools.cmp>.pop:not(.open)>.chip>.ud{display:none}
+#tools#tools.cmp>.find.open,#tools#tools.cmp>.pop.open{flex:1 1 0!important;max-width:420px!important;min-width:0!important}
+#tools#tools.cmp>.pop.open>.chip>span{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis}
+/* On a phone the open one has the whole line, so that its words always fit and nothing leaves the screen. */
+@media (max-width:699px){#tools#tools.cmp>.find.open,#tools#tools.cmp>.pop.open{max-width:none!important}#tools#tools.cmp.one>:not(.open){display:none!important}}
 /* The lists that open are as close as the lines of the page: 12 in a line of 18, and 32 high. Races and Run Clubs have the same. */
 html .menu{padding:4px!important}
 html .menu button{min-height:32px!important;padding:5px 10px!important;gap:8px!important}
@@ -446,7 +444,12 @@ let place=keep.get("race-place",null),miles=keep.get("race-miles",100),many=12,h
 const far=(r,p)=>{const t=Math.PI/180,a=(r.lat-p.lat)*t,b=(r.lon-p.lon)*t,x=Math.sin(a/2)**2+Math.cos(r.lat*t)*Math.cos(p.lat*t)*Math.sin(b/2)**2;return 3958.8*2*Math.asin(Math.sqrt(x))};
 const away=d=>{const m=Math.round(d);return m<1?"Under 1 mile away":m+(m==1?" mile away":" miles away")};
 document.addEventListener("touchstart",e=>{const f=e.target.closest&&e.target.closest(".find");if(f)f.classList.add("typing")},{passive:true});document.addEventListener("focusout",e=>{const f=e.target.closest&&e.target.closest(".find");if(f)f.classList.remove("typing")});
-const foldSearch=()=>{const f=document.querySelector("#tools .find"),q=f&&f.querySelector("input");if(f&&document.activeElement!==q&&!q.value)f.classList.remove("open")};addEventListener("DOMContentLoaded",()=>{const f=document.querySelector("#tools .find"),q=f.querySelector("input");f.addEventListener("click",()=>{if(!f.classList.contains("open")){f.classList.add("open");q.focus()}});q.addEventListener("focus",()=>f.classList.add("open"));document.addEventListener("click",e=>{if(!e.target.closest("#tools .find"))foldSearch()});document.addEventListener("keydown",e=>{if(e.key=="Escape"){q.blur();foldSearch()}})});
+/* The search is a sign until it is tapped, and folds again when it is empty and one goes on. The four are open where every word of them fits beside the title, and signs where it does not. */
+const syncTools=()=>{const t=document.getElementById("tools");if(!t)return;for(const p of t.children)if(p.classList.contains("pop"))p.classList.toggle("open",p.firstElementChild?.getAttribute("aria-expanded")=="true");t.classList.toggle("one",!!t.querySelector(":scope>.open"))};
+const fitTools=()=>{const t=document.getElementById("tools");if(!t||!t.offsetParent)return;const L=t.parentNode,cols=()=>L.firstElementChild!==t&&getComputedStyle(L).gridTemplateColumns.split(" ").length>1,need=()=>{const K=[...t.children].filter(e=>!e.hidden);return K.reduce((a,e)=>a+e.getBoundingClientRect().width,0)+8*(K.length-1)};t.classList.remove("cmp");L.classList.remove("stack");if(cols()&&L.firstElementChild.getBoundingClientRect().width<260)L.classList.add("stack");const tight=innerWidth<700||need()>t.clientWidth+1;if(tight)L.classList.remove("stack");t.classList.toggle("cmp",tight);syncTools()};
+const foldSearch=()=>{const f=document.querySelector("#tools .find"),q=f&&f.querySelector("input");if(f&&document.activeElement!==q&&!q.value)f.classList.remove("open");syncTools()};
+addEventListener("DOMContentLoaded",()=>{const t=document.getElementById("tools"),f=t.querySelector(".find"),q=f.querySelector("input");f.addEventListener("click",()=>{if(!f.classList.contains("open")){f.classList.add("open");syncTools();q.focus()}});q.addEventListener("focus",()=>{f.classList.add("open");syncTools()});document.addEventListener("click",e=>{if(!e.target.closest("#tools .find"))foldSearch()});document.addEventListener("keydown",e=>{if(e.key=="Escape"){q.blur();foldSearch()}});
+new MutationObserver(M=>{if(M.some(m=>m.type=="childList"||m.attributeName=="hidden"))fitTools();else syncTools()}).observe(t,{subtree:true,childList:true,attributes:true,attributeFilter:["aria-expanded","hidden"]});new ResizeObserver(fitTools).observe(document.querySelector("main"));addEventListener("resize",fitTools);fitTools();document.fonts&&document.fonts.ready.then(fitTools)});
 const FILTER = "<svg class=\"ic\" viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M3 5.5h14M5.5 10h9M8 14.5h4\"/></svg>", SORTS = "<svg class=\"ic\" viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M6.5 4v12m0 0l-3-3m3 3l3-3M13.5 16V4m0 0l-3 3m3-3l3 3\"/></svg>";
 /* A calendar file goes to the calendar of the device. Chrome, Firefox and Edge on an iPhone only take it as an address of its own. */
 function calFile(text,name){const ua=navigator.userAgent,ios=/iP(hone|ad|od)/.test(ua)||navigator.platform=="MacIntel"&&navigator.maxTouchPoints>1,other=ios&&/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua),u=other?"data:text/calendar;charset=utf-8,"+encodeURIComponent(text):URL.createObjectURL(new Blob([text],{type:"text/calendar;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download=(name.replace(/[^\w ]+/g,"").trim()||"event")+".ics";a.rel="noopener";if(ios||/Android/.test(ua))a.target="_self";document.body.append(a);a.click();a.remove();if(!other)setTimeout(()=>URL.revokeObjectURL(u),6e4)}
